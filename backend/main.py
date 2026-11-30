@@ -23,6 +23,8 @@ from backend.rag.faq_search import FaqSearch
 from backend.services import inventory, refund_account, reply_templates, uploads
 
 settings = get_settings()
+# 로그: 시각·단계·이름과 함께 (예전엔 설정이 없어 logger.info 가 버려지고 경고만 시각 없이 찍혔음, 2026-11-30)
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
 logger = logging.getLogger("inquai")
 
 
@@ -53,9 +55,17 @@ async def lifespan(app: FastAPI):
 
     app.state.analyzer = None
     if settings.load_models:
-        from backend.ai.classifier import Analyzer  # torch를 불러오는 데 시간이 걸려 필요할 때만
+        try:
+            from backend.ai.classifier import Analyzer  # torch를 불러오는 데 시간이 걸려 필요할 때만
 
-        app.state.analyzer = Analyzer(settings)  # 분류 모델 2개를 한 번만 불러와 메모리에 둠
+            app.state.analyzer = Analyzer(settings)  # 분류 모델 2개를 한 번만 불러와 메모리에 둠
+        except Exception as e:  # noqa: BLE001  모델 파일이 없거나 깨짐 (GitHub에는 모델을 올리지 않음)
+            logger.warning("분류 모델을 불러오지 못해 키워드 분석기로 동작합니다 (%s: %s). models/ 를 확인하세요.",
+                           type(e).__name__, e)
+    if app.state.analyzer is None:
+        from backend.ai.fallback import KeywordAnalyzer
+
+        app.state.analyzer = KeywordAnalyzer()   # 모델 없이도 문의를 받고 규칙·FAQ·LLM·상담원 흐름은 그대로
 
     app.state.llm = None
     if llm_connection(settings)[0]:

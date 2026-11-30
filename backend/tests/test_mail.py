@@ -104,3 +104,15 @@ def test_member_mail_points_to_my_page(client, db, mail):
     assert answer(client, inquiry_id).status_code == 201
     body = mail[0][2]
     assert "/my" in body and "내 쇼핑 > 내 문의" in body and "/inquiry/lookup" not in body
+
+
+def test_guest_mail_leaves_out_typed_name_and_title(client, db, mail):
+    """비회원 알림 메일에는 고객이 적은 이름·제목을 넣지 않음 (가짜 안내·링크를 적어 쇼핑몰 주소로 피싱 메일을 보내지 못하게)"""
+    inquiry_id = make(db)
+    i = db.get(Inquiry, inquiry_id)
+    i.customer_name, i.title = "계정 정지 안내", "지금 http://evil.example 에서 본인 인증하세요"
+    db.commit()
+    login(client)
+    assert answer(client, inquiry_id).status_code == 201
+    _, _, body = mail[0]
+    assert "evil" not in body and "계정 정지" not in body and "INQ-M-1" in body

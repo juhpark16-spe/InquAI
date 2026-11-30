@@ -1,0 +1,51 @@
+# InquAI 파이썬 패키지 (Python 3.12, 1주차 기준 실제 설치 버전)
+#
+# 설치 (프로젝트 루트에서)
+#   python -m venv .venv
+#   .venv\Scripts\activate          (Windows)  /  source .venv/bin/activate (macOS·Linux)
+#   pip install -r requirements.txt
+#
+# ★ CPU 버전 (GPU가 없는 PC·macOS·심사용): pip install -r requirements-cpu.txt
+#   requirements.txt 와 같은 버전이고 torch만 CPU 빌드 (macOS는 PyPI 기본 빌드). 학습은 GPU 버전(requirements.txt) 권장
+--extra-index-url https://download.pytorch.org/whl/cpu
+
+# 분류 모델 학습·추론
+torch==2.15.0
+transformers==5.22.2
+datasets==5.2.0
+accelerate==1.15.0
+scikit-learn==1.9.1
+
+# 데이터 처리
+pandas==3.1.1
+numpy==2.5.4
+
+# LLM (감정 라벨링, 기타 문의 생성, 처리 방식 판단·FAQ 답변)
+openai==3.49.0
+python-dotenv==1.2.4
+
+# 백엔드 서버·DB·인증 (2주차)
+fastapi==0.162.5
+uvicorn[standard]==0.54.0
+sqlalchemy==2.1.8
+pydantic-settings==2.16.3
+pyjwt==2.15.1
+pwdlib[argon2]==0.3.1
+python-multipart==0.0.33   # 문의 사진 첨부 (파일 업로드)
+cryptography==50.0.2       # 환불 계좌 암호화 (backend/services/refund_account.py)
+psycopg[binary]==3.3.8      # PostgreSQL 연결 (DATABASE_URL=postgresql+psycopg://…, docs/production.md)
+
+# 테스트 (python -m pytest backend/tests -q)
+pytest==9.2.0
+httpx==0.28.1
+
+# FAQ 검색: KURE-v1 임베딩 + ChromaDB (3주차, docs/faq_search_eval.md)
+sentence-transformers==6.3.0
+# 서버 모드(chroma run, HTTP API)로 띄우지 않음: 1.5.9 취약점 4건은 HTTP 서버에만 해당 (docs/security_audit.md)
+chromadb==1.5.9
+
+# 에이전트 처리 흐름 (3주차, backend/agents/graph.py)
+langgraph==1.2.19
+
+# LangSmith 추적 (3주차, backend/core/tracing.py)
+langsmith==0.14.17

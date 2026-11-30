@@ -53,5 +53,5 @@ def test_suggest_uses_threshold_of_search_engine(client):
             return [{**FAQS[0], "score": 0.7}, {**FAQS[1], "score": 0.5}][:k]
 
     client.app.state.faq_search = Strict()
-    r = client.get("/api/public/faqs/suggest", params={"q": "배송 문의"})
+    r = client.post("/api/public/faqs/suggest", json={"q": "배송 문의"})
     assert [f["code"] for f in r.json()] == ["F01"]       # 0.5는 기준값 0.6 미만이라 빠짐

@@ -4,6 +4,8 @@ OpenAI와 Gemini 모두 OpenAI 라이브러리로 부릅니다 (Gemini는 OpenAI
 """
 
 import json
+import threading
+from datetime import datetime, timedelta, timezone
 
 from openai import OpenAI
 
@@ -25,10 +27,15 @@ class LLM:
         self.model = model
         # 추론 강도는 추론 모델(gpt-5 계열 등)에만 보냄. gpt-4o-mini처럼 지원하지 않는 모델은 LLM_REASONING_EFFORT= (비움)
         self.effort = settings.llm_reasoning_effort
+        # 하루 호출 상한: 서버(patient=False)에만. 스크립트는 평가 중에 멈추면 안 되어 끔
+        self.daily_limit = 0 if patient else settings.llm_daily_call_limit
+        self._day, self._calls = None, 0
+        self._lock = threading.Lock()
         self.label = f"{self.model} (reasoning_effort={self.effort})" if self.effort else self.model
 
     def json(self, system: str, user: str, schema: dict, name: str, timeout: float) -> tuple[dict, dict]:
-        """(결과, 토큰 수). 시간 초과·API 오류는 예외로 올라갑니다."""
+        """(결과, 토큰 수). 시간 초과·API 오류·하루 상한 초과는 예외로 올라갑니다 (부르는 쪽은 상담원 검토로)."""
+        self._count_call()
         extra = {"reasoning_effort": self.effort} if self.effort else {}
         resp = self.client.chat.completions.create(
             model=self.model, timeout=timeout, **extra,
@@ -37,3 +44,18 @@ class LLM:
         )
         usage = {"input": resp.usage.prompt_tokens, "output": resp.usage.completion_tokens} if resp.usage else {}
         return json.loads(resp.choices[0].message.content), usage
+
+    def _count_call(self) -> None:
+        if not self.daily_limit:
+            return
+        today = datetime.now(timezone(timedelta(hours=9))).date()
+        with self._lock:
+            if self._day != today:
+                self._day, self._calls = today, 0
+            if self._calls >= self.daily_limit:
+                raise LLMLimitError(f"오늘 LLM 호출 상한({self.daily_limit}회)에 닿아 LLM 없이 처리합니다.")
+            self._calls += 1
+
+
+class LLMLimitError(RuntimeError):
+    """하루 LLM 호출 상한 초과"""

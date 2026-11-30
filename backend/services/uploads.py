@@ -13,7 +13,7 @@ import time
 from datetime import timedelta
 from pathlib import Path
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from backend.core.config import PROJECT_ROOT, get_settings
@@ -36,7 +36,17 @@ def sniff_image(head: bytes) -> tuple[str, str] | None:
     return None
 
 
+# 문의에 아직 연결되지 않은 사진 전체 용량 한도: 로그인 없이 올릴 수 있어 디스크를 채우지 못하게 (2026-11-30 전문가 점검)
+UNCLAIMED_LIMIT_BYTES = 300 * 1024 * 1024
+
+
 def save_upload(db: Session, filename: str, data: bytes) -> Attachment:
+    # 연결 가능 시간이 지난 사진은 올릴 때마다 정리 (예전엔 서버를 켤 때만 지움)
+    if purge_unclaimed(db):
+        db.commit()
+    pending = db.scalar(select(func.coalesce(func.sum(Attachment.size), 0)).where(Attachment.inquiry_id.is_(None)))
+    if pending + len(data) > UNCLAIMED_LIMIT_BYTES:
+        raise AppError(503, "지금은 사진을 올릴 수 없어요. 잠시 후 다시 시도해 주세요.", "UPLOAD_BUSY")
     if len(data) == 0:
         raise AppError(400, "빈 파일입니다.", "INVALID_FILE")
     if len(data) > MAX_BYTES:

@@ -41,8 +41,14 @@ def is_fake_address(address: str) -> bool:
 
 def _body(inquiry: Inquiry, shop_url: str) -> str:
     """회원 문의(조회 비밀번호 없음)는 '내 쇼핑 > 내 문의'로, 비회원 문의는 문의 조회(이메일 + 비밀번호)로 안내"""
-    head = (f"{inquiry.customer_name} 고객님, 안녕하세요. InquAI 쇼핑 고객센터입니다.\n\n"
-            f"문의하신 '{inquiry.title}'({inquiry.inquiry_number})에 답변이 등록되었습니다.\n")
+    if inquiry.lookup_password_hash is None:   # 쇼핑몰 회원: 계정의 이름이라 그대로 씀
+        head = (f"{inquiry.customer_name} 고객님, 안녕하세요. InquAI 쇼핑 고객센터입니다.\n\n"
+                f"문의하신 '{inquiry.title}'({inquiry.inquiry_number})에 답변이 등록되었습니다.\n")
+    else:
+        # 비회원: 이름·제목은 누구나 적을 수 있는 글이라 메일에 넣지 않음 (남의 이메일에 가짜 안내·링크를 적어
+        # 쇼핑몰 주소로 피싱 메일을 보내지 못하게, 2026-11-30 전문가 점검). 문의 번호와 조회 주소만
+        head = ("고객님, 안녕하세요. InquAI 쇼핑 고객센터입니다.\n\n"
+                f"문의하신 내용({inquiry.inquiry_number})에 답변이 등록되었습니다.\n")
     if inquiry.lookup_password_hash is None:   # 쇼핑몰에 로그인한 상태로 남긴 문의
         guide = f"쇼핑몰에 로그인한 뒤 '내 쇼핑 > 내 문의'에서 확인해 주세요 (비밀번호 없이 바로 보입니다).\n\n{shop_url}/my\n\n"
     else:

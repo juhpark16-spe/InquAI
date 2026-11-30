@@ -5,6 +5,7 @@
 #   .env                          OpenAI 키·JWT 비밀키·초기 계정 비밀번호 (.env.example 참고)
 #   models/category_classifier    문의 유형 분류 모델 (학습 결과, docs/model_card.md)
 #   models/sentiment_classifier   감정 분류 모델
+#   (모델이 없으면 키워드 분석기로 동작: /api/health 의 status 가 "degraded", ai.classifier_mode 가 "keyword-fallback")
 name: inquai
 
 services:
@@ -39,7 +40,8 @@ services:
     ports:
       - "8080:80"
     depends_on:
-      - backend
+      backend:
+        condition: service_healthy   # 백엔드가 모델·FAQ 검색을 다 불러온 뒤에 화면을 엶 (처음엔 502가 날 수 있었음)
     restart: unless-stopped
 
 volumes:

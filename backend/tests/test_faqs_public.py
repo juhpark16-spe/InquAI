@@ -30,19 +30,19 @@ def test_list_public_faqs(client, faqs):
 
 
 def test_suggest(client, faqs):
-    r = client.get("/api/public/faqs/suggest", params={"q": "반품하면 배송비 얼마 내야 돼요?"})
+    r = client.post("/api/public/faqs/suggest", json={"q": "반품하면 배송비 얼마 내야 돼요?"})
     assert r.status_code == 200 and r.json()[0]["code"] == "F17"
 
 
 def test_suggest_unrelated_returns_nothing(client, faqs):
-    assert client.get("/api/public/faqs/suggest", params={"q": "ㅋㅋㅋㅋ 안녕하세요"}).json() == []
+    assert client.post("/api/public/faqs/suggest", json={"q": "ㅋㅋㅋㅋ 안녕하세요"}).json() == []
 
 
 def test_suggest_validation(client, faqs):
-    assert client.get("/api/public/faqs/suggest", params={"q": "a"}).status_code == 422
-    assert client.get("/api/public/faqs/suggest", params={"q": "배송", "k": 9}).status_code == 422
+    assert client.post("/api/public/faqs/suggest", json={"q": "a"}).status_code == 422
+    assert client.post("/api/public/faqs/suggest", json={"q": "배송", "k": 9}).status_code == 422
 
 
 def test_suggest_rate_limit(client, faqs):
-    codes = [client.get("/api/public/faqs/suggest", params={"q": "배송 기간"}).status_code for _ in range(31)]
+    codes = [client.post("/api/public/faqs/suggest", json={"q": "배송 기간"}).status_code for _ in range(31)]
     assert codes[-1] == 429 and codes[:30] == [200] * 30

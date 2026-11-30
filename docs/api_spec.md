@@ -762,7 +762,7 @@ InquAI는 상담 시스템이라 고객·주문·재고를 **바꾸지 않고 �
 | 메서드 | 경로 | 설명 |
 | --- | --- | --- |
 | GET | /api/public/faqs | 활성 FAQ 목록 `[{code, category, question, answer}]` (고객 FAQ 화면 `/faq`) |
-| GET | /api/public/faqs/suggest?q=&k=3 | 문의 작성 중 비슷한 FAQ 추천. 유사도가 기준값(KURE 0.6) 미만이면 빼서 관계없는 FAQ를 보여 주지 않음. 같은 IP 1분 30회 초과 시 429 |
+| POST | /api/public/faqs/suggest `{q, k=3}` | 문의 작성 중 비슷한 FAQ 추천 (작성 중인 글이 접속 기록에 남지 않게 본문으로 받음, 2026-11-30). 유사도가 기준값(KURE 0.6) 미만이면 빼서 관계없는 FAQ를 보여 주지 않음. 같은 IP 1분 30회 초과 시 429 |
 
 - 추천은 에이전트와 같은 FAQ 검색(KURE-v1 + ChromaDB)을 씁니다. 기준값은 검색 방식마다 점수 범위가 달라 평가 세트로 정했습니다 (KURE 0.6, 대체용 TF-IDF 0.18, `docs/faq_search_eval.md`).
 - 다른 고객의 문의는 목록으로 보여 주지 않습니다 (문의에 주문번호·개인 사정이 들어 있어 개인정보 문제).

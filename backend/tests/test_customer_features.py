@@ -270,3 +270,18 @@ def test_purge_unclaimed_uploads(client, db):
     db.commit()
     assert not path.exists()
     assert {a.token for a in db.scalars(select(Attachment))} == {fresh}
+
+
+def test_unclaimed_uploads_have_a_total_cap(client, db, ai, monkeypatch):
+    """로그인 없이 올리는 사진: 오래된 것은 올릴 때마다 정리, 아직 연결 안 된 사진 총량이 한도를 넘으면 503 (2026-11-30)"""
+    from backend.services import uploads
+    old = upload(client).json()["token"]
+    a = db.scalar(select(Attachment).where(Attachment.token == old))
+    a.created_at = utcnow() - timedelta(hours=2)          # 연결 가능 시간(1시간) 지남
+    db.commit()
+    monkeypatch.setattr(uploads, "UNCLAIMED_LIMIT_BYTES", len(PNG) * 2)
+    assert upload(client).status_code == 201               # 올리면서 오래된 사진은 정리됨
+    assert db.scalar(select(Attachment).where(Attachment.token == old)) is None
+    assert upload(client).status_code == 201
+    r = upload(client)                                     # 연결 전 사진이 한도(2장)를 넘음
+    assert r.status_code == 503 and r.json()["code"] == "UPLOAD_BUSY"

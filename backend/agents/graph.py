@@ -25,6 +25,7 @@ from langgraph.runtime import Runtime
 from sqlalchemy.orm import Session
 
 from backend.ai import page_check
+from backend.core.pii import mask_text
 from backend.ai.prompts import (ANSWER_PROMPT, ANSWER_SCHEMA, DECISIONS, ROUTE_PROMPT, ROUTE_SCHEMA, check_tool, decide_by_rule,
                                 find_promises, format_answer_input, format_route_input)
 from backend.database.models import Inquiry, Order
@@ -97,7 +98,7 @@ def page_recheck(state: AgentState, runtime: Ctx) -> dict:
         return {"steps": []}
     tokens = None
     try:
-        out, tokens = deps.ask_llm(page_check.SYSTEM, state["text"], page_check.SCHEMA, "category",
+        out, tokens = deps.ask_llm(page_check.SYSTEM, mask_text(state["text"], keep_order=True), page_check.SCHEMA, "category",
                                    limit=page_check.TIME_LIMIT)
         if out.get("category") not in page_check.CATEGORIES:
             raise ValueError(f"알 수 없는 유형: {out.get('category')}")

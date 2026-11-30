@@ -33,7 +33,8 @@ RUN sed -i 's/\r$//' /usr/local/bin/entrypoint.sh && chmod +x /usr/local/bin/ent
 
 USER app
 EXPOSE 8000
-HEALTHCHECK --interval=30s --timeout=5s --start-period=180s --retries=3 \
+# 처음 실행 때 KURE(약 2.2GB)를 내려받아 오래 걸릴 수 있어 준비 기간을 15분으로 (화면은 healthy 뒤에 켜짐)
+HEALTHCHECK --interval=15s --timeout=5s --start-period=900s --retries=3 \
   CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=4)" || exit 1
 
 ENTRYPOINT ["entrypoint.sh"]

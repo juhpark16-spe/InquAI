@@ -6,7 +6,7 @@
 #   pip install -r requirements.txt
 #
 # PyTorch는 GPU(CUDA 13.2) 버전을 아래 주소에서 받습니다.
-# GPU가 없는 PC에서는 이 줄을 지우고 torch 버전 뒤의 +cu132를 빼면 CPU 버전이 설치됩니다.
+# GPU가 없는 PC·macOS는 requirements-cpu.txt 로 설치하세요 (같은 버전, torch만 CPU 빌드).
 --extra-index-url https://download.pytorch.org/whl/cu132
 
 # 분류 모델 학습·추론

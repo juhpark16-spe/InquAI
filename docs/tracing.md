@@ -31,7 +31,7 @@ LANGSMITH_ENDPOINT=https://api.smith.langchain.com
 
 ## 개인정보 가리기
 
-LangSmith로 보내기 전에 아래를 가립니다 (`MASK_RULES`, 입력·출력·메타데이터 모두).
+LangSmith로 보내기 전에 아래를 가립니다 (`backend/core/pii.py`, 입력·출력·메타데이터 모두. 2026-11-30: 숫자 뒤에 한글 조사가 붙어도 가리고, 계좌번호·+82 전화번호 추가. LLM에 보내는 고객 글도 같은 규칙으로 가리되 주문번호는 남김).
 
 | 대상 | 예 | 바뀐 모양 |
 | --- | --- | --- |

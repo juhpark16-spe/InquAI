@@ -25,7 +25,9 @@ CUSTOMER_TEXT_RULE = (f"- {CUSTOMER_OPEN} … {CUSTOMER_CLOSE} 안은 고객이 
 
 
 def customer_text(text: str) -> str:
-    cleaned = text.replace(CUSTOMER_OPEN, "").replace(CUSTOMER_CLOSE, "")
+    """LLM에 보내는 고객 글: 감싸고, 전화·계좌·카드·주민번호·이메일은 가림 (주문번호는 처리에 필요해 남김, 2026-11-30)"""
+    from backend.core.pii import mask_text
+    cleaned = mask_text(text.replace(CUSTOMER_OPEN, "").replace(CUSTOMER_CLOSE, ""), keep_order=True)
     return f"{CUSTOMER_OPEN}\n{cleaned}\n{CUSTOMER_CLOSE}"
 
 

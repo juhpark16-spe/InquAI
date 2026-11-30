@@ -41,8 +41,9 @@ from contextlib import asynccontextmanager  # noqa: E402
 
 import uvicorn  # noqa: E402
 
+from backend.ai.fallback import KeywordAnalyzer as _KeywordAnalyzer  # noqa: E402
 from backend.ai.prompts import ROUTE_TOOL  # noqa: E402
-from backend.ai.rules import get_route, get_urgency  # noqa: E402
+from backend.ai.rules import get_urgency  # noqa: E402
 from backend.core import rate_limit  # noqa: E402
 
 from backend.database import seed_admin, seed_data  # noqa: E402
@@ -53,21 +54,16 @@ from backend.services import uploads  # noqa: E402
 uploads.UPLOAD_DIR = _tmp / "uploads"
 
 # 먼저 맞는 단어의 유형 (없으면 기타). 테스트 문장을 고를 때 이 표를 봅니다
-KEYWORDS = [
-    ("주문 취소", ("취소",)), ("교환", ("교환", "바꿔")), ("반품·환불", ("반품", "환불")),
-    ("결제", ("결제", "카드", "입금")), ("쿠폰·적립금·회원", ("쿠폰", "적립금", "포인트", "회원")),
-    ("배송", ("배송", "택배", "도착", "안 와")), ("상품", ("사이즈", "재입고", "소재", "색상")),
-]
+class KeywordAnalyzer(_KeywordAnalyzer):
+    """분류 모델 대신 쓰는 가짜 분석기 (화면 흐름 확인용): 서버의 대체 분석기와 같은 키워드, 시험이 흔들리지 않게 확신도 고정"""
 
-
-class KeywordAnalyzer:
-    """분류 모델 대신 쓰는 가짜 분석기 (화면 흐름 확인용, 정확도와 무관)"""
+    def __init__(self):
+        super().__init__(confidence_hit=0.95, confidence_miss=0.95, model_version="e2e-keyword")
 
     def analyze(self, text: str) -> dict:
-        category = next((c for c, words in KEYWORDS if any(w in text for w in words)), "기타")
-        return {"category": category, "confidence": 0.95, "sentiment": "중립", "sentiment_confidence": 0.9,
-                "route": get_route(category), "urgency": get_urgency(category, "중립", text),
-                "scores": {}, "model_version": "e2e-keyword"}
+        a = super().analyze(text)
+        a.update(sentiment="중립", sentiment_confidence=0.9, urgency=get_urgency(a["category"], "중립", text))
+        return a
 
 
 class FakeLLM:

@@ -27,6 +27,9 @@ class Settings(BaseSettings):
     openrouter_api_key: str = ""
     openrouter_model: str = "openai/gpt-5-mini"
     llm_reasoning_effort: str = "low"
+    # 서버의 LLM 하루 호출 상한 (한국 시간 하루, 0 = 없음). 넘으면 LLM 없이 규칙으로 처리하고 나머지는 상담원 검토
+    # (여러 곳에서 문의를 몰아 넣어 비용이 계속 늘지 않게, 2026-11-30 전문가 점검). 평가·학습 스크립트에는 적용하지 않음
+    llm_daily_call_limit: int = 3000
     # 문의 등록 1건의 에이전트 처리 제한 시간. 넘으면 자동 답변 없이 '검토 대기' (docs/api_spec.md 3장)
     agent_timeout_seconds: float = 20.0
 

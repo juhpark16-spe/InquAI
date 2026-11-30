@@ -5,7 +5,7 @@
   학습 스크립트처럼 AI Hub 데이터를 다루는 코드에서는 켜지지 않습니다 — 추적은 늘 trace() 안에서만,
   enabled 를 명시해서 돌리므로 환경 변수 LANGSMITH_TRACING 이 남아 있어도 따라가지 않습니다.
 - **개인정보 가리기:** LangSmith로 보내기 전에 이메일·전화번호·주문번호·운송장 번호·카드번호·주민등록번호를 가립니다
-  (MASK_RULES). 고객 이름·이메일은 처음부터 처리 흐름에 넣지 않습니다.
+  (backend/core/pii.py, 한글 조사가 붙은 번호·계좌번호까지). 고객 이름·이메일은 처음부터 처리 흐름에 넣지 않습니다.
 - 테스트(conftest.py)는 LANGSMITH_TRACING=false 로 끕니다.
 """
 
@@ -18,24 +18,20 @@ from types import SimpleNamespace
 
 logger = logging.getLogger("inquai")
 
-MASK_RULES = [  # 순서 중요: 긴 숫자 패턴부터
-    {"pattern": r"[\w.+-]+@[\w-]+\.[\w.-]+", "replace": "<이메일>"},
-    {"pattern": r"\b\d{6}-?[1-4]\d{6}\b", "replace": "<주민등록번호>"},
-    {"pattern": r"\b\d{4}-?\d{4}-?\d{4}-?\d{4}\b", "replace": "<카드번호>"},
-    # 주문번호 (문의 번호 INQ-20261117-0003 은 가리지 않음: 추적 기록을 문의 번호로 찾아야 해서)
-    {"pattern": r"(?<!INQ-)\b\d{8}-\d{4}\b", "replace": "<주문번호>"},
-    {"pattern": r"\b0\d{1,2}-?\d{3,4}-?\d{4}\b", "replace": "<전화번호>"},
-    {"pattern": r"\b\d{10,14}\b", "replace": "<운송장번호>"},
-]
+# 가리는 규칙은 backend/core/pii.py (LLM에 보내는 고객 글과 같은 규칙, 추적 기록에는 주문번호도 가림)
+def _replacer(text: str, path=None) -> str:
+    from backend.core.pii import mask_text
+    return mask_text(text)
+
 
 _state = SimpleNamespace(client=None, project=None, project_id=None)
 
 
 def mask(value):
-    """MASK_RULES 로 문자열(또는 dict·list 안의 문자열)을 가림 (LangSmith anonymizer와 같은 규칙)"""
+    """문자열(또는 dict·list 안의 문자열)의 개인정보를 가림 (LangSmith anonymizer와 같은 규칙)"""
     from langsmith.anonymizer import create_anonymizer
 
-    return create_anonymizer(MASK_RULES)(value)
+    return create_anonymizer(_replacer)(value)
 
 
 def setup(settings) -> bool:
@@ -46,7 +42,7 @@ def setup(settings) -> bool:
     from langsmith.anonymizer import create_anonymizer
 
     _state.client = Client(api_url=settings.langsmith_endpoint or None, api_key=settings.langsmith_api_key,
-                           anonymizer=create_anonymizer(MASK_RULES))
+                           anonymizer=create_anonymizer(_replacer))
     _state.project = settings.langsmith_project
     logger.info("LangSmith 추적 켜짐 (프로젝트 %s, 개인정보 가림)", _state.project)
     return True

@@ -3,8 +3,8 @@
 관리자용 FAQ 관리(등록·수정·비활성)는 /api/faqs (faqs_admin.py, docs/api_spec.md 8장).
 """
 
-from fastapi import APIRouter, Depends, Query, Request
-from pydantic import BaseModel
+from fastapi import APIRouter, Depends, Request
+from pydantic import BaseModel, Field
 from sqlalchemy import select
 
 from backend.core.dependencies import DB
@@ -30,9 +30,17 @@ def list_faqs(db: DB):
     return [{"code": f.code, "category": f.category, "question": f.question, "answer": f.answer} for f in rows]
 
 
-@router.get("/suggest", response_model=list[FaqPublic], summary="비슷한 FAQ 추천 (문의 작성 중)",
-            dependencies=[Depends(rate_limit("faq_suggest", 30, 60))])
-def suggest_faqs(request: Request, q: str = Query(min_length=2, max_length=2000), k: int = Query(3, ge=1, le=5)):
+class SuggestBody(BaseModel):
+    q: str = Field(min_length=2, max_length=2000)
+    k: int = Field(3, ge=1, le=5)
+
+
+# POST: 문의 작성 중인 글(개인정보가 있을 수 있음)을 주소(?q=)에 실으면 nginx·uvicorn 접속 기록에 그대로 남아서
+# 요청 본문으로 받음 (2026-11-30 전문가 점검)
+@router.post("/suggest", response_model=list[FaqPublic], summary="비슷한 FAQ 추천 (문의 작성 중)",
+             dependencies=[Depends(rate_limit("faq_suggest", 30, 60))])
+def suggest_faqs(request: Request, body: SuggestBody):
+    q, k = body.q, body.k
     search = getattr(request.app.state, "faq_search", None)
     if search is None:
         return []

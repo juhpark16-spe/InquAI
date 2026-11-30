@@ -113,7 +113,7 @@ export const customerApi = {
       { params: { inquiry_number } }).then((r) => r.data),
   faqs: () => http.get<FaqPublic[]>("/public/faqs").then((r) => r.data),
   suggestFaqs: (q: string, signal?: AbortSignal) =>
-    http.get<FaqPublic[]>("/public/faqs/suggest", { params: { q }, signal }).then((r) => r.data),
+    http.post<FaqPublic[]>("/public/faqs/suggest", { q }, { signal }).then((r) => r.data),   // 글을 주소에 싣지 않음 (접속 기록)
 };
 
 // ---- 문의 관리 ----

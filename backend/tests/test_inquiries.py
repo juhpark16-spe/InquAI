@@ -282,3 +282,27 @@ def test_order_number_format(client, db, ai):
     rate_limit.reset()
     number = post(client, order_number="  ").json()["inquiry_number"]                 # 빈칸 = 주문번호 없음
     assert db.scalar(select(Inquiry.order_number).where(Inquiry.inquiry_number == number)) is None
+
+
+def test_keyword_fallback_when_models_missing(client):
+    """분류 모델이 없어도(저장소를 새로 받은 경우) 키워드 분석기로 문의를 받음, 상태 확인은 'degraded' (2026-11-30 전문가 점검)"""
+    from backend.ai.fallback import KeywordAnalyzer
+    app.state.analyzer = KeywordAnalyzer()
+    health = client.get("/api/health").json()
+    assert health["status"] == "degraded" and health["ai"]["classifier_mode"] == "keyword-fallback"
+    a = KeywordAnalyzer().analyze("반품하고 싶어요")
+    assert a["category"] == "반품·환불" and a["confidence"] < 0.95 and a["model_version"] == "keyword-fallback"
+    assert KeywordAnalyzer().analyze("안녕하세요")["confidence"] < 0.8   # 키워드가 없으면 사람에게 (확신도 기준 아래)
+
+
+def test_llm_daily_limit_falls_back_to_review():
+    """서버 LLM 하루 상한: 넘으면 예외 → 에이전트는 상담원 검토로 (스크립트용 patient=True 에는 상한 없음)"""
+    import pytest as _pytest
+    from backend.ai.llm import LLM, LLMLimitError
+    from backend.core.config import get_settings
+    s = get_settings().model_copy(update={"llm_daily_call_limit": 2, "openai_api_key": "sk-test", "llm_provider": "openai"})
+    llm = LLM(s)
+    llm._count_call(); llm._count_call()
+    with _pytest.raises(LLMLimitError):
+        llm._count_call()
+    assert LLM(s, patient=True).daily_limit == 0
