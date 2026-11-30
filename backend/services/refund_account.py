@@ -145,3 +145,11 @@ def needed(db: Session, inquiry: Inquiry) -> bool:
     asked = any(t.ticket_type in ("취소", "환불") and t.status != "반려" for t in inquiry.tickets)
     category = inquiry.analysis.category if inquiry.analysis else None
     return asked or category in NEEDS_CATEGORIES
+
+
+def refund_to_original(db: Session, inquiry: Inquiry) -> bool:
+    """본인 주문이 확인됐고 무통장입금이 아님 → 취소·반품 환불은 결제한 수단(카드·간편결제 등)으로 자동 (계좌가 필요 없음).
+    문의 조회가 글 속 '환불'이라는 말만 보고 계좌 칸을 띄우지 않게 (2026-11-30, 간편결제 주문에 '무통장으로 환불해 주세요')"""
+    card = order_card(db, inquiry)
+    return bool(card and card.get("found") and card.get("email_match") is not False
+                and card.get("payment_method") and card.get("payment_method") != "무통장입금")

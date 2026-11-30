@@ -99,6 +99,7 @@ export interface InquiryPublic {
   photos_requested?: boolean;    // 파손 사진을 나중에 보내기로 함 → 추가 문의에 안내
   refund_account?: RefundAccountMasked | null;   // 보낸 환불 계좌 (가림)
   refund_account_needed?: boolean;                // 무통장입금 취소·반품인데 환불 계좌가 아직 없음
+  refund_to_original?: boolean;                   // 카드·간편결제 등 주문: 환불은 결제한 수단으로 자동 (계좌 필요 없음)
   exchange_fee?: ExchangeFee | null;              // 교환 배송비: 요청이면 [교환 배송비 결제] 버튼
 }
 

@@ -205,6 +205,7 @@ def _public(inquiry: Inquiry) -> dict:
             "more_answer_coming": inquiry.recheck_note is not None,
             "refund_account": refund_account.masked(inquiry),
             "refund_account_needed": refund_account.needed(object_session(inquiry), inquiry),
+            "refund_to_original": refund_account.refund_to_original(object_session(inquiry), inquiry),
             "exchange_fee": exchange_fee.state(exchange_fee.order_for(object_session(inquiry), inquiry))}
 
 

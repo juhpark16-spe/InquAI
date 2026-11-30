@@ -309,17 +309,9 @@ export default function InquiryFormPage() {
             className={cx(orderError ? "border-rose-400 ring-2 ring-rose-100" : needsOrder && "border-amber-400 bg-amber-50/50 ring-2 ring-amber-100")} />
         </Field>
         )}
-        {/* 취소·반품·교환 이야기면 돌려받을 금액·배송비를 미리 보여 줌 (동의 체크 없음, 회원은 고른 주문의 실제 금액) */}
-        {MONEY_WORDS.test(`${form.title} ${form.content}`) && (
-          <RefundPreviewNote member={!!customer} orderNumber={customer ? form.order_number : ""} damage={damageMode}
-            exchange={/교환/.test(`${form.title} ${form.content}`)} />
-        )}
-        {/* 무통장입금 주문의 취소·반품: 환불 계좌를 글과 따로 받음 (AI에 넘기지 않음) */}
-        {(refundRelevant || showRefund) && (
-          <RefundAccountToggle checked={showRefund} onToggle={setRefundChoice} value={refund} onChange={setRefund} disabled={sending}
-            autoNote={bankTransfer && refundChoice === null ? "고르신 주문이 무통장입금이라 체크했어요" : undefined} />
-        )}
-        {/* 파손·불량·오배송: 체크 하나로 (내용에 그런 표현이 보이면 자동으로 체크, 고객이 풀 수 있음) → 송장·파손 부위 사진 두 칸 */}
+        {/* 순서 (2026-11-30): 고르는 칸(주문 → 파손 체크) 다음에 그 결과(배송비 안내·환불 계좌), 사진은 그 아래.
+            배송비 안내는 파손 체크에 따라 바뀌므로(체크하면 전액 환불) 체크보다 아래에 둠 */}
+        {/* 파손·불량·오배송: 체크 하나로 (내용에 그런 표현이 보이면 자동으로 체크, 고객이 풀 수 있음) → 송장·파손 부위 사진 두 칸 (체크 바로 아래) */}
         <div className="space-y-2">
           <label className={cx("flex items-start gap-2 rounded-xl border px-3 py-2.5 text-sm",
             damageMode ? "border-primary/30 bg-primary-soft/50" : "border-hairline bg-white")}>
@@ -331,7 +323,7 @@ export default function InquiryFormPage() {
               <span className="block text-xs text-muted">체크하면 송장 사진과 파손 부위 사진을 올리는 칸이 열려요. 사진이 있으면 다시 여쭙지 않고 바로 확인해 드려요.</span>
             </span>
           </label>
-          {damageMode ? (
+          {damageMode && (
             <div className="space-y-2 rounded-xl border border-primary/20 bg-primary-soft/30 p-3">
               <p className="text-xs text-muted">두 장 모두 올려야 등록돼요.</p>
               {SLOTS.map((s) => (
@@ -348,14 +340,25 @@ export default function InquiryFormPage() {
                 <span>지금은 사진이 없어요 <span className="text-xs text-muted">(등록 후 [내용 보충 · 추가 문의]로 보내 주세요. 사진이 와야 확인할 수 있어요)</span></span>
               </label>
             </div>
-          ) : (
-            <div className="space-y-1">
-              <span className="text-sm font-medium text-slate-700">사진 첨부 (선택)</span>
-              <PhotoPicker value={photos} onChange={setPhotos} disabled={sending} />
-              <span className="block text-xs text-muted">3장, 한 장 5MB까지</span>
-            </div>
           )}
         </div>
+        {/* 취소·반품·교환 이야기면 돌려받을 금액·배송비를 미리 보여 줌 (동의 체크 없음, 회원은 고른 주문의 실제 금액) */}
+        {MONEY_WORDS.test(`${form.title} ${form.content}`) && (
+          <RefundPreviewNote member={!!customer} orderNumber={customer ? form.order_number : ""} damage={damageMode}
+            exchange={/교환/.test(`${form.title} ${form.content}`)} />
+        )}
+        {/* 무통장입금 주문의 취소·반품: 환불 계좌를 글과 따로 받음 (AI에 넘기지 않음) */}
+        {(refundRelevant || showRefund) && (
+          <RefundAccountToggle checked={showRefund} onToggle={setRefundChoice} value={refund} onChange={setRefund} disabled={sending}
+            autoNote={bankTransfer && refundChoice === null ? "고르신 주문이 무통장입금이라 체크했어요" : undefined} />
+        )}
+        {!damageMode && (
+          <div className="space-y-1">
+            <span className="text-sm font-medium text-slate-700">사진 첨부 (선택)</span>
+            <PhotoPicker value={photos} onChange={setPhotos} disabled={sending} />
+            <span className="block text-xs text-muted">3장, 한 장 5MB까지</span>
+          </div>
+        )}
         {!sending && <FaqSuggestions text={`${form.title} ${form.content}`} />}
 
         {/* 개인정보 수집·이용 동의 (비회원 문의라 이름·이메일을 받으므로 필수). 안내 내용은 '내용 보기'로 펼침 */}

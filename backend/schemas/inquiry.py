@@ -215,6 +215,7 @@ class InquiryPublic(BaseModel):
     photos_requested: bool = False    # 파손 사진을 나중에 보내기로 함
     refund_account: dict | None = None      # 보낸 환불 계좌 (가림: 은행·끝 4자리·예금주 가운데)
     refund_account_needed: bool = False     # 무통장입금 주문 취소·반품인데 환불 계좌가 아직 없음 → 추가 문의에 칸
+    refund_to_original: bool = False        # 주문이 카드·간편결제 등 → 환불은 결제한 수단으로 자동 (계좌 칸을 띄우지 않음)
     exchange_fee: dict | None = None        # 교환 배송비: {amount, status(요청/완료), method, at} → 요청이면 [교환 배송비 결제]
 
 

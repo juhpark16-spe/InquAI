@@ -162,10 +162,15 @@ function FollowUp({ inquiry, actions, onDone, open, setOpen, prompt }: {
       )}
       {/* 문의하기의 '파손·불량' 체크와 같은 모양: 체크하면 열리고, 풀면 닫힘.
           필요한 문의에서만 보임: 무통장입금 취소·반품인데 계좌가 없음 / 이미 보낸 계좌를 바꿀 때 / 취소·반품·환불 이야기를 쓸 때 */}
+      {/* 카드·간편결제 등으로 산 주문은 환불이 결제한 수단으로 자동 → 글에 '환불'이 있어도 계좌를 받지 않음 (문의하기와 같은 기준) */}
       {(inquiry.refund_account_needed || !!inquiry.refund_account || showRefund
-        || REFUND_WORDS.test(`${inquiry.title} ${inquiry.content} ${text}`)) && (
+        || (!inquiry.refund_to_original && REFUND_WORDS.test(`${inquiry.title} ${inquiry.content} ${text}`))) && (
         <RefundAccountToggle checked={showRefund} onToggle={setShowRefund} value={refund} onChange={setRefund} disabled={busy}
           autoNote={inquiry.refund_account_needed ? "무통장입금 주문이라 환불받을 계좌가 필요해요" : undefined} />
+      )}
+      {inquiry.refund_to_original && !inquiry.refund_account && !showRefund
+        && REFUND_WORDS.test(`${inquiry.title} ${inquiry.content} ${text}`) && (
+        <p className="text-xs text-muted">이 주문은 결제하신 수단(카드·간편결제 등)으로 자동 환불돼요. 환불 계좌는 필요 없어요.</p>
       )}
       {error && <Alert>{error}</Alert>}
       <div className="flex flex-wrap items-center justify-end gap-2">

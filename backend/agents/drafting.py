@@ -185,6 +185,11 @@ def build_input(db: Session, inquiry: Inquiry, faqs: list[dict], analysis: dict 
     elif refund_account.needed(db, inquiry):
         lines.append("환불 계좌 아직 없음 (무통장입금 주문): 계좌번호를 글로 적지 말고 문의 조회·내 쇼핑의 "
                      "[내용 보충 · 추가 문의] '환불 계좌' 칸에 입력해 달라고 안내할 것")
+    elif refund_account.refund_to_original(db, inquiry):
+        # 2026-11-30: 간편결제 주문에 "환불은 무통장으로 해 주세요" → 초안이 '가능 여부 확인'·계좌번호를 글로 달라고 함
+        lines.append("환불 수단: 결제한 수단으로 자동 환불 (승인 취소, 무통장입금 주문이 아님). 다른 계좌로 받을 수 없음. "
+                     "고객이 계좌·무통장 환불을 원하면 '결제하신 수단으로 환불된다'고 분명히 답하고, "
+                     "계좌 환불 가능 여부를 확인하겠다고 하거나 계좌번호·예금주를 묻지 말 것")
     if inquiry.recheck_note:  # "확인 후 다시 안내드리겠습니다"를 이미 보냈고, 이번 답변이 그 확인 결과 안내
         lines.append(f"다시 안내하기로 한 내용: {inquiry.recheck_note} (확인 결과는 상담원이 채움)")
     parts.append("[처리 기록]\n" + ("\n".join(lines) or "없음"))

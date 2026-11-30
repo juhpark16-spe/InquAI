@@ -50,6 +50,28 @@ def test_follow_up_with_refund_account_only(client, db, ai):
     assert "환불 계좌 받음" in text and "3520987654321" not in text and "4321" not in text
 
 
+def test_refund_to_original_for_card_or_easy_pay_order(client, db, ai):
+    """간편결제 주문에 '환불은 무통장으로 해 주세요' → 환불은 결제한 수단으로 자동이라 계좌 칸을 띄우지 않음 (2026-11-30)"""
+    c = db.scalar(select(Customer).where(Customer.email == "customer01@example.com"))
+    db.add(Order(customer_id=c.id, order_number="20261125-0778", product_name="가디건", amount=45000, order_status="배송 완료",
+                 payment_method="간편결제", ordered_at=utcnow()))
+    db.commit()
+    post(client, content="프리사이즈인데 작네요. 반품할게요. 환불을 무통장 입금으로 해줘요", order_number="20261125-0778")
+    item = lookup(client).json()["items"][0]
+    assert item["refund_to_original"] is True and item["refund_account_needed"] is False
+    # AI 초안 입력: 결제한 수단으로만 환불, 계좌를 묻지 않게
+    inquiry, _ = saved(db, item["inquiry_number"])
+    text = build_input(db, inquiry, [], None)
+    assert "환불 수단: 결제한 수단으로 자동 환불" in text and "환불 계좌 아직 없음" not in text
+
+
+def test_refund_to_original_false_for_bank_transfer_or_unknown_order(client, db, ai):
+    bank_transfer_inquiry(client, db)
+    assert lookup(client).json()["items"][0]["refund_to_original"] is False      # 무통장입금 → 계좌가 필요
+    post(client, content="반품하고 싶어요. 환불은 언제 되나요?")                  # 주문번호 없음 → 알 수 없음
+    assert lookup(client).json()["items"][0]["refund_to_original"] is False
+
+
 def test_bad_refund_account_is_rejected(client, db, ai):
     inquiry = bank_transfer_inquiry(client, db)
     base = {"customer_email": "customer01@example.com", "password": PW, "inquiry_number": inquiry.inquiry_number, "content": "계좌 보내요"}
