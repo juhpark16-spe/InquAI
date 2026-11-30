@@ -126,3 +126,13 @@ export function MemberBadge({ name }: { name?: string | null }) {
     </span>
   );
 }
+
+/** 불러오기 실패: 오류와 [다시 불러오기] (화면 전체가 오류로 바뀌어 새로 고침해야만 했던 곳들, 2026-11-30 재점검) */
+export function LoadError({ message, onRetry }: { message: string; onRetry: () => void }) {
+  return (
+    <div className="space-y-3">
+      <Alert>{message}</Alert>
+      <Button variant="ghost" onClick={onRetry}>다시 불러오기</Button>
+    </div>
+  );
+}

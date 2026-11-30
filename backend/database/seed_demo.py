@@ -24,7 +24,8 @@ from pathlib import Path
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from backend.ai.rules import get_route
+from backend.ai.rules import get_route, get_urgency
+from backend.ai.prompts import CONFIDENCE_THRESHOLD
 from backend.core.config import get_settings
 from backend.core.security import hash_password
 from backend.database import seed_admin, seed_data
@@ -34,6 +35,7 @@ from backend.database.models import (AdminAuditLog, AdminUser, AgentLog, Analysi
 from backend.database.seed_details import approval_no
 from backend.database.session import Base, SessionLocal, engine, init_db
 from backend.services import sla, uploads
+from backend.services.policy import partial_refund
 from backend.services.assignment import pick_assignee
 from backend.tools.orders import shipping_summary
 
@@ -73,7 +75,6 @@ class Scenario:
     tool: str                     # FAQ 검색 / 배송 조회 / 티켓 접수 / 상담원 이관
     answer: str                   # AI 답변(자동 답변·초안) 또는 상담원이 보낼 답변
     sentiment: str = "중립"
-    urgency: str = "보통"
     decided_by: str = "LLM"
     faqs: list[str] = field(default_factory=list)
     order_status: tuple[str, ...] = ()   # 주문이 필요한 문의: 이 상태의 주문 중에서 고름
@@ -106,40 +107,41 @@ SCENARIOS: list[tuple[Scenario, int]] = [  # (시나리오, 뽑힐 비중)
     # ---- 자동 답변 (FAQ로 바로 답함) ----
     (S("결제", "현금영수증 신청 방법", "계좌이체로 결제했는데 현금영수증은 어떻게 받을 수 있나요?", "자동 답변", "FAQ 검색",
        "계좌이체로 결제하신 경우 주문서의 현금영수증 신청란에 휴대폰 번호나 사업자번호를 입력하시면 입금 확인 후 자동 발급됩니다. "
-       "주문 후에는 마이페이지 > 주문내역 > 영수증 신청에서 신청하실 수 있습니다.", urgency="낮음", faqs=["F01"],
+       "주문 후에는 마이페이지 > 주문내역 > 영수증 신청에서 신청하실 수 있습니다.", faqs=["F01"],
        reason="FAQ F01로 답할 수 있는 결제 문의"), 4),
     (S("쿠폰·적립금·회원", "쿠폰이 적용되지 않아요", "장바구니에서 쿠폰을 골랐는데 할인이 안 들어가요. 조건이 따로 있나요?", "자동 답변",
        "FAQ 검색", "쿠폰마다 최소 주문 금액, 적용 대상 상품, 사용 기간이 정해져 있습니다. 결제 화면에서 쿠폰명 옆 '조건 보기'를 누르시면 "
-       "적용되지 않는 이유를 확인하실 수 있습니다.", urgency="낮음", faqs=["F05"], reason="FAQ F05 쿠폰 적용 조건"), 4),
+       "적용되지 않는 이유를 확인하실 수 있습니다.", faqs=["F05"], reason="FAQ F05 쿠폰 적용 조건"), 4),
     (S("쿠폰·적립금·회원", "적립금 언제 들어오나요", "지난주에 받은 {p} 적립금이 아직 안 들어왔어요. 언제 적립되나요?", "자동 답변", "FAQ 검색",
        "상품 적립금은 구매 확정 다음 날 적립됩니다. 구매 확정을 따로 하지 않으시면 배송 완료 7일 후 자동으로 확정됩니다.",
-       urgency="낮음", faqs=["F06"], reason="FAQ F06 적립 시점", order_status=("배송 완료",), delivered_days=(2, 9)), 3),
+       faqs=["F06"], reason="FAQ F06 적립 시점", order_status=("배송 완료",), delivered_days=(2, 9)), 3),
     (S("배송", "제주도 배송비", "제주도도 3만원 넘으면 무료배송인가요?", "자동 답변", "FAQ 검색",
        "기본 배송비는 3,000원이며 3만원 이상 주문 시 무료입니다. 다만 제주 및 도서산간 지역은 3,000원이 추가됩니다.",
-       urgency="낮음", faqs=["F15"], reason="FAQ F15 배송비"), 3),
+       faqs=["F15"], reason="FAQ F15 배송비"), 3),
     (S("상품", "품절 상품 재입고", "니트 아이보리 M 사이즈 품절인데 언제 다시 들어오나요?", "자동 답변", "FAQ 검색",
        "재입고 일정은 상품마다 달라 미리 안내드리기 어렵습니다. 상품 페이지의 '재입고 알림 신청'을 누르시면 입고 즉시 문자로 알려 드립니다.",
-       urgency="낮음", faqs=["F11"], reason="FAQ F11 재입고"), 3),
+       faqs=["F11"], reason="FAQ F11 재입고"), 3),
     (S("결제", "무이자 할부 되나요", "20만원짜리 코트 사려는데 무이자 할부 몇 개월까지 되나요?", "자동 답변", "FAQ 검색",
        "5만원 이상 카드 결제 시 할부를 선택하실 수 있습니다. 무이자 할부 카드와 개월 수는 매달 바뀌므로 결제 화면의 "
-       "'카드사 무이자 안내'에서 확인해 주세요.", urgency="낮음", faqs=["F03"], reason="FAQ F03 할부"), 2),
+       "'카드사 무이자 안내'에서 확인해 주세요.", faqs=["F03"], reason="FAQ F03 할부"), 2),
     (S("쿠폰·적립금·회원", "비밀번호를 잊어버렸어요", "로그인 비밀번호가 기억이 안 나요. 어떻게 찾나요?", "자동 답변", "FAQ 검색",
        "로그인 화면의 '비밀번호 찾기'를 누르고 가입하신 이메일이나 휴대폰 번호로 본인 인증을 하시면 새 비밀번호를 설정하실 수 있습니다.",
-       urgency="낮음", faqs=["F08"], reason="FAQ F08 비밀번호 찾기"), 2),
+       faqs=["F08"], reason="FAQ F08 비밀번호 찾기"), 2),
     (S("배송", "주문한 상품 언제 와요", "며칠 전에 주문한 {p} 지금 어디쯤 왔는지 알고 싶어요.", "자동 답변", "배송 조회",
        "주문하신 상품은 현재 배송 중이며, 보통 출고 후 1~2일 안에 받으실 수 있습니다. 운송장 번호로 택배사 사이트에서 위치를 확인하실 수 있습니다.",
        faqs=["F14"], order_status=("출고", "배송 중"), reason="주문번호로 배송 상태 조회 후 안내"), 4),
     (S("교환", "맞교환 되나요", "새 상품 먼저 받고 기존 상품을 보내는 맞교환이 가능한가요?", "자동 답변", "FAQ 검색",
        "맞교환은 어렵습니다. 교환을 신청하시면 기존 상품을 먼저 회수해 검수한 뒤 2~3영업일 안에 교환 상품을 보내 드립니다.",
-       urgency="낮음", faqs=["F31"], reason="FAQ F31 맞교환"), 2),
-    (S("기타", "고객센터 운영 시간", "전화 상담은 몇 시까지 되나요?", "자동 답변", "FAQ 검색",
+       faqs=["F31"], reason="FAQ F31 맞교환"), 2),
+    # '기타' 유형은 규칙상 늘 담당자 연결 (실제 분류 모델도 '기타' 0.94) → FAQ F44가 있어도 상담원이 답함 (2026-11-30 재점검)
+    (S("기타", "고객센터 운영 시간", "전화 상담은 몇 시까지 되나요?", "담당자 연결", "상담원 이관",
        "전화 상담은 평일 오전 10시부터 오후 5시까지(점심시간 12시~1시 제외) 운영하며 주말과 공휴일은 쉽니다. 1:1 문의는 24시간 남기실 수 있습니다.",
-       urgency="낮음", faqs=["F44"], reason="FAQ F44 운영 시간"), 2),
+       faqs=["F44"], decided_by="규칙", reason="기타 유형 → 담당자 (규칙), FAQ F44 참고"), 2),
 
     # ---- 답변 초안 (AI가 쓰고 상담원이 확인) ----
     (S("반품·환불", "환불 금액이 적게 들어왔어요", "{p} 반품했는데 환불이 결제한 금액보다 6천원 적게 들어왔어요. 왜 그런가요?", "답변 초안",
        "FAQ 검색", "단순 변심 반품은 왕복 배송비 6,000원이 환불 금액에서 차감됩니다. 차감 내역은 마이페이지 > 주문내역 > 환불 상세에서 "
-       "확인하실 수 있습니다. 불량으로 반품하신 경우라면 말씀해 주세요. 확인 후 차감액을 돌려드리겠습니다.", sentiment="부정",
+       "확인하실 수 있습니다. 불량으로 반품하신 경우라면 말씀해 주세요. 확인 후 차감액을 돌려드리겠습니다.",
        faqs=["F35"], order_status=("배송 완료",), reason="FAQ F35로 설명 가능하나 불량 여부 확인이 필요해 초안", delivered_days=(3, 30),
        edits=("환불 금액이 적게 들어와 놀라셨을 것 같습니다. 단순 변심 반품은 왕복 배송비 6,000원이 환불 금액에서 차감됩니다. "
               "차감 내역은 마이페이지 > 주문내역 > 환불 상세에서 확인하실 수 있습니다. 불량으로 반품하신 경우라면 말씀해 주세요. "
@@ -177,7 +179,7 @@ SCENARIOS: list[tuple[Scenario, int]] = [  # (시나리오, 뽑힐 비중)
               "원하시는 색상을 골라 주세요.",
               "받으신 날로부터 7일 안에 다른 색상으로 교환하실 수 있습니다. 단순 변심 교환은 왕복 배송비 6,000원이 듭니다. "
               "마이페이지 > 주문내역 > 교환 신청에서 원하시는 색상을 고르시면 됩니다.")), 3),
-    (S("배송", "출고가 너무 늦어요", "{p} 주문한 지 며칠 지났는데 아직도 상품 준비 중이에요. 언제 보내 주시나요?", "답변 초안", "배송 조회",
+    (S("배송", "출고가 너무 늦어요", "{p} 주문한 지 며칠 지났는데 아직 상품 준비 중이에요. 언제 보내 주시나요?", "답변 초안", "배송 조회",
        "주문하신 상품은 현재 상품 준비 중입니다. 평일 오후 2시 이전 주문은 당일, 이후 주문은 다음 영업일에 출고되며, "
        "출고되면 문자로 운송장 번호를 보내 드립니다.",
        sentiment="부정", faqs=["F14"], order_status=("상품 준비 중",), reason="출고 지연 불만, 지연 사유 확인이 필요해 초안",
@@ -194,19 +196,20 @@ SCENARIOS: list[tuple[Scenario, int]] = [  # (시나리오, 뽑힐 비중)
         "가방": "받은 {p} 가죽에 찍힌 자국이 크게 나 있어요. 배송 중에 상한 것 같아요. 어떻게 해야 하나요?",
         "전자": "받은 {p} 충전 케이스가 깨져서 왔어요. 너무 속상하네요. 어떻게 해야 하나요?"},
        "담당자 연결", "상담원 이관", "불편을 드려 정말 죄송합니다. 택배사 파손으로 확인되어 새 상품으로 바로 교환해 드리고, "
-       "파손된 상품은 회수하지 않으셔도 됩니다. 내일 출고 예정입니다.", sentiment="부정", urgency="높음", decided_by="규칙",
-       order_status=("배송 완료",), ticket="교환", reason="파손 문의 → 담당자 확인 (규칙)", delivered_days=(0, 4)), 3),
+       "파손된 상품은 회수하지 않으셔도 됩니다. 내일 출고 예정입니다.", sentiment="부정",
+       order_status=("배송 완료",), ticket="교환", reason="파손 신고 → 사진·택배사 확인이 필요해 담당자 연결", delivered_days=(0, 4)), 3),
     (S("반품·환불", "환불이 아직 안 들어왔어요", "{p} 반품한 지 일주일이 넘었는데 아직 환불이 안 됐어요. 빨리 처리해 주세요.",
        "담당자 연결", "티켓 접수", "기다리시게 해서 죄송합니다. 확인해 보니 물류센터 검수가 늦어졌습니다. 오늘 환불 처리했으며 "
-       "카드사 반영까지 3~5영업일 걸릴 수 있습니다.", sentiment="부정", urgency="높음", decided_by="규칙",
+       "카드사 반영까지 3~5영업일 걸릴 수 있습니다.", sentiment="부정", decided_by="규칙",
        order_status=("배송 완료",), ticket="환불", reason="돈 관련 부정 문의 → 긴급, 담당자 연결 (규칙)", delivered_days=(9, 30)), 3),
     (S("결제", "결제가 두 번 됐어요", "{p} 하나 주문했는데 카드 결제 문자가 두 번 왔어요. 확인 부탁드립니다.", "담당자 연결", "상담원 이관",
        "확인해 보니 결제 오류로 중복 승인이 되었습니다. 한 건은 오늘 승인 취소했으며 카드사에 따라 3~5영업일 안에 반영됩니다. "
-       "불편을 드려 죄송합니다.", sentiment="부정", urgency="높음", decided_by="규칙", reason="결제 오류 의심 → 긴급 (규칙)",
+       "불편을 드려 죄송합니다.", sentiment="부정", decided_by="규칙", reason="결제 오류 의심 → 긴급 (규칙)",
        order_status=("출고", "배송 중")), 2),   # 출고된 주문으로 (출고 전 주문은 시연 장면 3-1·4의 문의·취소용으로 남김)
     (S("배송", "배송 완료인데 못 받았어요", "{p} 배송 완료라고 나오는데 문 앞에도 경비실에도 없어요.", "담당자 연결", "상담원 이관",
        "택배사에 확인해 보니 옆 동 경비실로 잘못 배달되었습니다. 기사님이 오늘 중으로 다시 가져다 드린다고 합니다.",
-       sentiment="부정", urgency="높음", order_status=("배송 완료",), reason="분실 의심 → 택배사 확인 필요", delivered_days=(0, 3)), 2),
+       sentiment="부정", decided_by="규칙", order_status=("배송 완료",), reason="분실 의심 → 긴급, 담당자 연결 (규칙)",
+       delivered_days=(0, 3)), 2),
     (S("교환", "사이즈 교환 신청", {
         "옷": "{p} 받았는데 생각보다 작아요. 한 치수 큰 걸로 교환하고 싶어요.",
         "신발": "{p} 신어 보니 발볼이 끼어요. 한 치수 큰 걸로 교환하고 싶어요."}, "담당자 연결", "티켓 접수",
@@ -230,7 +233,7 @@ SCENARIOS: list[tuple[Scenario, int]] = [  # (시나리오, 뽑힐 비중)
        reason="단순 변심 반품 요청 접수 → 상담원이 회수 접수 후 승인"), 1),
     (S("기타", "단체 주문 문의", "회사 행사용으로 같은 티셔츠 80장 정도 사려고 하는데 할인이 되나요?", "담당자 연결", "상담원 이관",
        "단체 주문 문의 감사합니다. 50장 이상은 담당 부서에서 견적을 따로 드립니다. 원하시는 색상·사이즈 수량을 알려 주시면 견적서를 보내 드리겠습니다.",
-       faqs=["F48"], urgency="낮음", decided_by="규칙", reason="기타 유형 → 담당자 (규칙), 견적은 담당 부서 (FAQ F48 참고)"), 1),
+       faqs=["F48"], decided_by="규칙", reason="기타 유형 → 담당자 (규칙), 견적은 담당 부서 (FAQ F48 참고)"), 1),
     (S("상품", "제품 불량 같아요", {
         "전자": "받은 {p} 충전이 안 되고 전원도 안 켜져요. 불량인 것 같습니다.",
         "옷": "받은 {p} 박음질이 처음부터 뜯어져 있어요. 불량인 것 같습니다.",
@@ -408,6 +411,8 @@ def seed_inquiries(db: Session, *, now: datetime | None = None, days: int = DAYS
         _scenario_details(db, sc, order, customer, created, detail_rng)
 
         # ---- AI 분석·판단 ----
+        # 긴급도는 서버와 같은 규칙으로 계산 (시나리오에 적어 두면 규칙이 바뀔 때 어긋남, 2026-11-30 재점검)
+        urgency = get_urgency(sc.category, sc.sentiment, inquiry.content)
         llm = sc.decided_by == "LLM"
         latency = rng.randint(5200, 11500) if llm else rng.randint(20, 60)
         decided_at = created + timedelta(milliseconds=latency)
@@ -415,7 +420,7 @@ def seed_inquiries(db: Session, *, now: datetime | None = None, days: int = DAYS
         conf = sc.confidence if sc.confidence < 0.8 else round(rng.uniform(0.86, 0.99), 4)
         db.add(AnalysisResult(
             inquiry_id=inquiry.id, category=sc.category, confidence=conf,
-            sentiment=sc.sentiment, sentiment_confidence=sent_conf, urgency=sc.urgency, route=get_route(sc.category),
+            sentiment=sc.sentiment, sentiment_confidence=sent_conf, urgency=urgency, route=get_route(sc.category),
             decision=sc.decision, decided_by=sc.decided_by, decision_reason=sc.reason, model_version=model_version,
             scores={"category": {sc.category: conf}, "sentiment": {sc.sentiment: sent_conf}}, created_at=created,
         ))
@@ -480,7 +485,7 @@ def seed_inquiries(db: Session, *, now: datetime | None = None, days: int = DAYS
             inquiry.updated_at = decided_at
             continue
 
-        limit = 4 if sc.urgency == "높음" else 20
+        limit = 4 if urgency == "높음" else 20
         sent_at = created + timedelta(hours=rng.uniform(0.5, limit), minutes=rng.randint(0, 59))
         sent_at = min(sent_at, now - timedelta(minutes=5))
         if draft:  # AI 초안을 승인: 그대로 보낸 것과 상담원이 고친 것이 섞이게 (초안 수정 분석 시연)
@@ -514,6 +519,7 @@ def seed_inquiries(db: Session, *, now: datetime | None = None, days: int = DAYS
                                                          "is_edited": response.is_edited, "after": "완료"}))
         if ticket:
             ticket.status, ticket.handled_by, ticket.handled_at = "승인", agent.id, sent_at
+        _apply_done(db, sc, order, sent_at)   # 보낸 답변대로 주문·결제에도 반영 (취소·환불이 주문에 남지 않던 문제)
         _rate(response, now, sent_at, rng)
         _notify(db, inquiry, sent_at)
         if sc.title == "결제가 두 번 됐어요" and order:   # 상담원이 중복 승인 1건을 취소한 결과
@@ -570,6 +576,39 @@ def _live_touches(db: Session, now: datetime) -> None:
     for user in db.scalars(select(AdminUser)):
         user.notifications_seen_at = now - timedelta(hours=SEEN_HOURS)
     db.flush()
+
+
+def rule_decides(sc: Scenario, text: str) -> bool:
+    """서버 규칙(prompts.decide_by_rule)이 LLM 없이 담당자 연결로 보내는 문의인지 (시연 데이터가 규칙과 맞는지 확인용)"""
+    conf = sc.confidence if sc.confidence < CONFIDENCE_THRESHOLD else 0.95
+    return (conf < CONFIDENCE_THRESHOLD or get_urgency(sc.category, sc.sentiment, text) == "높음"
+            or get_route(sc.category) == "이관형")
+
+
+def _apply_done(db: Session, sc: Scenario, order: Order | None, at: datetime) -> None:
+    """처리 완료된 문의: 상담원이 보낸 답변 내용대로 주문·결제 상태를 맞춤 (실제 바로 처리·티켓 승인과 같은 결과)"""
+    if order is None:
+        return
+    db.flush()   # 앞에서 db.add 한 결제(중복 승인·환불 예정)까지 아래 조회에 보이게
+    payments = db.scalars(select(Payment).where(Payment.order_id == order.id).order_by(Payment.at, Payment.id)).all()
+    if sc.title in ("주문 취소해 주세요", "무통장 입금한 주문 취소"):
+        order.order_status, order.shipping_status = "취소", None
+        db.add(Payment(order_id=order.id, kind="승인 취소", method=order.payment_method, amount=order.amount, at=at,
+                       memo="주문 취소 (티켓 승인)"))
+    elif sc.title == "수량 일부만 취소하고 싶어요" and (order.quantity or 1) >= 2:
+        refund, fee, left = partial_refund(order.amount, order.quantity, 1)
+        db.add(Payment(order_id=order.id, kind="승인 취소", method=order.payment_method, amount=refund, at=at,
+                       memo="부분 취소 1개" + (f" · 3만원 미만이 되어 배송비 {fee:,}원 차감" if fee else "")))
+        order.quantity, order.amount = order.quantity - 1, left
+    elif sc.title == "환불이 아직 안 들어왔어요":
+        for p in payments:
+            if p.kind == "환불" and p.status == "예정":
+                p.status, p.at, p.memo = "완료", at, "검수 지연 확인 후 환불 처리"
+    elif sc.title == "결제가 두 번 됐어요":
+        dup = [p for p in payments if p.kind == "승인"][-1:]
+        for p in dup:
+            db.add(Payment(order_id=order.id, kind="승인 취소", method=p.method, amount=p.amount, at=at,
+                           memo=f"중복 승인 1건 취소 (승인번호 {p.approval_no})"))
 
 
 def _scenario_details(db: Session, sc: Scenario, order: Order | None, customer: Customer, created: datetime,

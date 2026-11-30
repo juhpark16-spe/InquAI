@@ -133,3 +133,16 @@ def test_assignment_moved_away_is_not_notified(client, db):
     db.commit()
     login(client, "agent1")
     assert ("assigned", "INQ-N-0001") not in kinds(client)
+
+
+def test_bad_rating_on_handed_over_inquiry_is_not_notified(client, db):
+    """내가 답한 뒤 다른 사람에게 넘긴 문의의 👎는 알리지 않음 (눌러도 '배정된 문의만' 오류였음, 2026-11-30 재점검)"""
+    now = datetime.now(timezone.utc)
+    moved = inquiry(db, 9, assigned=ADMIN, status="완료")
+    db.add(Response(inquiry_id=moved.id, draft_text="답", final_text="답", status="발송", approved_by=AGENT,
+                    rating=-1, rated_at=now))
+    db.commit()
+    login(client, "agent1")
+    assert ("bad_rating", "INQ-N-0009") not in set(kinds(client))
+    login(client, "admin")
+    assert ("bad_rating", "INQ-N-0009") in set(kinds(client))

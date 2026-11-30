@@ -52,6 +52,7 @@ export default function TicketsPage() {
     if (refundView) return;
     let stale = false;   // 탭을 빨리 바꿀 때 앞 요청의 늦은 응답은 버림
     setError("");
+    setData(null);       // 앞 탭의 목록이 새 탭 머리줄 아래 잠깐 보이지 않게 (2026-11-30 재점검)
     opsApi.tickets({ status, ticket_type: type, page })
       .then((d) => { if (!stale) setData(d); })
       .catch((err) => { if (!stale) setError(errorMessage(err)); });

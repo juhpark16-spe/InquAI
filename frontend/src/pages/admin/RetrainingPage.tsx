@@ -4,7 +4,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Link } from "react-router";
 
-import { Alert, Card, Spinner, cx, formatDate, monthDay } from "../../components/ui";
+import { Card, LoadError, Spinner, cx, formatDate, monthDay } from "../../components/ui";
 import { errorMessage, retrainingApi } from "../../services/api";
 import type { ModelVersion, RetrainingStatus } from "../../services/types";
 
@@ -45,11 +45,13 @@ export default function RetrainingPage() {
   const [data, setData] = useState<RetrainingStatus | null>(null);
   const [error, setError] = useState("");
 
+  const [retry, setRetry] = useState(0);
   useEffect(() => {
+    setError("");
     retrainingApi.status().then(setData).catch((err) => setError(errorMessage(err)));
-  }, []);
+  }, [retry]);
 
-  if (error) return <Alert>{error}</Alert>;
+  if (error) return <LoadError message={error} onRetry={() => setRetry((n) => n + 1)} />;
   if (!data) return <p className="p-6 text-center text-slate-500"><Spinner /></p>;
   const { model, corrections, patterns, recent, history } = data;
   const top = patterns.find((p) => p.field === "유형");

@@ -3,7 +3,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Link } from "react-router";
 
-import { Alert, Card, Spinner, cx, formatDate } from "../../components/ui";
+import { Alert, Card, LoadError, Spinner, cx, formatDate } from "../../components/ui";
 import { errorMessage, statsApi } from "../../services/api";
 import type { DraftLevel, DraftStats } from "../../services/types";
 
@@ -50,12 +50,16 @@ export default function DraftQualityPage() {
   const [data, setData] = useState<DraftStats | null>(null);
   const [error, setError] = useState("");
 
+  const [retry, setRetry] = useState(0);
   useEffect(() => {
+    let stale = false;   // 늦게 온 앞 기간 응답은 버림
     setError("");
-    statsApi.drafts(days).then(setData).catch((err) => setError(errorMessage(err)));
-  }, [days]);
+    setData(null);
+    statsApi.drafts(days).then((d) => { if (!stale) setData(d); }).catch((err) => { if (!stale) setError(errorMessage(err)); });
+    return () => { stale = true; };
+  }, [days, retry]);
 
-  if (error) return <Alert>{error}</Alert>;
+  if (error) return <LoadError message={error} onRetry={() => setRetry((n) => n + 1)} />;
   if (!data) return <p className="p-6 text-center text-slate-500"><Spinner /></p>;
   const s = data.summary;
   const passed = s.unedited_rate !== null && s.unedited_rate >= s.target;

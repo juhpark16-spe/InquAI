@@ -28,6 +28,7 @@ export default function OrdersPage() {
   const q = params.get("q") ?? "";
   const page = Number(params.get("page") ?? 1);
   const [text, setText] = useState(q);
+  useEffect(() => { setText(q); }, [q]);   // 뒤로·앞으로 가기로 주소의 검색어가 바뀌면 칸도 맞춤 (2026-11-30 재점검)
   const [open, setOpen] = useState<string | null>(null);
   const [data, setData] = useState<Awaited<ReturnType<typeof opsApi.orders>> | null>(null);
   const [error, setError] = useState("");

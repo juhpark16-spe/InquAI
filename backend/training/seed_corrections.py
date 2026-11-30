@@ -38,7 +38,7 @@ def main() -> None:
     from backend.ai.classifier import Analyzer
     from backend.core.config import get_settings
     from backend.core.security import hash_password
-    from backend.database.models import AdminUser, AnalysisResult, Customer, Inquiry, utcnow
+    from backend.database.models import AdminUser, AnalysisResult, Customer, Inquiry, Response, utcnow
     from backend.database.session import SessionLocal
     from backend.services.assignment import pick_assignee
     from backend.services.corrections import apply_correction
@@ -69,6 +69,8 @@ def main() -> None:
             if db.scalar(select(Inquiry).where(Inquiry.content == row.text)):
                 continue
             day = (now - timedelta(days=rng.randint(1, 13))).astimezone(KST)
+            while day.weekday() >= 5:   # 평일 근무 시간만 (주말이면 하루씩 앞으로, 2026-11-30 재점검)
+                day -= timedelta(days=1)
             created = day.replace(hour=rng.randint(10, 17), minute=rng.randint(0, 59)).astimezone(timezone.utc)
             customer = rng.choice(customers)
             seq = len(db.scalars(select(Inquiry.id).where(Inquiry.inquiry_number.like(
@@ -88,8 +90,14 @@ def main() -> None:
             agent, _, _ = pick_assignee(db, row.category)   # 정답 유형 담당 상담원이 고친 것으로
             agent = agent or admin
             inquiry.assigned_to = agent.id
-            apply_correction(db, inquiry, agent, category=row.category,
-                             at=created + timedelta(minutes=rng.randint(20, 180)))
+            fixed_at = created + timedelta(minutes=rng.randint(20, 180))
+            apply_correction(db, inquiry, agent, category=row.category, at=fixed_at)
+            # '완료'인데 보낸 답변이 없으면 상세 화면이 어색함 → 상담원이 보낸 짧은 답변을 함께 남김
+            sent_at = fixed_at + timedelta(minutes=rng.randint(5, 40))
+            reply = f"문의 주셔서 감사합니다. 확인해 보니 {row.category} 관련 문의로, 담당자가 확인한 내용대로 처리해 드렸습니다. 더 궁금한 점이 있으시면 말씀해 주세요."
+            db.add(Response(inquiry_id=inquiry.id, draft_text=reply, final_text=reply, generated_by="agent_user", used_faq_ids=[],
+                            status="발송", approved_by=agent.id, approved_at=sent_at, created_at=sent_at - timedelta(minutes=2)))
+            inquiry.updated_at = sent_at
             added += 1
         db.commit()
     print(f"[저장] 시연 문의 + 분류 수정 {added}건 (이미 있던 문장은 건너뜀)")

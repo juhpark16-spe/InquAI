@@ -100,6 +100,7 @@ def update_user(user_id: int, body: UserUpdate, request: Request, admin: AdminOn
                 inquiry.status = "담당자 처리"
             moved, rule, _ = pick_assignee(db, inquiry.analysis.category if inquiry.analysis else None)
             inquiry.assigned_to = moved.id if moved else None
+            db.flush()   # 다음 문의를 고를 때 이 배정을 셈 (autoflush 가 꺼져 있어 한 사람에게 몰렸음, 2026-11-30 재점검)
             add_audit(db, request, "assign", admin, "inquiry", inquiry.id,
                       before={"assigned_to": user.id, "status": old_status},
                       after={"assigned_to": inquiry.assigned_to, "status": inquiry.status},

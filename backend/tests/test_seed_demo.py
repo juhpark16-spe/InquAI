@@ -130,3 +130,33 @@ def test_live_scenes_for_new_features(db):
     order = db.scalar(select(Order).where(Order.order_number == ret.order_number))
     assert order.order_status == "배송 완료" and order.return_requested_at is None              # 상담원이 회수 접수부터
     assert [(t.ticket_type, t.status) for t in ret.tickets] == [("환불", "접수")]
+
+
+def test_scenarios_match_current_rules():
+    """시연 시나리오가 지금 규칙과 맞음: 규칙이 담당자 연결로 보내는 문의는 '규칙·담당자 연결', 아니면 LLM 판단
+    (2026-11-30 재점검: '아직도'가 든 출고 지연 문의를 LLM 초안으로, 규칙이 없는 '파손 → 규칙'을 넣어 두었었음)"""
+    from backend.database.seed_demo import SCENARIOS, rule_decides
+    for sc, _ in SCENARIOS:
+        texts = list(sc.content.values()) if isinstance(sc.content, dict) else [sc.content]
+        for text in texts:
+            rule = rule_decides(sc, text.format(p="상품"))
+            assert rule == (sc.decided_by == "규칙"), (sc.title, text)
+            if rule:
+                assert sc.decision == "담당자 연결", sc.title
+
+
+def test_done_tickets_are_applied_to_orders(db):
+    """처리 완료된 취소·환불·중복 승인은 보낸 답변대로 주문·결제에도 반영 (주문이 '출고 전'으로 남지 않게)"""
+    from backend.database.models import Payment, Ticket
+    seeded(db, now=last_tuesday_11am())
+    for t in db.scalars(select(Ticket).where(Ticket.status == "승인", Ticket.ticket_type == "취소")):
+        o = db.get(Order, t.order_id)
+        cancels = db.scalars(select(Payment).where(Payment.order_id == o.id, Payment.kind == "승인 취소")).all()
+        assert cancels, t.inquiry.title
+        if t.inquiry.title == "주문 취소해 주세요":
+            assert o.order_status == "취소"
+    late = db.scalars(select(Payment).where(Payment.kind == "환불", Payment.status == "예정")).all()
+    done_titles = {i.inquiry_number for i in db.scalars(select(Inquiry).where(Inquiry.status == "완료",
+                                                                                Inquiry.title == "환불이 아직 안 들어왔어요"))}
+    assert not [p for p in late if any(i.order_number == db.get(Order, p.order_id).order_number
+                                       for i in db.scalars(select(Inquiry).where(Inquiry.inquiry_number.in_(done_titles))))]

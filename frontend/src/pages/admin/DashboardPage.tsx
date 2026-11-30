@@ -8,7 +8,7 @@ import { Link } from "react-router";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { useAuth } from "../../auth/AuthProvider";
 import Icon from "../../components/Icon";
-import { Alert, Spinner, cx, initialOf } from "../../components/ui";
+import { LoadError, Spinner, cx, initialOf } from "../../components/ui";
 import { errorMessage, statsApi, type Priorities, type ProductStats, type StatsSummary } from "../../services/api";
 import { CATEGORIES } from "../../services/types";
 import { CATEGORY_COLOR, CRITICAL, ChartTooltip, Delta, DueSoon, HATCH, INK, Kpi, LegendRow, NextUp, Panel, Products, Rechecks, SERIES, ShareBars, WorkCard, pct, shortDate } from "./dashboard/widgets";
@@ -22,17 +22,23 @@ export default function DashboardPage() {
   const [products, setProducts] = useState<ProductStats | null>(null);
   const [prio, setPrio] = useState<Priorities | null | undefined>(undefined);
 
+  const [retry, setRetry] = useState(0);
   useEffect(() => {
+    // 기간을 빠르게 바꾸면 늦게 온 앞 기간 응답이 새 기간 이름 아래 보이지 않게 (2026-11-30 재점검)
+    let stale = false;
     setError("");
-    statsApi.summary(days).then(setData).catch((err) => setError(errorMessage(err)));
-    statsApi.products(Math.max(days, 30)).then(setProducts).catch(() => setProducts(null));  // 상품별은 최소 30일 (건수가 적어서)
-  }, [days]);
+    setData(null);
+    statsApi.summary(days).then((d) => { if (!stale) setData(d); }).catch((err) => { if (!stale) setError(errorMessage(err)); });
+    statsApi.products(Math.max(days, 30)).then((d) => { if (!stale) setProducts(d); })   // 상품별은 최소 30일 (건수가 적어서)
+      .catch(() => { if (!stale) setProducts(null); });
+    return () => { stale = true; };
+  }, [days, retry]);
 
   useEffect(() => {
     statsApi.priorities(5).then(setPrio).catch(() => setPrio(null));
   }, []);
 
-  if (error) return <Alert>{error}</Alert>;
+  if (error) return <LoadError message={error} onRetry={() => setRetry((n) => n + 1)} />;
   if (!data) return <p className="p-6 text-center text-muted"><Spinner /></p>;
 
   const daily = data.daily.map((d) => ({ date: shortDate(d.date), ...d.by_category, 처리됨: d.done, 미처리: d.open }));

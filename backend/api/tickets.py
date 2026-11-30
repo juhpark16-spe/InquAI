@@ -119,7 +119,12 @@ def decide(ticket_id: int, body: TicketDecision, request: Request, user: LoginUs
                        at=sla.add_weekday_time(utcnow(), timedelta(days=REFUND_BUSINESS_DAYS)), memo=memo))   # 3영업일 (주말 제외)
 
     if body.status == "반려" and ticket.ticket_type == "교환" and order is not None:
-        refund_note = exchange_fee.give_back(db, order)   # 받은(요청한) 교환 배송비를 돌려줌·취소
+        # 받은(요청한) 교환 배송비를 돌려줌·취소. 단, 같은 주문의 다른 교환 요청이 승인됐거나 대기 중이면 그 교환에 쓰므로 그대로
+        # (2026-11-30 재점검: 중복 요청 하나만 반려해도 진행 중인 교환의 배송비를 돌려줬음)
+        other = db.scalar(select(Ticket.id).where(Ticket.order_id == order.id, Ticket.ticket_type == "교환", Ticket.id != ticket.id,
+                                                  Ticket.status.in_(("승인", "접수"))).limit(1))
+        if other is None:
+            refund_note = exchange_fee.give_back(db, order)
 
     ticket.status, ticket.memo = body.status, body.memo
     ticket.handled_by, ticket.handled_at = user.id, utcnow()

@@ -89,3 +89,23 @@ def test_payment_error_misses_and_false_alarms(text, error):
 ])
 def test_urgent_words(text, urgent):
     assert (get_urgency("상품", "중립", text) == "높음") is urgent
+
+
+# 2026-11-30 재점검: 고친 규칙의 새 오탐·미탐 ------------------------------------------------------
+
+@pytest.mark.parametrize("text, lost", [
+    ("배송완료 됐어요 그런데 왜 아직 적립금이 안 와요?", False),
+    ("배송완료됐어요. 상품이 없는 옵션으로 왔어요", False),
+    ("배송완료된 상품 반품 회수 언제 오나요? 기사님이 안 오세요", False),
+    ("수령완료했는데 사이즈 교환 택배는 안 오나요", False),
+    ("배송완료 처리됐는데 도착을 안 했어요", True),
+    ("배송완료라는데 상품이 없어요", True),
+])
+def test_lost_parcel_second_review(text, lost):
+    assert is_lost_parcel(text) is lost
+
+
+@pytest.mark.parametrize("text", ["중복결제 내역이 있어요", "결제가 중복으로 됐어요", "두 번 청구됐어요"])
+def test_payment_error_second_review(text):
+    from backend.ai.rules import is_payment_error
+    assert is_payment_error(text)

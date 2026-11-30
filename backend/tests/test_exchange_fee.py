@@ -139,3 +139,30 @@ def test_reject_exchange_cancels_paid_or_requested_fee(client, db, ids):
     assert [p.status for p in fee_rows(db, "D-1")] == ["취소", "환불"]
     back = db.scalars(select(Payment).where(Payment.kind == "승인 취소", Payment.memo.like("교환 반려%"))).all()
     assert [(b.amount, b.method) for b in back] == [(6000, "신용카드")]
+
+
+def test_reject_duplicate_exchange_keeps_fee_for_approved_one(client, db, ids):
+    """같은 주문에 승인된(진행 중인) 교환이 있으면, 다른 교환 요청을 반려해도 배송비는 그대로 (2026-11-30 재점검)"""
+    c = db.scalar(select(Customer).where(Customer.email == EMAIL))
+    db.add(PointHistory(customer_id=c.id, amount=10000, reason="구매 적립", at=utcnow()))
+    db.commit()
+    login(client, "agent1")
+    assert act(client, ids["delivered"], action="exchange_fee", method="points").status_code == 200
+    first = _exchange_ticket(db, ids["delivered"])
+    assert client.patch(f"/api/tickets/{first.id}", json={"status": "승인"}).status_code == 200
+    dup = _exchange_ticket(db, ids["delivered"])
+    assert client.patch(f"/api/tickets/{dup.id}", json={"status": "반려", "memo": "중복 요청"}).status_code == 200
+    db.expire_all()
+    assert [p.status for p in fee_rows(db, "D-1")] == ["완료"]
+
+
+def test_draft_input_after_reject_does_not_say_received(client, db, ids):
+    """교환 반려로 돌려준 배송비를 AI 초안 입력에 '받음'으로 적지 않음 (2026-11-30 재점검)"""
+    login(client, "agent1")
+    assert act(client, ids["delivered"], action="exchange_fee", method="request").status_code == 200
+    t = _exchange_ticket(db, ids["delivered"])
+    assert client.patch(f"/api/tickets/{t.id}", json={"status": "반려", "memo": "교환 불가"}).status_code == 200
+    db.expire_all()
+    text = build_input(db, db.get(Inquiry, ids["delivered"]), [], None)
+    line = next(x for x in text.splitlines() if x.startswith("교환 배송비"))
+    assert "결제 요청 취소됨" in line and "받음" not in line

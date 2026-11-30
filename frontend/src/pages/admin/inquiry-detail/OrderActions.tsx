@@ -146,7 +146,7 @@ export function ActionForm({ action, o, q }: { action: QuickAction; o: OrderCard
               onClick={() => q.exec("exchange_fee", { method: "points" }, `고객 적립금에서 6,000원을 차감할까요? (잔액 ${won(o.points_balance ?? 0)})\n고객이 동의했을 때만 진행해 주세요.`)}>
               {q.busy ? <Spinner /> : `적립금으로 차감 (잔액 ${won(o.points_balance ?? 0)})`}
             </Button>
-            {!o.exchange_fee && (
+            {(!o.exchange_fee || o.exchange_fee.status === "취소" || o.exchange_fee.status === "환불") && (   // 반려 뒤 다시 요청 가능
               <Button variant="ghost" className="min-h-9 px-3 py-1" disabled={q.busy}
                 onClick={() => q.exec("exchange_fee", { method: "request" }, "고객에게 교환 배송비 6,000원 결제를 요청할까요?\n고객 문의 화면에 [교환 배송비 결제] 버튼이 생겨요.")}>
                 결제 요청 보내기

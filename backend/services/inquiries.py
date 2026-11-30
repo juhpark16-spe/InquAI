@@ -230,11 +230,13 @@ def add_follow_up(db: Session, inquiry: Inquiry, content: str, tokens: list[str]
         inquiry.order_number = order_number
         relink_open_tickets(db, inquiry)   # 처리 전 티켓도 새 주문으로
         content = f"{content}\n(주문번호 {'변경: ' + before + ' → ' if before else '추가: '}{order_number})"
-    if refund and refund_account.refund_to_original(db, inquiry) and not inquiry.refund_account:
-        # 카드·간편결제 주문은 결제한 수단으로 환불 → 계좌를 받지 않음 (2026-11-30)
-        if content == "(환불 계좌 보냄)":   # 계좌만 보냄 (schemas.fill_follow_up 이 채운 글)
+    if refund and refund_account.refund_to_original(db, inquiry):
+        # 카드·간편결제 주문은 결제한 수단으로 환불 → 계좌를 받지 않음 (2026-11-30). 대화에도 '계좌 보냄'을 남기지 않음
+        # (재점검: "네" + 계좌 → "네 (환불 계좌 보냄)"이 그대로 남았음)
+        content = (content.replace(" (환불 계좌 보냄)", "").replace("(환불 계좌 보냄)", "")
+                   .replace("·환불 계좌 보냄", " 보냄").replace("환불 계좌·", "")).strip()
+        if not content:   # 계좌만 보냄
             raise AppError(422, "이 주문은 결제하신 수단으로 자동 환불돼서 환불 계좌가 필요 없어요.", "REFUND_ACCOUNT_NOT_NEEDED")
-        content = content.replace("·환불 계좌 보냄", " 보냄").replace("환불 계좌·", "")   # "(사진·환불 계좌 보냄)" → "(사진 보냄)"
         refund = None
     if refund:   # 환불 계좌는 글과 따로 저장 (대화에는 받았다는 표시만, 번호는 남기지 않음)
         refund_account.save(inquiry, refund.bank, refund.holder, refund.number)

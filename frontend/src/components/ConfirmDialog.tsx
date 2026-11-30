@@ -5,6 +5,7 @@
 import { useEffect, useRef, useState } from "react";
 
 import { Button } from "./ui";
+import { useFocusTrap } from "./useFocusTrap";
 
 export interface ConfirmOptions {
   title: string;
@@ -30,6 +31,8 @@ export function confirmDialog(options: ConfirmOptions): Promise<boolean> {
 export default function ConfirmHost() {
   const [pending, setPending] = useState<Pending | null>(null);
   const okRef = useRef<HTMLButtonElement>(null);
+  const box = useRef<HTMLDivElement>(null);
+  useFocusTrap(box, !!pending);   // 창 안에서만 Tab, 닫으면 열기 전 자리로 (아래 [확인] 포커스보다 먼저 등록)
 
   useEffect(() => {
     open = (p) => setPending((prev) => {
@@ -59,7 +62,7 @@ export default function ConfirmHost() {
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/40 p-4 backdrop-blur-[2px]"
       onMouseDown={(e) => { if (e.target === e.currentTarget) close(false); }}>
-      <div role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" aria-describedby="confirm-message"
+      <div ref={box} role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" aria-describedby="confirm-message"
         className="w-full max-w-md rounded-2xl border border-hairline bg-white p-6 shadow-xl">
         <div className="flex items-start gap-3">
           <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-lg ${danger ? "bg-rose-50 text-rose-600" : "bg-primary-soft text-primary"}`}

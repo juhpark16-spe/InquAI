@@ -195,5 +195,7 @@ def test_card_order_refund_account_is_not_stored(client, db, ai):
     r = client.post("/api/inquiries/follow-up", json={**base, "content": ""})
     assert r.status_code == 422 and "필요 없어요" in r.json()["detail"]
     assert client.post("/api/inquiries/follow-up", json={**base, "content": "언제 환불돼요?"}).status_code == 201
+    assert client.post("/api/inquiries/follow-up", json={**base, "content": "네"}).status_code == 201   # 짧은 글 + 계좌
     db.expire_all()
     assert inquiry.refund_account is None
+    assert [m.content for m in inquiry.messages][-1] == "네"          # '(환불 계좌 보냄)'을 남기지 않음

@@ -9,6 +9,7 @@ import Icon, { type IconName } from "../../components/Icon";
 import NotificationBell from "../../components/NotificationBell";
 import { Spinner, cx, initialOf } from "../../components/ui";
 import { inquiryApi, opsApi } from "../../services/api";
+import { canLeave } from "../../services/leaveGuard";
 
 function MenuLink({ to, icon, label, count, end }: { to: string; icon: IconName; label: string; count?: number | null; end?: boolean }) {
   return (
@@ -59,6 +60,7 @@ function GlobalSearch() {
     setBusy(true);
     try {
       const r = await inquiryApi.list({ q: word, size: 2 });
+      if (!(await canLeave())) return;   // 쓰던 답변이 있으면 먼저 물음 (문의 상세가 등록)
       navigate(r.total === 1 ? `/admin/inquiries/${r.items[0].id}` : `/admin/inquiries?q=${encodeURIComponent(word)}`);
     } catch {
       navigate(`/admin/inquiries?q=${encodeURIComponent(word)}`);

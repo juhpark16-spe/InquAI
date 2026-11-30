@@ -28,6 +28,7 @@ import argparse
 import json
 import os
 import shutil
+import sqlite3
 import sys
 import tempfile
 import time
@@ -130,7 +131,10 @@ def main() -> None:
     if not src.exists():
         raise SystemExit(f"DB 파일이 없습니다: {src} (먼저 python -m backend.database.seed_demo --reset)")
     tmp = Path(tempfile.mkdtemp(prefix="inquai_effect_"))
-    shutil.copy2(src, tmp / "effect.db")   # 원본 DB는 건드리지 않음
+    # 원본 DB는 건드리지 않음. 파일 복사 대신 SQLite 백업 API: 서버가 켜져 있으면 최근 저장분이 -wal 파일에만 있을 수 있어
+    # 단순 복사로는 seed_demo 직후 데이터가 빠질 수 있었음 (2026-11-30 재점검, seed_demo.backup 과 같은 방식)
+    with sqlite3.connect(src) as s, sqlite3.connect(tmp / "effect.db") as d:
+        s.backup(d)
     os.environ["DATABASE_URL"] = f"sqlite:///{(tmp / 'effect.db').as_posix()}"
 
     from sqlalchemy import select

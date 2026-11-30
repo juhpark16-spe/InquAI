@@ -426,13 +426,45 @@ test("로그인이 만료되면 로그인 화면으로 → 다시 로그인하�
   const kept = (await context.cookies()).filter((c) => c.name !== "access_token" && c.name !== "refresh_token");
   await context.clearCookies();
   await context.addCookies(kept);                       // csrf 쿠키만 남김 = 로그인 만료 상태
-  await page.getByRole("link", { name: "대시보드" }).click();   // 화면 안에서 옮겨 API를 부름 → 401 → refresh 실패
+  // 화면 안에서 옮겨 API를 부름 → 401 → refresh 실패. 알림·메뉴 숫자를 주기적으로 부르는 요청이 먼저 401을 받아
+  // 이미 로그인 화면으로 옮겨 갔을 수도 있음 (그 경우 링크가 사라져 누르지 못해도 정상)
+  await page.getByRole("link", { name: "대시보드" }).click({ timeout: 5000 }).catch(() => undefined);
   await expect(page).toHaveURL(/\/login\?expired=1/);
   await expect(page.getByText("로그인이 만료됐어요")).toBeVisible();
   await page.getByLabel("아이디").fill("admin");
   await page.getByLabel("비밀번호").fill(STAFF_PASSWORD);
   await page.getByRole("button", { name: "로그인" }).click();
-  await expect(page).toHaveURL(/\/admin(\?|$)/);          // 만료됐을 때 보던 화면(대시보드)으로 돌아옴
+  // 만료를 알아챈 순간 보던 화면으로 돌아옴: 대시보드로 옮기던 중이면 대시보드, 그 전에 주기 요청이 먼저 알아챘으면 문의 목록
+  await expect(page).toHaveURL(/\/admin(\/inquiries\?status=all)?$/);
+});
+
+test("창이 열리면 키보드 포커스가 창 안에서만 돌고, 쓰던 답변이 있으면 전체 검색으로 옮기기 전에 물음", async ({ page }) => {
+  // 2026-11-30 재점검: 포커스가 뒤 화면에 남아 Tab·Enter 가 뒤 버튼을 누를 수 있었음 / 검색으로 옮기면 답변이 말없이 사라졌음
+  const number = await createInquiry(page, `e2e-focus-${Date.now()}@example.com`, "포커스 확인 (자동 테스트)", "적립금은 언제 들어오나요?");
+  await staffLogin(page, "admin");
+  await page.getByLabel("문의 검색").focus();
+  await page.keyboard.type(number);
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/admin\/inquiries\/\d+$/);
+  const url = page.url();
+
+  const trigger = page.getByRole("button", { name: "완료 처리" });
+  await trigger.click();
+  const dialog = page.getByRole("dialog", { name: "답변 없이 완료 처리" });
+  for (let i = 0; i < 15; i++) await page.keyboard.press("Tab");
+  expect(await dialog.evaluate((d) => d.contains(document.activeElement))).toBe(true);   // 15번 눌러도 창 안
+  await page.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
+  await expect(trigger).toBeFocused();                                                    // 닫으면 연 버튼으로
+
+  await page.locator("textarea").first().fill("쓰던 답변입니다.");
+  await page.getByLabel("문의 검색").fill("적립금");
+  await page.keyboard.press("Enter");
+  const confirm = page.getByRole("alertdialog");
+  await expect(confirm.getByText("작성 중인 답변이 있어요")).toBeVisible();
+  await confirm.getByRole("button", { name: "머무르기" }).click();
+  await expect(page).toHaveURL(url);
+  await expect(page.locator("textarea").first()).toHaveValue("쓰던 답변입니다.");
 });
 
 test("답변 없이 완료할 때 사유를 고름 → 고객 조회에 '종료됨'과 안내", async ({ page }) => {

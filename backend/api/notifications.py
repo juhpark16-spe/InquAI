@@ -97,7 +97,8 @@ def build(db, user) -> list[dict]:
     stmt = (select(Response, Inquiry).join(Inquiry, Response.inquiry_id == Inquiry.id)
             .where(Response.rating < 0, Response.rated_at >= since))
     if not admin:
-        stmt = stmt.where(Response.approved_by == user.id)
+        # 내가 보낸 답변이면서 지금도 내가 맡은 문의만 (넘긴 문의는 열 수 없어 알림을 눌러도 오류였음, 2026-11-30 재점검)
+        stmt = stmt.where(Response.approved_by == user.id, Inquiry.assigned_to == user.id)
     for r, i in db.execute(stmt).all():
         who = "AI 자동 답변" if r.approved_by is None else "내 답변" if r.approved_by == user.id else "상담원 답변"
         items.append(_item("bad_rating", r.rated_at, i, f"{who}에 고객이 '도움 안 됨'을 남김"))

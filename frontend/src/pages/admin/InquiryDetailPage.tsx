@@ -18,6 +18,7 @@ import { confirmDialog } from "../../components/ConfirmDialog";
 import { Row, SubFold } from "../../components/OrderParts";
 import { Alert, Badge, Button, Select, Spinner, cx, formatDate } from "../../components/ui";
 import { errorMessage, inquiryApi } from "../../services/api";
+import { setLeaveGuard } from "../../services/leaveGuard";
 import type { InquiryDetail, User } from "../../services/types";
 import { staffLabel } from "../../services/types";
 import { Card, DecisionBanner, DueTime, FAQ_MIN_SCORE, Fold, LOW_CONFIDENCE, OPEN, timeAgo } from "./inquiry-detail/parts";
@@ -44,6 +45,16 @@ export default function InquiryDetailPage() {
     dirty.current = false;
     navigate(`/admin/inquiries/${to}`);
   }
+  // 링크가 아닌 이동(위쪽 전체 검색 등)도 같은 확인을 거치게 등록
+  useEffect(() => setLeaveGuard(async () => {
+    if (!dirty.current) return true;
+    const ok = await confirmDialog({
+      title: "작성 중인 답변이 있어요", message: "다른 화면으로 옮기면 쓰던 답변이 사라져요.\n남기려면 [초안 저장]을 먼저 눌러 주세요.",
+      confirmLabel: "옮기기", cancelLabel: "머무르기", tone: "danger",
+    });
+    if (ok) dirty.current = false;
+    return ok;
+  }), []);
   // 새로 고침·창 닫기도 브라우저가 한 번 물음
   useEffect(() => {
     const onUnload = (e: BeforeUnloadEvent) => { if (dirty.current) e.preventDefault(); };

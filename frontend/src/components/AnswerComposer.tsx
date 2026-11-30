@@ -119,7 +119,6 @@ export default function AnswerComposer({ data, refFaqCodes, onChanged, onDirtyCh
   const textRef = useRef(text);
   textRef.current = text;
   const loadedFor = useRef(draft?.id);
-  const forceReplace = useRef(false);
   // 다른 상담원이 같은 초안을 고쳐 저장했는데 나도 쓰고 있던 중 (내 글은 그대로 두고 알림)
   const [othersChanged, setOthersChanged] = useState(false);
   // 다른 문의로 이동하거나 저장 후 다시 불러오면 입력칸을 최신 초안으로 맞춤.
@@ -130,11 +129,10 @@ export default function AnswerComposer({ data, refFaqCodes, onChanged, onDirtyCh
     loadedFor.current = draft?.id;
     const mine = textRef.current.trim();
     const editing = sameDraft && mine !== loadedRef.current.trim();
-    if (editing && !forceReplace.current && serverText.trim() !== mine) {
+    if (editing && serverText.trim() !== mine) {
       setOthersChanged(true);
       return;
     }
-    forceReplace.current = false;
     loadedRef.current = serverText;
     setLoaded(serverText);
     setText(serverText);
@@ -233,8 +231,9 @@ export default function AnswerComposer({ data, refFaqCodes, onChanged, onDirtyCh
       message: "작성 중인 답변이 AI 초안으로 바뀝니다. 지금 쓴 내용은 사라져요. 계속할까요?",
       confirmLabel: "AI 초안으로 바꾸기", tone: "danger",
     }))) return;
-    // 새 AI 초안으로 바꾸기로 했으니, 다시 불러올 때 입력칸을 새 초안으로 바꿈 (동료의 수정으로 보지 않게)
-    return run("draft", async () => { await responseApi.draft(data.id, replace, ask); forceReplace.current = true; setAsk(""); },
+    // 새 AI 초안으로 바꾸기로 했으니, 지금 글을 '불러온 글'로 보고 다시 불러올 때 새 초안으로 바꿈 (동료의 수정으로 보지 않게).
+    // 표시(ref)를 남겨 두지 않음: 새 초안이 지금 글과 같아 다시 맞출 일이 없으면 표시가 남아 나중에 동료 글이 덮었음 (2026-11-30 재점검)
+    return run("draft", async () => { await responseApi.draft(data.id, replace, ask); loadedRef.current = textRef.current; setAsk(""); },
       ask.trim() ? `요청("${ask.trim()}")을 반영해 AI 초안을 다시 만들었습니다. 확인한 뒤 보내 주세요.`
         : "AI 초안을 만들었습니다. [확인 필요] 표시와 아래 확인할 것을 살펴본 뒤 고쳐서 보내 주세요.");
   };
@@ -511,7 +510,7 @@ export default function AnswerComposer({ data, refFaqCodes, onChanged, onDirtyCh
         {stale && (
           <div className="flex flex-wrap gap-2">
             <Button variant="ghost" className="min-h-9 px-3 py-1" disabled={!!busy}
-              onClick={() => { setStale(false); setError(""); forceReplace.current = true; setOthersChanged(false);
+              onClick={() => { setStale(false); setError(""); setOthersChanged(false);
                 loadedRef.current = serverText; setLoaded(serverText); setText(serverText); onChanged(); }}>새 내용 불러오기 (내 글은 사라져요)</Button>
             <Button variant="danger" className="min-h-9 px-3 py-1" disabled={!!busy}
               onClick={() => save(false, true)}>내 내용으로 덮어쓰기</Button>

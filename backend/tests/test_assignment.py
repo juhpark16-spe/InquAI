@@ -102,3 +102,22 @@ def test_user_categories_api(client, db):
     assert client.patch(f"/api/admin/users/{uid}", headers=h, json={"categories": []}).json()["categories"] == []
     assert client.patch(f"/api/admin/users/{uid}", headers=h, json={"categories": ["없는유형"]}).status_code == 422
     assert client.get("/api/admin/users").json()[0]["categories"] == []  # 예전 계정(값 없음)도 빈 목록
+
+
+def test_deactivate_spreads_open_inquiries(client, db, ai):
+    """계정을 끄면 맡던 미처리 문의를 같은 담당의 상담원들에게 고르게 나눔 (한 사람에게 몰리지 않게, 2026-11-30 재점검)"""
+    from backend.database.models import Inquiry
+    from backend.tests.test_users import csrf, login
+    leaving = add_agent(db, "ship_leaving", ["배송"])
+    a = add_agent(db, "ship_a", ["배송"])
+    b = add_agent(db, "ship_b", ["배송"])
+    numbers = [escalate(client, ai, "배송") for _ in range(4)]
+    for n in numbers:   # 모두 떠나는 사람에게 몰아 둠
+        saved(db, n)[0].assigned_to = leaving
+    db.commit()
+    assert login(client, "admin").status_code == 200
+    r = client.patch(f"/api/admin/users/{leaving}", json={"is_active": False}, headers=csrf(client))
+    assert r.status_code == 200
+    db.expire_all()
+    owners = [db.scalar(select(Inquiry).where(Inquiry.inquiry_number == n)).assigned_to for n in numbers]
+    assert sorted(owners) == sorted([a, a, b, b])
