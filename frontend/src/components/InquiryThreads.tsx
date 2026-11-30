@@ -53,6 +53,10 @@ function ExchangeFeePay({ inquiry, actions, onDone }: { inquiry: InquiryPublic; 
   const [error, setError] = useState("");
   const fee = inquiry.exchange_fee;
   if (!fee) return null;
+  if (fee.status === "취소") return null;   // 요청만 했다가 교환이 반려됨 → 결제할 것 없음
+  if (fee.status === "환불") {
+    return <p className="rounded-xl bg-sky-50 px-4 py-2.5 text-sm text-sky-800">교환이 진행되지 않아 교환 배송비 {fee.amount.toLocaleString()}원을 돌려드렸어요 ({fee.method === "적립금" ? "적립금으로" : `${fee.method} 결제 취소, 카드사에 따라 3~5영업일`}).</p>;
+  }
   if (fee.status === "완료") {
     return <p className="rounded-xl bg-emerald-50 px-4 py-2.5 text-sm text-emerald-800">✓ 교환 배송비 {fee.amount.toLocaleString()}원 결제 완료 ({fee.method}). 담당자가 회수를 접수해 드려요.</p>;
   }
@@ -99,6 +103,7 @@ function FollowUp({ inquiry, actions, onDone, open, setOpen, prompt }: {
   const [order, setOrder] = useState("");
   const [photos, setPhotos] = useState<PickedPhoto[]>([]);
   const [busy, setBusy] = useState(false);
+  const [uploading, setUploading] = useState(false);   // 사진을 올리는 중이면 보내기를 막음 (사진 없이 가거나 다음 글에 붙지 않게)
   const [error, setError] = useState("");
   // 환불 계좌: 무통장입금 취소·반품인데 아직 없으면 펼쳐 둠, 아니면 [환불 계좌 입력]으로 펼침 (글과 따로, AI에 안 넘김)
   const [refund, setRefund] = useState<RefundAccountInput>(EMPTY_REFUND);
@@ -155,7 +160,7 @@ function FollowUp({ inquiry, actions, onDone, open, setOpen, prompt }: {
               : "처음 문의에 주문번호가 없어요. 주문 관련 문의라면 적어 주세요."} 바로 주문을 확인해 드려요.</span>}
         </label>
       )}
-      <PhotoPicker value={photos} onChange={setPhotos} disabled={busy} />
+      <PhotoPicker value={photos} onChange={setPhotos} disabled={busy} onBusy={setUploading} />
       {inquiry.refund_account && (
         <p className="text-xs text-muted">환불 계좌 등록됨: {inquiry.refund_account.bank} {inquiry.refund_account.number} · {inquiry.refund_account.holder}
           {" "}(바꾸려면 아래를 체크하고 다시 입력)</p>
@@ -177,7 +182,8 @@ function FollowUp({ inquiry, actions, onDone, open, setOpen, prompt }: {
         {/* 글 2자 이상, 또는 사진·주문번호만 있어도 보낼 수 있음 (서버 fill_follow_up 과 같은 조건) */}
         {!ready && !busy && <span className="mr-auto text-xs text-muted">내용을 2자 이상 적거나 사진·주문번호를 넣어 주세요.</span>}
         <Button variant="ghost" onClick={() => setOpen(false)} disabled={busy}>취소</Button>
-        <Button onClick={send} disabled={busy || !ready || orderNumber === null}>{busy ? <Spinner /> : "보내기"}</Button>
+        <Button onClick={send} disabled={busy || uploading || !ready || orderNumber === null}>
+          {busy ? <Spinner /> : uploading ? <span className="inline-flex items-center gap-2"><Spinner />사진 올리는 중…</span> : "보내기"}</Button>
       </div>
     </div>
   );

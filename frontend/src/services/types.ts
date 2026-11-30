@@ -112,7 +112,8 @@ export interface RefundPreview {
 }
 
 /** 단순 변심 교환 배송비 (backend/services/exchange_fee.py): 요청 = 고객 결제 대기, 완료 = 받음 */
-export interface ExchangeFee { amount: number; status: "요청" | "완료"; method: string | null; at: string }
+// 요청(고객 결제 대기) / 완료(받음) / 취소(요청 뒤 교환 반려) / 환불(받은 뒤 교환 반려 → 돌려줌)
+export interface ExchangeFee { amount: number; status: "요청" | "완료" | "취소" | "환불"; method: string | null; at: string }
 
 // ---- 관리 ----
 export interface InquiryListItem {

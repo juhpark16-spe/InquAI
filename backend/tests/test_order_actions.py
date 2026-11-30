@@ -187,6 +187,23 @@ def test_duplicate_warning_stays_cleared_after_partial_and_full_cancel(client, d
     assert client.get(f"/api/inquiries/{ids['ready']}").json()["order"]["duplicate_payment"] is False
 
 
+def test_duplicate_cancel_once_when_partial_cancel_kept_shipping_fee(client, db, ids):
+    """두 번 결제(2 × 50,000원) + 부분 취소로 배송비 3,000원을 남김 → 중복 승인 취소는 한 번만
+    (2026-11-30 점검: 남긴 배송비를 '더 낸 돈'으로 봐서 두 번째 중복 취소도 되어 100,000원 받고 122,000원 환불)"""
+    o = order(db, "R-1")
+    o.amount = 50000
+    for p in db.query(Payment).filter_by(order_id=o.id):
+        p.amount = 50000
+    db.commit()
+    login(client, "agent1")
+    assert act(client, ids["ready"], action="partial_cancel", count=1).status_code == 200   # 25,000 - 3,000 = 22,000 환불
+    assert act(client, ids["ready"], action="duplicate_cancel").status_code == 200          # 50,000 환불
+    assert act(client, ids["ready"], action="duplicate_cancel").status_code == 409          # 또 하면 안 됨
+    refunded = sum(p.amount for p in db.query(Payment).filter_by(order_id=o.id, kind="승인 취소"))
+    assert refunded == 72000                                                                 # 100,000 - 25,000 - 3,000
+    assert client.get(f"/api/inquiries/{ids['ready']}").json()["order"]["duplicate_payment"] is False
+
+
 def test_partial_cancel_deducts_shipping_under_30000(client, db, ids):
     """무료배송(3만원 이상) 주문이 부분 취소로 3만원 미만이 되면 배송비 3,000원을 빼고 환불 (정책 F28)"""
     o = order(db, "R-1")

@@ -30,8 +30,11 @@ function CustomerList() {
   const [error, setError] = useState("");
 
   useEffect(() => {
+    let stale = false;   // 늦게 온 앞 검색의 응답이 덮지 않게
     setError("");
-    opsApi.customers({ q, page }).then(setData).catch((err) => setError(errorMessage(err)));
+    opsApi.customers({ q, page }).then((d) => { if (!stale) setData(d); })
+      .catch((err) => { if (!stale) setError(errorMessage(err)); });
+    return () => { stale = true; };
   }, [q, page]);
 
   function search(e: FormEvent) {
@@ -114,9 +117,12 @@ function CustomerView({ id }: { id: number }) {
   const [c, setC] = useState<CustomerDetail | null>(null);
   const [error, setError] = useState("");
   useEffect(() => {
+    let stale = false;   // 다른 고객으로 옮겼으면 앞 고객의 응답은 버림
     setC(null);
     setError("");
-    opsApi.customer(id).then(setC).catch((err) => setError(errorMessage(err)));
+    opsApi.customer(id).then((d) => { if (!stale) setC(d); })
+      .catch((err) => { if (!stale) setError(errorMessage(err)); });
+    return () => { stale = true; };
   }, [id]);
 
   if (error) return <div className="space-y-3"><Link to="/admin/customers" className="text-sm text-primary">← 고객 목록</Link><Alert>{error}</Alert></div>;

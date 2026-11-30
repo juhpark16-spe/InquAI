@@ -179,3 +179,21 @@ def test_bad_key_format_is_clear_error():
     import pytest
     with pytest.raises(RuntimeError, match="Fernet 열쇠 형식"):
         refund_account.build_keys("not-a-fernet-key", "", "x" * 40)
+
+
+def test_card_order_refund_account_is_not_stored(client, db, ai):
+    """카드·간편결제 주문은 화면을 우회해 계좌를 보내도 저장하지 않음 (등록·추가 문의 모두, 2026-11-30)"""
+    c = db.scalar(select(Customer).where(Customer.email == "customer01@example.com"))
+    db.add(Order(customer_id=c.id, order_number="20261125-0779", product_name="가디건", amount=45000, order_status="배송 완료",
+                 payment_method="신용카드", ordered_at=utcnow()))
+    db.commit()
+    number = post(client, content="반품할게요. 환불은 계좌로 받고 싶어요", order_number="20261125-0779",
+                  refund_account=ACCOUNT).json()["inquiry_number"]
+    inquiry, _ = saved(db, number)
+    assert inquiry.refund_account is None
+    base = {"customer_email": "customer01@example.com", "password": PW, "inquiry_number": number, "refund_account": ACCOUNT}
+    r = client.post("/api/inquiries/follow-up", json={**base, "content": ""})
+    assert r.status_code == 422 and "필요 없어요" in r.json()["detail"]
+    assert client.post("/api/inquiries/follow-up", json={**base, "content": "언제 환불돼요?"}).status_code == 201
+    db.expire_all()
+    assert inquiry.refund_account is None

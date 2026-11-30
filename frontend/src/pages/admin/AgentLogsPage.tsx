@@ -1,7 +1,7 @@
 // AI 실행 로그 (/admin/agent-logs): 문의마다 AI가 무엇을 판단했고 무슨 일을 했는지(도구), 해냈는지
 // 화면 말은 관리자가 읽는 말로 (services/labels.ts): 도구 → 'AI 처리 작업', 티켓 접수 → '취소·교환·반품 접수', 도구 실패 → 미완료 · 이유
 // 관리자는 전체, 상담원은 자신에게 배정된 문의만 봅니다. 줄을 누르면 처리 경로·근거 FAQ·답변·도구 원본이 펼쳐집니다.
-import { Fragment, useCallback, useEffect, useState, type ReactNode } from "react";
+import { Fragment, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, useSearchParams } from "react-router";
 
 import { useAuth } from "../../auth/AuthProvider";
@@ -155,6 +155,7 @@ export default function AgentLogsPage() {
     setParams(next, { replace: true });
   };
 
+  const latestReq = useRef(0);
   const load = useCallback(() => {
     const days = PERIODS[period] ?? null;
     const filters: AgentLogFilters = {
@@ -164,7 +165,9 @@ export default function AgentLogsPage() {
       ...(days ? { from: kstDate(days - 1), to: kstDate(0) } : {}), page, size: SIZE,
     };
     setError("");
-    agentLogApi.list(filters).then(setData).catch((err) => setError(errorMessage(err)));
+    const mine = ++latestReq.current;   // 가장 최근 요청의 응답만 화면에 (늦게 온 앞 조건 응답은 버림)
+    agentLogApi.list(filters).then((d) => { if (mine === latestReq.current) setData(d); })
+      .catch((err) => { if (mine === latestReq.current) setError(errorMessage(err)); });
   }, [params, period, page]);
   useEffect(load, [load]);
 

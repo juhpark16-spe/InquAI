@@ -47,3 +47,45 @@ def test_payment_error(text):
 def test_not_payment_error(text):
     from backend.ai.rules import is_payment_error
     assert not is_payment_error(text)
+
+
+# 2026-11-30 점검: 오탐·미탐 고침 ---------------------------------------------------------------
+
+@pytest.mark.parametrize("text, lost", [
+    ("배송완료라고 나오는데 아직 받지 못했어요", True),
+    ("배송 완료로 뜨는데 택배가 안 와요", True),
+    ("배송완료 됐는데 수령하지 못했습니다", True),
+    ("문 앞에 둔 택배가 사라졌어요", True),
+    ("배송 완료된 상품 반품하려는데 송장번호가 없어요", False),
+    ("배송완료 받았는데 상품은 문제없어요. 쿠폰 문의드려요", False),
+    ("배송완료된 니트 교환 가능 사이즈가 없나요? 재고가 없는데", False),
+    ("적립금이 사라졌어요", False),
+])
+def test_lost_parcel_misses_and_false_alarms(text, lost):
+    assert is_lost_parcel(text) is lost
+
+
+@pytest.mark.parametrize("text, error", [
+    ("카드로 2번 결제됐어요", True),
+    ("결제가 2번 됐습니다", True),
+    ("돈이 두 번 빠져나갔어요", True),
+    ("같은 주문이 두 번 결제 승인됐어요", True),
+    ("결제가 두 번 이루어졌어요", True),
+    ("중복 결제 내역은 어디서 확인하나요?", False),
+    ("중복 결제 문자 오면 어떻게 해야 하나요?", False),
+    ("이중결제 되면 환불은 언제 되나요?", False),
+])
+def test_payment_error_misses_and_false_alarms(text, error):
+    from backend.ai.rules import is_payment_error
+    assert is_payment_error(text) is error
+    assert (get_urgency("결제", "중립", text) == "높음") is error   # 일어난 결제 오류만 긴급
+
+
+@pytest.mark.parametrize("text, urgent", [
+    ("당장 환불해 주세요", True),
+    ("벌써 몇 번째 문의인지 모르겠어요", True),
+    ("당장 필요한 건 아니고 천천히 보내 주세요", False),
+    ("목록에서 몇 번째 상품이 제일 인기 있어요?", False),
+])
+def test_urgent_words(text, urgent):
+    assert (get_urgency("상품", "중립", text) == "높음") is urgent

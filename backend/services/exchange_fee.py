@@ -23,13 +23,23 @@ MEMO = "교환 배송비 (단순 변심 왕복)"
 PAY_METHODS = ("신용카드", "간편결제")   # 고객이 결제 요청에 결제할 때
 
 
+ACTIVE = ("요청", "완료")   # 교환 반려로 '취소'(요청만 했음)·'환불'(받은 것을 돌려줌)이 된 줄은 다시 요청할 수 있게 뺌
+
+
+def _rows(order: Order) -> list[Payment]:
+    return [p for p in order.payments if p.kind == KIND and (p.memo or "").startswith("교환 배송비")]
+
+
 def fee_row(order: Order) -> Payment | None:
-    return next((p for p in order.payments if p.kind == KIND and (p.memo or "").startswith("교환 배송비")), None)
+    """지금 살아 있는 교환 배송비 (요청 또는 완료)"""
+    return next((p for p in _rows(order) if p.status in ACTIVE), None)
 
 
 def state(order: Order | None) -> dict | None:
-    """화면용: {amount, status(요청/완료), method, at} 또는 None(아직 받지 않음)"""
+    """화면용: {amount, status(요청/완료/취소/환불), method, at} 또는 None(아직 받지 않음). 살아 있는 줄, 없으면 마지막 줄"""
+    rows = _rows(order) if order else []
     row = fee_row(order) if order else None
+    row = row or (rows[-1] if rows else None)
     if row is None:
         return None
     return {"amount": row.amount, "status": row.status, "method": row.method, "at": as_utc(row.at)}
@@ -87,3 +97,24 @@ def customer_pay(db: Session, inquiry: Inquiry, method: str) -> dict:
 
 def customer_for(db: Session, inquiry: Inquiry) -> Customer | None:
     return db.scalar(select(Customer).where(func.lower(Customer.email) == inquiry.customer_email.lower()))
+
+
+def give_back(db: Session, order: Order) -> dict | None:
+    """교환을 반려할 때: 결제 요청만 했으면 요청을 취소, 이미 받았으면 돌려줌 (적립금은 적립금으로, 결제는 승인 취소)
+    (2026-11-30 점검: 받은 교환 배송비가 반려 뒤에도 그대로 남아, 고객은 교환 없이 6,000원만 냈음)"""
+    from backend.database.models import PointHistory
+    row = fee_row(order)
+    if row is None:
+        return None
+    now = utcnow()
+    if row.status == "요청":
+        row.status, row.at = "취소", now
+        return {"exchange_fee": "요청 취소", "amount": row.amount}
+    if row.method == "적립금":
+        db.add(PointHistory(customer_id=order.customer_id, amount=row.amount, reason="교환 반려: 교환 배송비 돌려줌", at=now,
+                            order_number=order.order_number))
+    else:
+        db.add(Payment(order_id=order.id, kind="승인 취소", method=row.method, amount=row.amount, at=now,
+                       memo="교환 반려: 교환 배송비 승인 취소 (카드사에 따라 3~5영업일)"))
+    row.status = "환불"
+    return {"exchange_fee": "환불", "amount": row.amount, "method": row.method}

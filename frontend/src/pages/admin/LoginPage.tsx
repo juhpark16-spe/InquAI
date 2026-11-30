@@ -10,7 +10,13 @@ import axios from "axios";
 export default function LoginPage() {
   const { user, login } = useAuth();
   const navigate = useNavigate();
-  const from = (useLocation().state as { from?: string } | null)?.from ?? "/admin";
+  const location = useLocation();
+  // 돌아갈 화면: 보호된 화면에서 온 state, 또는 로그인 만료로 온 ?next= (관리 화면 주소만 받음 → 다른 사이트로 보내지 않게)
+  const query = new URLSearchParams(location.search);
+  const next = query.get("next");
+  const expired = query.get("expired") === "1";
+  const from = (location.state as { from?: string } | null)?.from
+    ?? (next && next.startsWith("/admin") && !next.startsWith("//") ? next : "/admin");
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -53,6 +59,7 @@ export default function LoginPage() {
             <Input required type="password" autoComplete="current-password" value={password}
               onChange={(e) => setPassword(e.target.value)} />
           </Field>
+          {expired && !error && <Alert kind="info">로그인이 만료됐어요. 다시 로그인하면 보던 화면으로 돌아가요.</Alert>}
           {error && <Alert>{error}</Alert>}
           <Button type="submit" disabled={loading} className="w-full">{loading ? <Spinner /> : "로그인"}</Button>
         </form>

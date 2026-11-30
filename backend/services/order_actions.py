@@ -52,8 +52,14 @@ def duplicates(order: Order) -> list[Payment]:
            if a.amount == b.amount and as_utc(b.at) - as_utc(a.at) <= DUPLICATE_WINDOW]
     if not dup:
         return []
-    paid = sum(p.amount for p in approvals) - sum(p.amount for p in order.payments if p.kind == "승인 취소")
-    owed = 0 if order.order_status == "취소" else order.amount
+    # 교환 배송비(추가 결제)를 돌려준 승인 취소는 주문 결제와 무관 → 빼고 셈
+    paid = sum(p.amount for p in approvals) - sum(p.amount for p in order.payments
+                                                  if p.kind == "승인 취소" and not (p.memo or "").startswith("교환 반려"))
+    # 부분 취소로 3만원 미만이 되어 뺀 배송비는 고객이 내야 할 돈 (order.amount 에는 없음). 빼먹으면 3,000원만큼
+    # '더 냈다'로 보여 중복 승인 취소를 또 할 수 있었음 (2026-11-30 점검: 100,000원 받고 122,000원 환불)
+    kept_fee = sum(SHIPPING_FEE for p in order.payments
+                   if p.kind == "승인 취소" and (p.memo or "").startswith("부분 취소") and "배송비" in (p.memo or ""))
+    owed = 0 if order.order_status == "취소" else order.amount + kept_fee
     return dup[-1:] if paid > owed else []
 
 

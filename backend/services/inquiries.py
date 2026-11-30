@@ -46,11 +46,13 @@ def _save_inquiry(db: Session, body: InquiryCreate) -> Inquiry:
     fields["privacy_agreed_at"] = utcnow()
     for _ in range(3):  # 동시에 들어와 번호가 겹치면 다시 발급
         inquiry = Inquiry(inquiry_number=_next_inquiry_number(db), **fields)
-        if body.refund_account:   # 무통장입금 주문 취소·반품: 환불 계좌는 글과 따로 (AI에 넘기지 않음)
-            refund_account.save(inquiry, body.refund_account.bank, body.refund_account.holder, body.refund_account.number)
         db.add(inquiry)
         try:
             db.flush()
+            # 무통장입금 주문 취소·반품: 환불 계좌는 글과 따로 (AI에 넘기지 않음).
+            # 본인 주문이 카드·간편결제면 결제한 수단으로 환불돼 계좌가 필요 없음 → 받지 않음 (개인정보를 필요 이상 받지 않게, 2026-11-30)
+            if body.refund_account and not refund_account.refund_to_original(db, inquiry):
+                refund_account.save(inquiry, body.refund_account.bank, body.refund_account.holder, body.refund_account.number)
             for a in uploads.claim(db, body.attachment_tokens, inquiry.id):  # 사진이 잘못되면 문의도 저장하지 않음 (AppError)
                 a.label = body.photo_labels.get(a.token)
             db.commit()
@@ -228,6 +230,12 @@ def add_follow_up(db: Session, inquiry: Inquiry, content: str, tokens: list[str]
         inquiry.order_number = order_number
         relink_open_tickets(db, inquiry)   # 처리 전 티켓도 새 주문으로
         content = f"{content}\n(주문번호 {'변경: ' + before + ' → ' if before else '추가: '}{order_number})"
+    if refund and refund_account.refund_to_original(db, inquiry) and not inquiry.refund_account:
+        # 카드·간편결제 주문은 결제한 수단으로 환불 → 계좌를 받지 않음 (2026-11-30)
+        if content == "(환불 계좌 보냄)":   # 계좌만 보냄 (schemas.fill_follow_up 이 채운 글)
+            raise AppError(422, "이 주문은 결제하신 수단으로 자동 환불돼서 환불 계좌가 필요 없어요.", "REFUND_ACCOUNT_NOT_NEEDED")
+        content = content.replace("·환불 계좌 보냄", " 보냄").replace("환불 계좌·", "")   # "(사진·환불 계좌 보냄)" → "(사진 보냄)"
+        refund = None
     if refund:   # 환불 계좌는 글과 따로 저장 (대화에는 받았다는 표시만, 번호는 남기지 않음)
         refund_account.save(inquiry, refund.bank, refund.holder, refund.number)
         if "환불 계좌" not in content:

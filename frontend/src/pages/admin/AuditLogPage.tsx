@@ -26,8 +26,11 @@ export default function AuditLogPage() {
 
   useEffect(() => { inquiryApi.staff().then(setStaff).catch(() => setStaff([])); }, []);
   useEffect(() => {
+    let stale = false;   // 늦게 온 앞 조건의 응답이 덮지 않게
     setError("");
-    auditApi.list({ group, actor, days, page }).then(setData).catch((err) => setError(errorMessage(err)));
+    auditApi.list({ group, actor, days, page }).then((d) => { if (!stale) setData(d); })
+      .catch((err) => { if (!stale) setError(errorMessage(err)); });
+    return () => { stale = true; };
   }, [group, actor, days, page]);
 
   const update = (key: string, value: string) => {

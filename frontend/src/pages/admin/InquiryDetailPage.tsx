@@ -78,14 +78,21 @@ export default function InquiryDetailPage() {
   // 지금 보고 있는 문의 번호: 늦게 도착한 다른 문의의 응답(예: 발송 5초 뒤 다시 불러오기)이 화면을 덮지 않게
   const currentId = useRef(id);
   currentId.current = id;
+  // 이 문의를 한 번이라도 불러왔는지: 처리 뒤 '다시 불러오기'가 잠깐 실패해도 화면 전체를 오류로 바꾸지 않게
+  // (2026-11-30 점검: 쓰던 답변이 사라지고, 다른 문의로 옮겨도 앞 문의의 오류가 남았음)
+  const loadedId = useRef<number | null>(null);
   const load = useCallback(() => {
     inquiryApi.get(id)
-      .then((d) => { if (currentId.current === id) setData(d); })
-      .catch((err) => { if (currentId.current === id) setError(errorMessage(err)); });
+      .then((d) => { if (currentId.current === id) { setData(d); setError(""); loadedId.current = id; } })
+      .catch((err) => {
+        if (currentId.current !== id) return;
+        if (loadedId.current === id) setActionError(`화면을 새로 불러오지 못했어요. 잠시 후 다시 시도해 주세요. (${errorMessage(err)})`);
+        else setError(errorMessage(err));
+      });
   }, [id]);
   useEffect(load, [load]);
-  // 다른 문의로 옮기면 안내 문구를 지움
-  useEffect(() => { setNotice(""); setActionError(""); }, [id]);
+  // 다른 문의로 옮기면 앞 문의의 내용·오류·안내를 지움 (불러오는 동안 앞 문의를 보면서 새 문의를 처리하지 않게)
+  useEffect(() => { setNotice(""); setActionError(""); setError(""); setData(null); setQueue(null); }, [id]);
   // 단축키 Alt+← / Alt+→ : 이전·다음 미처리 문의
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -98,7 +105,8 @@ export default function InquiryDetailPage() {
   }, [queue, navigate]); // eslint-disable-line react-hooks/exhaustive-deps -- go 는 ref(dirty)와 navigate 만 써서 매번 새로 받을 필요 없음
   // 처리 대기열 위치: 상태가 바뀔 때마다 다시 (완료하면 대기열에서 빠지고 '다음 미처리'가 바뀜)
   useEffect(() => {
-    inquiryApi.queue(id).then(setQueue).catch(() => setQueue(null));
+    inquiryApi.queue(id).then((q) => { if (currentId.current === id) setQueue(q); })
+      .catch(() => { if (currentId.current === id) setQueue(null); });
   }, [id, data?.status]);
   useEffect(() => {
     inquiryApi.staff().then(setStaff).catch(() => setStaff([]));   // 관리자: 배정, 상담원: 넘길 상대

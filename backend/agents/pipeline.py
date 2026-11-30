@@ -42,7 +42,7 @@ class AgentResult:
 
     @property
     def status(self) -> str:
-        return STATUS_BY_DECISION[self.decision]
+        return STATUS_BY_DECISION.get(self.decision, "검토 대기")   # 모르는 값이면 상담원 검토 (서버 오류 대신)
 
 
 def needs_draft(result: AgentResult) -> bool:
@@ -72,7 +72,8 @@ def run_agent(db: Session, inquiry: Inquiry, analysis: dict, faq_search, llm, ti
     except Exception as e:  # noqa: BLE001  LLM 오류·시간 초과 등: 고객에게는 접수 안내, 상담원이 검토
         result = AgentResult(decision="답변 초안", decided_by="규칙", reason="에이전트 처리 실패로 상담원 검토",
                              retrieved_faqs=[], error=f"{type(e).__name__}: {e}"[:1000],
-                             llm_model=llm.label if llm else None, analysis=analysis)
+                             llm_model=llm.label if llm else None, analysis=analysis,
+                             tokens=dict(deps.spent))   # 실패 전까지 쓴 토큰도 비용에 넣음
     result.latency_ms = int((time.monotonic() - start) * 1000)
     result.trace_url = tracing.run_url(run_id)
     return result

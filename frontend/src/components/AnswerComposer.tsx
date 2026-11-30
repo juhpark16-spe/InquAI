@@ -112,9 +112,33 @@ export default function AnswerComposer({ data, refFaqCodes, onChanged, onDirtyCh
   const recheckBody = (): RecheckInput | null =>
     recheckOn ? { note: recheckNote.trim(), due_at: new Date(recheckDue).toISOString() } : null;
 
-  // 다른 문의로 이동하거나 저장 후 다시 불러오면 입력칸을 최신 초안으로 맞춤
+  // 입력칸이 불러온 서버 글(loaded). 내가 고쳤는지(dirty)·저장 때 충돌 확인(base)의 기준
+  const serverText = draft ? (draft.final_text ?? draft.draft_text) : "";
+  const [loaded, setLoaded] = useState(serverText);
+  const loadedRef = useRef(serverText);
+  const textRef = useRef(text);
+  textRef.current = text;
+  const loadedFor = useRef(draft?.id);
+  const forceReplace = useRef(false);
+  // 다른 상담원이 같은 초안을 고쳐 저장했는데 나도 쓰고 있던 중 (내 글은 그대로 두고 알림)
+  const [othersChanged, setOthersChanged] = useState(false);
+  // 다른 문의로 이동하거나 저장 후 다시 불러오면 입력칸을 최신 초안으로 맞춤.
+  // 단, 같은 초안을 내가 고치는 중이면 덮지 않음 (2026-11-30 점검: 배경 새로 고침이 쓰던 답변을 동료의 초안으로 바꿨음)
+  // → 내 글을 두고, 저장하면 서버가 충돌(STALE)로 알려 '새 내용 불러오기 / 내 내용으로 덮어쓰기'를 고르게 함
   useEffect(() => {
-    setText(draft ? draft.final_text ?? draft.draft_text : "");
+    const sameDraft = loadedFor.current === draft?.id;
+    loadedFor.current = draft?.id;
+    const mine = textRef.current.trim();
+    const editing = sameDraft && mine !== loadedRef.current.trim();
+    if (editing && !forceReplace.current && serverText.trim() !== mine) {
+      setOthersChanged(true);
+      return;
+    }
+    forceReplace.current = false;
+    loadedRef.current = serverText;
+    setLoaded(serverText);
+    setText(serverText);
+    setOthersChanged(false);
   }, [draft?.id, draft?.final_text, draft?.draft_text]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
@@ -122,11 +146,11 @@ export default function AnswerComposer({ data, refFaqCodes, onChanged, onDirtyCh
     customerApi.faqs().then((list) => setFaqs(Object.fromEntries(list.map((f) => [f.code, f])))).catch(() => setFaqs({}));
   }, [refFaqCodes.join(",")]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const dirty = text.trim() !== (draft ? (draft.final_text ?? draft.draft_text) : "").trim();
+  const dirty = text.trim() !== loaded.trim();
   useEffect(() => { onDirtyChange?.(dirty); }, [dirty]); // eslint-disable-line react-hooks/exhaustive-deps
   // 두 상담원이 같은 초안을 고칠 때: 내가 불러온 글(base)과 서버 글이 다르면 409 STALE → 새 내용 불러오기 / 내 내용으로 덮어쓰기
   const [stale, setStale] = useState(false);
-  const base = draft ? (draft.final_text ?? draft.draft_text) : null;
+  const base = draft ? loaded : null;   // 내가 불러온 글 (배경 새로 고침으로 바뀐 서버 글이 아니라)
 
   // 처리 중인 요청이 있으면 두 번째 클릭은 보내지 않음 (busy 는 화면이 다시 그려진 뒤에야 버튼을 막아, 빠르게 두 번 누르면 초안이 2개 생겼음)
   const inFlight = useRef(false);
@@ -209,7 +233,8 @@ export default function AnswerComposer({ data, refFaqCodes, onChanged, onDirtyCh
       message: "작성 중인 답변이 AI 초안으로 바뀝니다. 지금 쓴 내용은 사라져요. 계속할까요?",
       confirmLabel: "AI 초안으로 바꾸기", tone: "danger",
     }))) return;
-    return run("draft", async () => { await responseApi.draft(data.id, replace, ask); setAsk(""); },
+    // 새 AI 초안으로 바꾸기로 했으니, 다시 불러올 때 입력칸을 새 초안으로 바꿈 (동료의 수정으로 보지 않게)
+    return run("draft", async () => { await responseApi.draft(data.id, replace, ask); forceReplace.current = true; setAsk(""); },
       ask.trim() ? `요청("${ask.trim()}")을 반영해 AI 초안을 다시 만들었습니다. 확인한 뒤 보내 주세요.`
         : "AI 초안을 만들었습니다. [확인 필요] 표시와 아래 확인할 것을 살펴본 뒤 고쳐서 보내 주세요.");
   };
@@ -480,10 +505,14 @@ export default function AnswerComposer({ data, refFaqCodes, onChanged, onDirtyCh
             </div>
           </>
         {error && <Alert>{error}</Alert>}
+        {othersChanged && !stale && (
+          <p className="text-xs text-amber-700">다른 상담원이 이 초안을 고쳐 저장했어요. 쓰던 내용은 그대로 두었어요. 저장하거나 보내면 어느 쪽을 남길지 물어봐요.</p>
+        )}
         {stale && (
           <div className="flex flex-wrap gap-2">
             <Button variant="ghost" className="min-h-9 px-3 py-1" disabled={!!busy}
-              onClick={() => { setStale(false); setError(""); onChanged(); }}>새 내용 불러오기 (내 글은 사라져요)</Button>
+              onClick={() => { setStale(false); setError(""); forceReplace.current = true; setOthersChanged(false);
+                loadedRef.current = serverText; setLoaded(serverText); setText(serverText); onChanged(); }}>새 내용 불러오기 (내 글은 사라져요)</Button>
             <Button variant="danger" className="min-h-9 px-3 py-1" disabled={!!busy}
               onClick={() => save(false, true)}>내 내용으로 덮어쓰기</Button>
           </div>

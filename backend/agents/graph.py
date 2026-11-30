@@ -17,7 +17,7 @@
 
 import operator
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Annotated, Any, TypedDict
 
 from langgraph.graph import END, START, StateGraph
@@ -25,7 +25,7 @@ from langgraph.runtime import Runtime
 from sqlalchemy.orm import Session
 
 from backend.ai import page_check
-from backend.ai.prompts import (ANSWER_PROMPT, ANSWER_SCHEMA, ROUTE_PROMPT, ROUTE_SCHEMA, check_tool, decide_by_rule,
+from backend.ai.prompts import (ANSWER_PROMPT, ANSWER_SCHEMA, DECISIONS, ROUTE_PROMPT, ROUTE_SCHEMA, check_tool, decide_by_rule,
                                 find_promises, format_answer_input, format_route_input)
 from backend.database.models import Inquiry, Order
 from backend.rag.category_boost import search_with_category
@@ -68,6 +68,8 @@ class AgentDeps:
     faq_search: Any
     llm: Any
     deadline: float                   # time.monotonic() 기준 마감 시각
+    # 지금까지 쓴 LLM 토큰 (중간에 실패해도 비용 집계에서 빠지지 않게, 2026-11-30 점검)
+    spent: dict = field(default_factory=lambda: {"input": 0, "output": 0, "calls": 0})
 
     def ask_llm(self, system: str, user: str, schema: dict, name: str,
                 limit: float | None = None) -> tuple[dict, dict]:
@@ -78,7 +80,10 @@ class AgentDeps:
         if remaining <= 1:
             raise TimeoutError("에이전트 처리 시간 초과")
         data, usage = self.llm.json(system, user, schema, name, timeout=min(remaining, limit) if limit else remaining)
-        return data, {"input": usage.get("input", 0), "output": usage.get("output", 0), "calls": 1}
+        tokens = {"input": usage.get("input", 0), "output": usage.get("output", 0), "calls": 1}
+        for k, v in tokens.items():
+            self.spent[k] += v
+        return data, tokens
 
 
 Ctx = Runtime[AgentDeps]
@@ -90,6 +95,7 @@ def page_recheck(state: AgentState, runtime: Ctx) -> dict:
     deps = runtime.context
     if deps.llm is None or not page_check.has_page_signal(state["text"]):
         return {"steps": []}
+    tokens = None
     try:
         out, tokens = deps.ask_llm(page_check.SYSTEM, state["text"], page_check.SCHEMA, "category",
                                    limit=page_check.TIME_LIMIT)
@@ -98,7 +104,7 @@ def page_recheck(state: AgentState, runtime: Ctx) -> dict:
         analysis = page_check.apply_recheck(state["analysis"], state["text"], out["category"])
     except Exception as e:  # noqa: BLE001
         return {"analysis": page_check.failed(state["analysis"], f"{type(e).__name__}: {e}"),
-                "steps": ["표기 재확인(실패)"]}
+                **({"tokens": tokens} if tokens else {}), "steps": ["표기 재확인(실패)"]}   # 답은 받았으면 토큰은 셈
     return {"analysis": analysis, "tokens": tokens, "steps": ["표기 재확인"]}
 
 
@@ -118,6 +124,12 @@ def llm_route(state: AgentState, runtime: Ctx) -> dict:
     deps = runtime.context
     plan, tokens = deps.ask_llm(ROUTE_PROMPT, format_route_input(state["text"], state["analysis"], state["retrieved"]),
                                 ROUTE_SCHEMA, "route")
+    # LLM 답 검증: 형식을 강제하지 못하는 모델(Gemini 등)이 "답변초안" 같은 값을 주면 서버 오류(500)가 났음 (2026-11-30 점검)
+    # → 예외로 올려 '에이전트 처리 실패 → 상담원 검토'로 (pipeline.run_agent)
+    if plan.get("decision") not in DECISIONS:
+        raise ValueError(f"알 수 없는 처리 방식: {plan.get('decision')!r}")
+    plan = {"decision": plan["decision"], "tool": plan.get("tool"), "reason": str(plan.get("reason") or ""),
+            "faq_ids": [i for i in (plan.get("faq_ids") or []) if isinstance(i, str)]}
     checked = check_tool(plan, state["analysis"]["route"])   # 고른 도구가 처리 경로에 맞는지 (기획서 2-2의 4번)
     steps = ["LLM 판단"] + (["도구 확인"] if checked is not plan else [])
     return {"plan": checked, "decided_by": "LLM", "tokens": tokens, "llm_model": deps.llm.label, "steps": steps}
@@ -144,9 +156,13 @@ def faq_answer(state: AgentState, runtime: Ctx) -> dict:
     order = _order(state, runtime)   # 본인 확인된 주문 → 상품 이름만 답변에 언급 (상태·날짜·금액은 FAQ 근거가 아님)
     product = order.product_name if order else None
     ans, tokens = deps.ask_llm(ANSWER_PROMPT, format_answer_input(state["text"], chosen, product), ANSWER_SCHEMA, "answer")
+    if not isinstance(ans.get("answer"), str) or not ans["answer"].strip():
+        raise ValueError("답변이 비어 있음")
     output = {"faq_ids": [f["id"] for f in chosen], **({"order_product": product} if product else {})}
-    return {"selected_tool": "FAQ 검색", "answer": ans["answer"], "grounded": ans["grounded"],
-            "used_faq_ids": ans["used_faq_ids"], "tool_success": True,
+    known = {f["id"] for f in chosen}
+    # grounded 는 진짜 true 만 (문자열 "false"가 참으로 읽혀 자동 발송되지 않게), FAQ 번호는 넘긴 것만 (지어낸 번호 버림)
+    return {"selected_tool": "FAQ 검색", "answer": ans["answer"], "grounded": ans.get("grounded") is True,
+            "used_faq_ids": [i for i in (ans.get("used_faq_ids") or []) if i in known], "tool_success": True,
             "tool_output": output, "tokens": tokens, "llm_model": deps.llm.label,
             "steps": ["FAQ 답변"]}
 

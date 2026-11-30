@@ -29,7 +29,10 @@ export const ACTION_CONFIRM: Record<QuickAction, { title: string; label: string;
 export function exchangeFeeText(o: OrderCard): string | null {
   const f = o.exchange_fee;
   if (!f) return null;
-  return f.status === "요청" ? `교환 배송비 ${won(f.amount)}: 고객 결제 대기 (결제 요청함)` : `교환 배송비 ${won(f.amount)} 받음 (${f.method})`;
+  if (f.status === "요청") return `교환 배송비 ${won(f.amount)}: 고객 결제 대기 (결제 요청함)`;
+  if (f.status === "취소") return `교환 배송비 결제 요청 취소됨 (교환 반려)`;
+  if (f.status === "환불") return `교환 배송비 ${won(f.amount)} 돌려줌 (교환 반려, ${f.method === "적립금" ? "적립금으로" : "승인 취소"})`;
+  return `교환 배송비 ${won(f.amount)} 받음 (${f.method})`;
 }
 
 /** 바로 처리 공통: 버튼을 누르면 아래에 작은 입력칸이 열리고 [실행] → 서버가 조건을 다시 확인해 처리 */

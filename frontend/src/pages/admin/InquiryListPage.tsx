@@ -48,6 +48,8 @@ export default function InquiryListPage() {
   }, []);
 
   useEffect(() => {
+    // 늦게 도착한 앞 조건의 응답이 새 조건의 목록을 덮지 않게 (필터를 빠르게 바꾸거나 1분 새로 고침과 겹칠 때, 2026-11-30 점검)
+    let stale = false;
     if (tick === 0) setLoading(true);
     setError("");
     inquiryApi
@@ -57,9 +59,10 @@ export default function InquiryListPage() {
         recheck: params.get("recheck") ?? "", assigned_to: params.get("assigned_to") ?? "", q: params.get("q") ?? "",
         sort: (params.get("sort") as "urgency" | "-created_at") ?? "urgency", page, size: SIZE,
       })
-      .then(setData)
-      .catch((err) => setError(errorMessage(err)))
-      .finally(() => setLoading(false));
+      .then((d) => { if (!stale) setData(d); })
+      .catch((err) => { if (!stale) setError(errorMessage(err)); })
+      .finally(() => { if (!stale) setLoading(false); });
+    return () => { stale = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key, tick]);
 

@@ -343,6 +343,45 @@ test("상담원 공유 메모는 고객 대화와 따로, 오른쪽 카드에 �
   await expect(wide).toHaveCount(0);
 });
 
+test("동료가 같은 초안을 고쳐 저장해도 쓰던 답변은 그대로 → 저장하면 어느 쪽을 남길지 물음", async ({ page }) => {
+  // 2026-11-30 점검: 배경 새로 고침이 쓰던 답변을 동료가 저장한 초안으로 말없이 바꿨음
+  const number = await createInquiry(page, `e2e-stale-${Date.now()}@example.com`, "배송비 문의 (자동 테스트)", "제주도는 배송비가 더 드나요?");
+  await staffLogin(page, "admin");
+  await page.getByLabel("문의 검색").focus();
+  await page.keyboard.type(number);
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("heading", { name: "배송비 문의 (자동 테스트)" })).toBeVisible();
+  const box = page.locator("textarea").first();
+  await box.fill("제주도는 추가 배송비 3,000원이 들어요.");
+  await page.getByRole("button", { name: "초안 저장" }).click();
+  await expect(page.getByText("초안을 저장했습니다.")).toBeVisible();
+  await box.fill("제주도는 추가 배송비 3,000원이 들어요. 도서 산간은 5,000원이에요.");   // 아직 저장하지 않은 내 글
+
+  // 동료가 같은 초안을 고쳐 저장 (API로 흉내)
+  const inquiryId = Number(page.url().match(/inquiries\/(\d+)/)![1]);
+  await page.evaluate(async (id) => {
+    const csrf = decodeURIComponent(document.cookie.split("; ").find((c) => c.startsWith("csrf_token="))!.split("=")[1]);
+    const d = await (await fetch(`/api/inquiries/${id}`)).json();
+    const draft = d.responses.find((r: { status: string }) => r.status === "초안");
+    await fetch(`/api/responses/${draft.id}`, { method: "PUT", headers: { "Content-Type": "application/json", "X-CSRF-Token": csrf },
+      body: JSON.stringify({ text: "동료가 고친 초안입니다.", base: null }) });
+  }, inquiryId);
+
+  // 화면이 다시 불러와져도(메모를 남기면 새로 고침) 내 글은 그대로, 알림만
+  const notes = page.getByRole("region", { name: "상담원 공유 메모" });
+  await notes.getByRole("button", { name: "+ 메모 남기기" }).click();
+  await notes.getByLabel("상담원 공유 메모 내용").fill("배송비 확인 (자동 테스트)");
+  await notes.getByRole("button", { name: "메모 남기기" }).click();
+  await expect(notes.getByText("배송비 확인 (자동 테스트)")).toBeVisible();
+  await expect(box).toHaveValue("제주도는 추가 배송비 3,000원이 들어요. 도서 산간은 5,000원이에요.");
+  await expect(page.getByText("다른 상담원이 이 초안을 고쳐 저장했어요")).toBeVisible();
+
+  // 저장하면 충돌로 물음 → [새 내용 불러오기]면 동료의 초안으로
+  await page.getByRole("button", { name: "초안 저장" }).click();
+  await page.getByRole("button", { name: /새 내용 불러오기/ }).click();
+  await expect(box).toHaveValue("동료가 고친 초안입니다.");
+});
+
 test("조회 비밀번호가 틀리면 문의가 보이지 않음", async ({ page }) => {
   const email = `e2e-wrong-${Date.now()}@example.com`;
   await createInquiry(page, email, "적립금 문의 (자동 테스트)", "적립금은 언제 들어오나요? 확인 부탁드려요.");
@@ -377,6 +416,23 @@ test("로그인하지 않으면 관리 화면 대신 로그인 화면", async ({
   await page.goto("/admin/inquiries");
   await expect(page).toHaveURL(/\/login/);
   await expect(page.getByRole("heading", { name: "InquAI 관리" })).toBeVisible();
+});
+
+test("로그인이 만료되면 로그인 화면으로 → 다시 로그인하면 보던 화면으로", async ({ page, context }) => {
+  // 2026-11-30 점검: 만료돼도 로그인된 것처럼 보이고 보내기·저장만 계속 실패했음
+  await staffLogin(page, "admin");
+  await page.goto("/admin/inquiries?status=all");
+  await expect(page.getByRole("heading", { name: "문의 관리" })).toBeVisible();
+  const kept = (await context.cookies()).filter((c) => c.name !== "access_token" && c.name !== "refresh_token");
+  await context.clearCookies();
+  await context.addCookies(kept);                       // csrf 쿠키만 남김 = 로그인 만료 상태
+  await page.getByRole("link", { name: "대시보드" }).click();   // 화면 안에서 옮겨 API를 부름 → 401 → refresh 실패
+  await expect(page).toHaveURL(/\/login\?expired=1/);
+  await expect(page.getByText("로그인이 만료됐어요")).toBeVisible();
+  await page.getByLabel("아이디").fill("admin");
+  await page.getByLabel("비밀번호").fill(STAFF_PASSWORD);
+  await page.getByRole("button", { name: "로그인" }).click();
+  await expect(page).toHaveURL(/\/admin(\?|$)/);          // 만료됐을 때 보던 화면(대시보드)으로 돌아옴
 });
 
 test("답변 없이 완료할 때 사유를 고름 → 고객 조회에 '종료됨'과 안내", async ({ page }) => {

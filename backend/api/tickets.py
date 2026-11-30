@@ -26,7 +26,7 @@ from backend.core.dependencies import DB, LoginUser
 from backend.core.errors import AppError
 from backend.database.models import AdminUser, Inquiry, Order, Payment, Ticket, as_utc, utcnow
 from backend.schemas.inquiry_admin import TicketOut
-from backend.services import inventory, sla
+from backend.services import exchange_fee, inventory, sla
 from backend.services import inquiry_context as ctx
 from backend.services.policy import CANCELLABLE, DEFECT_RETURN_DAYS, REFUND_BUSINESS_DAYS, RETURN_FEE, SHIPPING_FEE
 from backend.services.audit import add_audit
@@ -117,6 +117,9 @@ def decide(ticket_id: int, body: TicketDecision, request: Request, user: LoginUs
         refund_note = {"amount": amount, "fee_waived": waived, "reason": reason}
         db.add(Payment(order_id=order.id, kind="환불", status="예정", method=order.payment_method, amount=amount,
                        at=sla.add_weekday_time(utcnow(), timedelta(days=REFUND_BUSINESS_DAYS)), memo=memo))   # 3영업일 (주말 제외)
+
+    if body.status == "반려" and ticket.ticket_type == "교환" and order is not None:
+        refund_note = exchange_fee.give_back(db, order)   # 받은(요청한) 교환 배송비를 돌려줌·취소
 
     ticket.status, ticket.memo = body.status, body.memo
     ticket.handled_by, ticket.handled_at = user.id, utcnow()

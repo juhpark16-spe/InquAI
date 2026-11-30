@@ -88,3 +88,54 @@ def test_draft_input_knows_fee_state(client, db, ids):
     assert "교환 배송비:" in text.split("[정책]")[1]       # 답변 문구(정책)에 받는 방법
     o = order(db, "D-1")
     assert db.scalar(select(Payment).where(Payment.order_id == o.id, Payment.kind == "승인")) is None   # 승인 줄과 섞이지 않음
+
+
+def _exchange_ticket(db, inquiry_id):
+    from backend.database.models import Order, Ticket
+    o = db.scalar(select(Order).where(Order.order_number == "D-1"))
+    t = Ticket(inquiry_id=inquiry_id, order_id=o.id, ticket_type="교환", reason="사이즈 교환", status="접수")
+    db.add(t)
+    db.commit()
+    return t
+
+
+def test_reject_exchange_returns_points_fee(client, db, ids):
+    """적립금으로 받은 교환 배송비 → 교환 반려 때 적립금으로 돌려줌 (2026-11-30 점검: 반려 뒤에도 6,000원이 그대로 남았음)"""
+    c = db.scalar(select(Customer).where(Customer.email == EMAIL))
+    db.add(PointHistory(customer_id=c.id, amount=10000, reason="구매 적립", at=utcnow()))
+    db.commit()
+    login(client, "agent1")
+    assert act(client, ids["delivered"], action="exchange_fee", method="points").status_code == 200
+    t = _exchange_ticket(db, ids["delivered"])
+    assert client.patch(f"/api/tickets/{t.id}", json={"status": "반려", "memo": "교환 기한 지남"}).status_code == 200
+    db.expire_all()
+    points = db.scalars(select(PointHistory).where(PointHistory.customer_id == c.id)).all()
+    assert sum(p.amount for p in points) == 10000                       # 뺀 6,000원을 되돌림
+    assert [(p.status, p.method) for p in fee_rows(db, "D-1")] == [("환불", "적립금")]
+    o = client.get(f"/api/inquiries/{ids['delivered']}").json()["order"]
+    assert o["exchange_fee"]["status"] == "환불"
+
+
+def test_reject_exchange_cancels_paid_or_requested_fee(client, db, ids):
+    """결제로 받은 교환 배송비 → 승인 취소, 요청만 했으면 요청을 취소. 둘 다 다시 요청할 수 있음"""
+    i = db.get(Inquiry, ids["delivered"])
+    i.lookup_password_hash = hash_password(LOOKUP_PW)
+    db.commit()
+    login(client, "agent1")
+    assert act(client, ids["delivered"], action="exchange_fee", method="request").status_code == 200
+    t = _exchange_ticket(db, ids["delivered"])
+    assert client.patch(f"/api/tickets/{t.id}", json={"status": "반려", "memo": "교환 불가"}).status_code == 200
+    db.expire_all()
+    assert [p.status for p in fee_rows(db, "D-1")] == ["취소"]
+    # 다시 요청 → 고객 결제 → 또 반려 → 승인 취소 기록
+    assert act(client, ids["delivered"], action="exchange_fee", method="request").status_code == 200
+    client.cookies.clear()
+    body = {"customer_email": EMAIL, "password": LOOKUP_PW, "inquiry_number": "INQ-A-delivered", "method": "신용카드"}
+    assert client.post("/api/inquiries/exchange-fee", json=body).status_code == 200
+    login(client, "agent1")
+    t2 = _exchange_ticket(db, ids["delivered"])
+    assert client.patch(f"/api/tickets/{t2.id}", json={"status": "반려", "memo": "교환 불가"}).status_code == 200
+    db.expire_all()
+    assert [p.status for p in fee_rows(db, "D-1")] == ["취소", "환불"]
+    back = db.scalars(select(Payment).where(Payment.kind == "승인 취소", Payment.memo.like("교환 반려%"))).all()
+    assert [(b.amount, b.method) for b in back] == [(6000, "신용카드")]

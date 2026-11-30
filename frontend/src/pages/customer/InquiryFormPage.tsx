@@ -57,6 +57,10 @@ export default function InquiryFormPage() {
   const [showRestored, setShowRestored] = useState(!!restored);
   const [copied, setCopied] = useState(false);
   const [sending, setSending] = useState(false);
+  // 사진을 올리는 중인 칸들: 다 올라가기 전에는 등록을 막음 (사진 없이 등록되지 않게)
+  const [uploading, setUploading] = useState<Record<string, boolean>>({});
+  const busyFor = (key: string) => (b: boolean) => setUploading((u) => (u[key] === b ? u : { ...u, [key]: b }));
+  const photoUploading = Object.values(uploading).some(Boolean);
   const [waitStep, setWaitStep] = useState(0);
   const [error, setError] = useState("");
   const [result, setResult] = useState<InquiryCreated | null>(null);
@@ -113,7 +117,10 @@ export default function InquiryFormPage() {
   const needsOrder = !form.order_number.trim() && ORDER_WORDS.test(`${form.title} ${form.content}`);
   const orderNumber = customer ? form.order_number : normalizeOrder(form.order_number);
   const bankTransfer = !!customer && orders.find((o) => o.order_number === form.order_number)?.payment_method === "무통장입금";
-  const showRefund = refundChoice ?? bankTransfer;
+  // 회원은 고른 주문이 무통장입금일 때만 계좌를 받음 (체크를 껐다 켠 뒤 카드 주문으로 바꿔도 계좌가 가지 않게, 2026-11-30 점검)
+  const showRefund = customer ? bankTransfer && (refundChoice ?? true) : (refundChoice ?? false);
+  // 회원이 주문을 바꾸면 체크는 그 주문 기준으로 다시 (무통장입금이면 자동 체크)
+  useEffect(() => { if (customer) setRefundChoice(null); }, [customer, form.order_number]);
   // 필요한 문의에서만 보임: 회원은 무통장입금 주문을 골랐을 때, 비회원은 제목·내용에 취소·반품·환불이 있을 때 (이미 체크했으면 계속 보임)
   const refundRelevant = customer ? bankTransfer : REFUND_WORDS.test(`${form.title} ${form.content}`);
   const refundSend = showRefund ? refundValue(refund) : null;
@@ -130,6 +137,10 @@ export default function InquiryFormPage() {
   async function submit(e: FormEvent) {
     e.preventDefault();
     setError("");
+    if (photoUploading) {   // 버튼은 막혀 있지만 Enter 등으로 들어온 경우
+      setError("사진을 올리는 중이에요. 다 올라가면 등록해 주세요.");
+      return;
+    }
     if (!customer && form.password !== form.password2) {
       setError("비밀번호 확인이 일치하지 않습니다.");
       return;
@@ -328,12 +339,13 @@ export default function InquiryFormPage() {
               <p className="text-xs text-muted">두 장 모두 올려야 등록돼요.</p>
               {SLOTS.map((s) => (
                 <PhotoSlot key={s.label} label={s.label} guide={s.guide} value={evidence[s.label]} disabled={sending || photosLater}
+                  onBusy={busyFor(`slot-${s.label}`)}
                   missing={photoTried && !photosLater && !evidence[s.label]}
                   onChange={(p) => setEvidence((prev) => ({ ...prev, [s.label]: p }))} />
               ))}
               <div className="space-y-1">
                 <span className="text-xs text-muted">다른 사진 (선택, {Math.max(0, 3 - evidencePhotos.length)}장까지)</span>
-                <PhotoPicker value={photos} onChange={setPhotos} disabled={sending} max={3 - evidencePhotos.length} />
+                <PhotoPicker value={photos} onChange={setPhotos} disabled={sending} max={3 - evidencePhotos.length} onBusy={busyFor("extra")} />
               </div>
               <label className="flex items-start gap-2 text-sm text-ink">
                 <input type="checkbox" className="mt-0.5" checked={photosLater} disabled={sending} onChange={(e) => setPhotosLater(e.target.checked)} />
@@ -355,7 +367,7 @@ export default function InquiryFormPage() {
         {!damageMode && (
           <div className="space-y-1">
             <span className="text-sm font-medium text-slate-700">사진 첨부 (선택)</span>
-            <PhotoPicker value={photos} onChange={setPhotos} disabled={sending} />
+            <PhotoPicker value={photos} onChange={setPhotos} disabled={sending} onBusy={busyFor("photos")} />
             <span className="block text-xs text-muted">3장, 한 장 5MB까지</span>
           </div>
         )}
@@ -381,8 +393,9 @@ export default function InquiryFormPage() {
         </div>
         {/* 오류는 등록 버튼 바로 위: 휴대폰에서 안 보일 수 있으니 생기면 이 자리로 화면을 옮김 */}
         {error && <div ref={errorBox} className="scroll-mt-28"><Alert>{error}</Alert></div>}
-        <Button type="submit" disabled={sending} className="w-full py-2.5">
-          {sending ? <span className="inline-flex items-center gap-2"><Spinner />{WAIT_MESSAGES[waitStep]}</span> : "문의 등록"}
+        <Button type="submit" disabled={sending || photoUploading} className="w-full py-2.5">
+          {sending ? <span className="inline-flex items-center gap-2"><Spinner />{WAIT_MESSAGES[waitStep]}</span>
+            : photoUploading ? <span className="inline-flex items-center gap-2"><Spinner />사진 올리는 중…</span> : "문의 등록"}
         </Button>
         {sending ? <p className="text-center text-xs text-slate-500">자동 답변을 작성하는 경우 10초 정도 걸릴 수 있습니다.</p>
           : null}

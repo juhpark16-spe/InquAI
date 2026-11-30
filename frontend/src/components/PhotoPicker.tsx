@@ -1,5 +1,5 @@
 // 사진 첨부 (최대 3장, 5MB): 고르는 즉시 서버에 올려 token 을 받고, 문의를 보낼 때 token 만 함께 보냄
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { customerApi, errorMessage } from "../services/api";
 import { Spinner } from "./ui";
@@ -33,11 +33,18 @@ export async function shrinkImage(file: File): Promise<File> {
   }
 }
 
-export default function PhotoPicker({ value, onChange, disabled, max: MAX = 3 }: {
-  value: PickedPhoto[]; onChange: (v: PickedPhoto[]) => void; disabled?: boolean; max?: number;
+/** onBusy: 올리는 중인지 부모에게 알림 → 올리는 동안 보내기 버튼을 막음
+    (2026-11-30 점검: 사진을 고르자마자 등록하면 사진 없이 등록되고, 추가 문의에선 다음 글에 붙었음) */
+export default function PhotoPicker({ value, onChange, disabled, max: MAX = 3, onBusy }: {
+  value: PickedPhoto[]; onChange: (v: PickedPhoto[]) => void; disabled?: boolean; max?: number; onBusy?: (busy: boolean) => void;
 }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  // 올리는 동안 사진을 빼거나 부모가 비워도, 끝났을 때 그 '지금 값'에 더함 (고를 때의 옛 값으로 덮지 않게)
+  const latest = useRef(value);
+  latest.current = value;
+  useEffect(() => { onBusy?.(busy); }, [busy]); // eslint-disable-line react-hooks/exhaustive-deps -- 부모 함수가 바뀔 때마다 다시 알릴 필요 없음
+  useEffect(() => () => onBusy?.(false), []); // eslint-disable-line react-hooks/exhaustive-deps -- 칸이 사라지면 '올리는 중'을 풂
 
   async function pick(files: FileList | null) {
     if (!files?.length) return;
@@ -58,7 +65,7 @@ export default function PhotoPicker({ value, onChange, disabled, max: MAX = 3 }:
       }
     }
     setBusy(false);
-    onChange([...value, ...added]);
+    onChange([...latest.current, ...added]);
   }
 
   return (
@@ -86,11 +93,14 @@ export default function PhotoPicker({ value, onChange, disabled, max: MAX = 3 }:
 }
 
 /** 이름 붙은 사진 한 칸 (파손 문의의 '송장', '파손 부위'): 한 장만, 고르면 바로 올림 */
-export function PhotoSlot({ label, guide, value, onChange, disabled, missing }: {
+export function PhotoSlot({ label, guide, value, onChange, disabled, missing, onBusy }: {
   label: string; guide: string; value: PickedPhoto | null; onChange: (v: PickedPhoto | null) => void; disabled?: boolean; missing?: boolean;
+  onBusy?: (busy: boolean) => void;
 }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  useEffect(() => { onBusy?.(busy); }, [busy]); // eslint-disable-line react-hooks/exhaustive-deps -- PhotoPicker 와 같음
+  useEffect(() => () => onBusy?.(false), []); // eslint-disable-line react-hooks/exhaustive-deps
 
   async function pick(picked: File | undefined) {
     if (!picked) return;

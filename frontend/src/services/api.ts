@@ -41,9 +41,24 @@ http.interceptors.response.use(undefined, async (error: AxiosError) => {
   }
   config._retried = true;
   refreshing ??= http.post("/auth/refresh").then(() => undefined).finally(() => { refreshing = null; });
-  await refreshing; // 실패하면 그대로 예외 → 화면에서 로그인 페이지로
+  try {
+    await refreshing;
+  } catch (refreshError) {
+    sessionExpired();
+    throw refreshError;
+  }
   return http(config);
 });
+
+// 로그인이 만료됨(refresh 실패): 관리 화면이면 로그인 화면으로 보내고, 다시 로그인하면 보던 화면으로 돌아옴
+// (2026-11-30 점검: 로그인된 것처럼 보이는데 보내기·저장만 계속 실패했음)
+let redirecting = false;
+function sessionExpired() {
+  const { pathname, search } = window.location;
+  if (redirecting || !pathname.startsWith("/admin")) return;
+  redirecting = true;
+  window.location.assign(`/login?expired=1&next=${encodeURIComponent(pathname + search)}`);
+}
 
 /** 서버 오류 응답({ detail, code })을 화면에 보여 줄 문장으로 */
 export function errorMessage(err: unknown, fallback = "요청을 처리하지 못했습니다. 잠시 후 다시 시도해 주세요."): string {

@@ -137,6 +137,26 @@ def test_llm_error_goes_to_review(client, db, ai):
     assert log.error.startswith("TimeoutError") and log.decision == "답변 초안"
 
 
+def test_unknown_llm_decision_goes_to_review_not_500(client, db, ai):
+    """형식을 강제하지 못하는 모델이 '답변초안'처럼 정해지지 않은 값을 줘도 서버 오류 없이 상담원 검토 (2026-11-30 점검)"""
+    ai["llm"].replies = {"route": route_reply("답변초안", "FAQ 검색")}
+    r = post(client)
+    assert r.status_code == 201 and r.json()["status"] == "검토 대기"
+    _, log = saved(db, r.json()["inquiry_number"])
+    assert log.error.startswith("ValueError") and "처리 방식" in log.error
+    assert log.tokens == {"input": 100, "output": 50, "calls": 1}      # 실패 전까지 쓴 토큰도 기록
+
+
+def test_string_false_grounded_is_not_auto_sent(client, db, ai):
+    """grounded 가 문자열 "false"여도 참으로 읽어 자동 발송하지 않음. 넘기지 않은 FAQ 번호는 버림"""
+    ai["llm"].replies = {"route": route_reply("자동 답변", "FAQ 검색", ["F05"]),
+                         "answer": {"answer": "보통 1~3일 걸립니다.", "used_faq_ids": ["F05", "F99"], "grounded": "false"}}
+    body = post(client).json()
+    assert body["status"] == "검토 대기"
+    _, log = saved(db, body["inquiry_number"])
+    assert log.used_faq_ids == ["F05"]
+
+
 def test_shipping_lookup_with_own_order(client, db, ai):
     ai["llm"].replies = {"route": route_reply("답변 초안", "배송 조회")}
     body = post(client, content="제 주문 어디쯤 왔어요?", order_number="20261110-0001").json()
