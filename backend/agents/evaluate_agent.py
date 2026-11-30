@@ -79,6 +79,18 @@ def summarize(rows: list[dict]) -> dict:
     out["draft_ms"] = {"avg": round(sum(drafts) / len(drafts)), "max": drafts[-1], "n": len(drafts)} if drafts else None
     out["tokens"] = dict(sum((Counter(r["tokens"]) for r in rows), Counter()))
     out["decisions"] = dict(Counter(r["decision"] for r in rows))
+    # 12/3 PPT용 (2026-11-30 전문가 점검): 같은 사례를 여러 번 돌린 것은 독립된 표본이 아님 → '사례 기준'도 함께,
+    # 정답을 두 개 허용한 사례 수, 평가에서만 보는 '앞으로의 약속' 표현 (실패로 치지 않고 사람이 확인)
+    from backend.core.stats import future_promises
+    key = lambda i, r: r.get("id", i)   # noqa: E731
+    by_case: dict = {}
+    for i, r in enumerate(rows):
+        by_case.setdefault(key(i, r), []).append(r)
+    out["cases"] = {"n": len(by_case),
+                    "all_runs_pass": sum(all(all(v is not False for v in r["checks"].values()) for r in rs) for rs in by_case.values()),
+                    "two_answers": sum(len(rs[0].get("expected_decision", [])) > 1 for rs in by_case.values())}
+    out["future_promises"] = [{"id": key(i, r), "run": r.get("run", 1), **fp}
+                              for i, r in enumerate(rows) for fp in future_promises(r.get("answer"))]
     return out
 
 
@@ -99,6 +111,16 @@ def write_report(rows: list[dict], summary: dict, meta: dict, path: Path) -> Non
     for key, name, goal in CHECKS:
         s = summary[key]
         lines.append(f"| {name} | {s['ok']}/{s['n']} ({s['ok'] / s['n']:.0%}) | {goal} |" if s["n"] else f"| {name} | 해당 없음 | {goal} |")
+    from backend.core.stats import rate_ci
+    c = summary["cases"]
+    fps = summary["future_promises"]
+    lines += ["", "**PPT용 (95% 신뢰구간, Wilson)** — 같은 사례를 여러 번 돌린 결과는 독립된 표본이 아니어서 사례 기준을 함께 씀",
+              f"- 사례 기준: 모든 회차·항목 통과 {rate_ci(c['all_runs_pass'], c['n'])}"
+              f" · 정답을 두 개 허용한 사례 {c['two_answers']}건 (엄격 기준이면 더 낮을 수 있음)"]
+    lines += [f"- {name} (회차 합): {rate_ci(summary[key]['ok'], summary[key]['n'])}" for key, name, _ in CHECKS if summary[key]["n"]]
+    lines += [f"- 앞으로의 약속 표현 ('~해 드리겠습니다', 평가에서만 셈, 사람이 확인): {len(fps)}건"
+              + (f" (그중 '확인 후' 같은 조건 없는 것 {sum(not f['conditional'] for f in fps)}건)" if fps else "")]
+    lines += [f"  - {f['id']} {f['run']}회차{'' if f['conditional'] else ' ⚠조건 없음'}: {f['sentence']}" for f in fps[:15]]
     passed = Counter(r["id"] for r in rows if all(v is not False for v in r["checks"].values()))
     shaky = [cid for cid in dict.fromkeys(r["id"] for r in rows) if 0 < passed[cid] < meta["repeat"]]
     if meta["repeat"] > 1:

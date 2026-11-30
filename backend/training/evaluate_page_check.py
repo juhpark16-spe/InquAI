@@ -18,6 +18,7 @@ import pandas as pd
 from backend.ai import page_check
 from backend.ai.llm import LLM
 from backend.core.config import get_settings
+from backend.core.stats import rate_ci
 from backend.training.predict import InquiryClassifier
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -64,6 +65,8 @@ def main():
         base = int((d["model"] == d["category"]).sum())
         report["sets"][name] = {
             "문장 수": len(d), "신호가 켜진 문장": len(idx), "분류 모델만 정답": base, "재확인 후 정답(번마다)": runs,
+            # PPT용 Wilson 95% 신뢰구간 (2026-11-30). 신호 규칙·프롬프트를 이 세트로 다듬어 '개발 세트' 결과임
+            "분류 모델만 (95% CI)": rate_ci(base, len(d)), "재확인 후 1번째 (95% CI)": rate_ci(runs[0], len(d)) if runs else None,
             "재확인으로 바뀐 정답→오답": sum(1 for (t, g, m, f), n in wrong.items() if m == g and f != g),
             "입력 토큰 평균": round(sum(tokens) / len(tokens)) if tokens else 0,
             "틀린 것 (문장 | 정답 | 모델 → 최종 ×번)": [f"{t} | {g} | {m} → {f} ×{n}" for (t, g, m, f), n in wrong.most_common()],

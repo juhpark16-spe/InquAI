@@ -200,6 +200,18 @@ def summarize(rows: list[dict]) -> dict:
     n = max(len(ok_rows), 1)
     out["per_draft"] = {"input": round(out["tokens"].get("input", 0) / n), "output": round(out["tokens"].get("output", 0) / n)}
     out["sentences_avg"] = round(sum(len(body_sentences(r["answer"])) for r in ok_rows) / n, 1)
+    # 교차 심사 (--judge both): 두 심사 모델이 같은 판단을 했는지 (Cohen's kappa, 1 = 완전 일치)
+    from backend.core.stats import cohen_kappa, future_promises
+    jkeys = [k for k, _, how in CHECKS if how == "LLM 심사"]
+    if any(r.get("judge2") for r in rows):
+        out["cross_judge"] = {}
+        for k in jkeys:
+            a = [r["checks"].get(k) for r in rows if r.get("judge2")]
+            b = [score_judge(r["judge2"]).get(k) for r in rows if r.get("judge2")]
+            pairs = [(x, y) for x, y in zip(a, b) if x is not None and y is not None]
+            out["cross_judge"][k] = {"agree": sum(x == y for x, y in pairs), "n": len(pairs),
+                                     "second_ok": sum(bool(y) for _, y in pairs), "kappa": cohen_kappa(a, b)}
+    out["future_promises"] = [{"id": r["id"], "run": r["run"], **fp} for r in ok_rows for fp in future_promises(r["answer"])]
     return out
 
 
@@ -220,9 +232,24 @@ def write_report(rows: list[dict], summary: dict, meta: dict, path: Path) -> Non
              f" · 본문 평균 {s['sentences_avg']}문장 (규칙 3~6문장)",
              f"- 심사 토큰 합 (비용에서 뺌): 입력 {s['judge_tokens'].get('input', 0):,} · 출력 {s['judge_tokens'].get('output', 0):,}",
              "", "| 지표 | 결과 | 채점 |", "| --- | --- | --- |"]
+    from backend.core.stats import rate_ci
     for key, name, how in CHECKS:
         c = s[key]
-        lines.append(f"| {name} | {c['ok']}/{c['n']} ({c['ok'] / c['n']:.0%}) | {how} |" if c["n"] else f"| {name} | 해당 없음 | {how} |")
+        lines.append(f"| {name} | {rate_ci(c['ok'], c['n'])} | {how} |" if c["n"] else f"| {name} | 해당 없음 | {how} |")
+    lines += ["", f"- 신뢰구간은 Wilson 95%. 같은 사례를 {meta['repeat']}번 돌린 회차 합이라 독립 표본보다 넓게 봐야 함 (사례는 {meta['cases']}개)."]
+    if meta.get("judge1"):
+        lines.append(f"- LLM 심사 모델: `{meta['judge1']}`" + (f" · 교차 심사: `{meta['judge2']}`" if meta.get("judge2") else ""))
+    if s.get("cross_judge"):
+        lines += ["", "**교차 심사** (작성 모델과 다른 회사 모델로 한 번 더): 같은 판단 / 둘째 심사의 통과 / kappa", ""]
+        for k, name, _ in CHECKS:
+            if k in s["cross_judge"]:
+                c = s["cross_judge"][k]
+                kappa = "-" if c["kappa"] is None else f"{c['kappa']:.2f}"
+                lines.append(f"- {name}: 일치 {c['agree']}/{c['n']} · 둘째 심사 통과 {rate_ci(c['second_ok'], c['n'])} · kappa {kappa}")
+    fps = s.get("future_promises", [])
+    lines += ["", f"**앞으로의 약속 표현** ('~해 드리겠습니다', 규칙 검사는 '이미 끝났다'만 잡아서 따로 셈, 사람이 확인): {len(fps)}건"
+              + (f" (그중 '확인 후' 같은 조건 없는 것 {sum(not f['conditional'] for f in fps)}건)" if fps else "")]
+    lines += [f"- {f['id']} {f['run']}회차{'' if f['conditional'] else ' ⚠조건 없음'}: {f['sentence']}" for f in fps[:20]]
     keys = [k for k, _, _ in CHECKS]
     passed = Counter(r["id"] for r in rows if all(r["checks"].get(k) is not False for k in keys))
     lines += ["", "| 사례 | 문의 | 사과 기대 | " + " | ".join(n for _, n, _ in CHECKS) + " | 통과 |",
@@ -257,6 +284,22 @@ def write_report(rows: list[dict], summary: dict, meta: dict, path: Path) -> Non
     path.write_text("\n".join(lines), encoding="utf-8")
 
 
+def write_review_sheet(rows: list[dict], path: Path) -> None:
+    """사람이 훑어볼 시트 (엑셀로 열림): 초안·자동 채점 결과 옆에 '사람 판단'·'메모' 칸을 비워 둠
+    (LLM 심사만 믿지 않고 사람이 1회차 초안을 한 번 읽어 PPT에 '사람 확인 n/24'로 씀)"""
+    import csv
+    with open(path, "w", encoding="utf-8-sig", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["사례", "회차", "문의", "사과 기대", "초안", "자동 채점에서 틀린 항목", "심사 이유",
+                    "사람 판단 (O/X)", "사람 메모"])
+        for r in rows:
+            if r["run"] != 1:
+                continue
+            bad = [n for k, n, _ in CHECKS if r["checks"].get(k) is False]
+            w.writerow([r["id"], r["run"], r.get("inquiry_text", r["text"]), r["apology"], r["answer"] or r.get("error"),
+                        ", ".join(bad), (r.get("judge") or {}).get("reason", ""), "", ""])
+
+
 def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")
     p = argparse.ArgumentParser(description="답변 초안 품질 평가")
@@ -264,6 +307,9 @@ def main() -> None:
     p.add_argument("--only", nargs="*", help="일부 사례만 (예: D01 D10)")
     p.add_argument("--repeat", type=int, default=3)
     p.add_argument("--no-judge", action="store_true", help="LLM 심사 없이 규칙 검사만")
+    p.add_argument("--judge", choices=["same", "gemini", "both"], default="same",
+                   help="심사 모델: same(작성과 같은 LLM) / gemini(다른 회사 모델, 자기 채점 편향 줄임) / both(둘 다, 일치도 계산)")
+    p.add_argument("--judge-model", default="gemini-3.5-flash", help="--judge gemini·both 일 때 Gemini 모델")
     p.add_argument("--label", default="")
     args = p.parse_args()
 
@@ -292,6 +338,15 @@ def main() -> None:
 
     print("모델 불러오는 중 (분류 모델 2개, FAQ 검색)...")
     analyzer, llm, faq_search = Analyzer(settings), LLM(settings, patient=True), make_searcher("kure")
+    # 심사 모델: 작성 모델이 자기 초안을 채점하면 후하게 볼 수 있어 다른 회사 모델로도 (2026-11-30 전문가 점검)
+    gemini = None
+    if not args.no_judge and args.judge in ("gemini", "both"):
+        gs = settings.model_copy(update={"llm_provider": "gemini", "gemini_model": args.judge_model, "llm_reasoning_effort": ""})
+        if not llm_connection(gs)[0]:
+            raise SystemExit(".env 에 GEMINI_API_KEY 가 필요합니다 (--judge gemini·both).")
+        gemini = LLM(gs, patient=True)
+    judge1 = gemini if args.judge == "gemini" else llm
+    judge2 = gemini if args.judge == "both" else None
     init_db()
     rows = []
     with SessionLocal() as db:
@@ -318,7 +373,7 @@ def main() -> None:
                 # 서버처럼 에이전트를 먼저 돌림 (접수형이면 티켓이 생겨 초안의 [처리 기록]에 '접수됨'이 들어감)
                 result = run_agent(db, inquiry, analysis, faq_search, llm, settings.agent_timeout_seconds)
                 analysis = result.analysis or analysis
-                row = {**case, "run": run, "decision": result.decision,
+                row = {**case, "run": run, "inquiry_text": text, "decision": result.decision,
                        "analysis": f"{analysis['category']} ({analysis['confidence']:.2f}) / {analysis['sentiment']} / 긴급도 {analysis['urgency']}",
                        "answer": "", "made_up": [], "tokens": {}, "draft_ms": 0, "error": None, "judge": None,
                        "judge_tokens": None, "checks": {}}
@@ -338,13 +393,19 @@ def main() -> None:
                 row.update(answer=d.answer, tokens=d.tokens, made_up=made_up_numbers(d.answer, source))
                 checks = score_rules(case, d.answer, source)
                 if not args.no_judge:
+                    judge_input = f"[초안 입력]\n{source}\n\n[초안]\n{d.answer}"
                     try:
-                        j, usage = llm.json(JUDGE_PROMPT, f"[초안 입력]\n{source}\n\n[초안]\n{d.answer}", JUDGE_SCHEMA,
-                                            "judge", timeout=60)
+                        j, usage = judge1.json(JUDGE_PROMPT, judge_input, JUDGE_SCHEMA, "judge", timeout=60)
                         row["judge"], row["judge_tokens"] = j, {"input": usage.get("input", 0), "output": usage.get("output", 0)}
                     except Exception as e:  # noqa: BLE001
                         row["judge"] = None
                         print(f"  심사 실패: {type(e).__name__}")
+                    if judge2 is not None:
+                        try:
+                            row["judge2"], _ = judge2.json(JUDGE_PROMPT, judge_input, JUDGE_SCHEMA, "judge", timeout=90)
+                        except Exception as e:  # noqa: BLE001
+                            row["judge2"] = None
+                            print(f"  둘째 심사 실패: {type(e).__name__}")
                 checks.update(score_judge(row["judge"]) if not args.no_judge else {})
                 row["checks"] = checks
                 rows.append(row)
@@ -354,12 +415,14 @@ def main() -> None:
 
     summary = summarize(rows)
     meta = {"run_at": datetime.now().strftime("%Y-%m-%d %H:%M"), "llm": llm.label, "cases": len(cases),
-            "repeat": args.repeat, "judge": not args.no_judge}
+            "repeat": args.repeat, "judge": not args.no_judge,
+            "judge1": None if args.no_judge else judge1.label, "judge2": judge2.label if judge2 else None}
     name = "draft_quality" + (f"_{args.label}" if args.label else "") + ("_partial" if args.only else "")
     OUT_DIR.mkdir(exist_ok=True)
     (OUT_DIR / f"{name}.json").write_text(json.dumps({"meta": meta, "summary": summary, "rows": rows},
                                                      ensure_ascii=False, indent=1, default=str), encoding="utf-8")
     write_report(rows, summary, meta, OUT_DIR / f"{name}.md")
+    write_review_sheet(rows, OUT_DIR / f"{name}_review.csv")
     print()
     for key, label, how in CHECKS:
         c = summary[key]

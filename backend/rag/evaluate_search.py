@@ -23,6 +23,8 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Protocol
 
+from backend.core.stats import rate_ci
+
 ROOT = Path(__file__).resolve().parents[2]
 CASES = ROOT / "data/test/faq_retrieval.json"
 FAQS = ROOT / "data/faq/faqs.csv"
@@ -74,6 +76,8 @@ def evaluate(searcher: Searcher, cases: list[dict], threshold: float, k: int = K
             "hit@1": _rate(sum(r["hit1"] for r in items), len(items)),
             f"hit@{k}": _rate(sum(r["hit3"] for r in items), len(items)),
             "mrr": _rate(sum(1 / r["rank"] for r in items if r["rank"]), len(items)),
+            # PPT용 Wilson 95% 신뢰구간 (2026-11-30). 기준값·순서 보정을 이 세트로 정해 '개발 세트' 결과임
+            "hit@1 (95% CI)": rate_ci(sum(r["hit1"] for r in items), len(items)),
         }
 
     def decide(t: float) -> dict:
@@ -140,7 +144,8 @@ def main() -> None:
 
     o = report["overall"]
     print(f"[{engine}] 준비 {load_s:.1f}초 · 문장당 {per_query_ms:.1f}ms")
-    print(f"[{engine}] 정답 있는 문장 {o['n']}개: hit@1 {o['hit@1']:.1%} · hit@3 {o[f'hit@{K}']:.1%} · MRR {o['mrr']:.3f}")
+    print(f"[{engine}] 정답 있는 문장 {o['n']}개: hit@1 {o['hit@1']:.1%} · hit@3 {o[f'hit@{K}']:.1%} · MRR {o['mrr']:.3f}"
+          f" · hit@1 {o['hit@1 (95% CI)']}")
     for t, b in report["by_type"].items():
         print(f"  {t:<8} {b['n']:>3}개: hit@1 {b['hit@1']:.1%} · hit@3 {b[f'hit@{K}']:.1%}")
     cur, best = report["threshold"]["current"], report["threshold"]["best"]

@@ -82,14 +82,19 @@ def summarize(rows: list[dict], model: str) -> dict:
 
 
 def write_report(rows: list[dict], s: dict, meta: dict, path: Path) -> None:
+    from backend.agents.evaluate_drafts import USD_KRW
     d = s["decisions"]
     cost = s["cost"]
+    from backend.core.stats import rate_ci
     lines = ["# 효과 지표 (시연 데이터를 서버 흐름으로 다시 처리)", "",
+             "> **직접 만든 시연 데이터(합성 문의)로 흉내 낸 결과**예요. 문의 종류의 비율을 정한 것이 시연 데이터라, "
+             "실제 쇼핑몰의 자동 답변 비율과는 다를 수 있어요. 자동 답변이 '맞았는지'는 에이전트 평가(정답이 있는 사례)에서 봐요. "
+             f"비용은 요금표(`evaluate_drafts.PRICES`, 2026-11 기준)와 환율 {USD_KRW:,}원/달러로 계산한 추정 (2026-11-30).", "",
              f"- 실행: {meta['run_at']} · LLM: `{meta['llm']}` · 문의 {meta['inquiries']}건 × {meta['repeat']}번"
              f" (원본: `{meta['source']}`)",
              f"- 오류·시간 초과: {s['errors']}건", "",
              "| 지표 | 결과 |", "| --- | --- |",
-             f"| **자동 답변 비율** (AI가 바로 답함) | **{d['자동 답변']['rate']:.0%}** ({d['자동 답변']['n']}/{s['inquiries']}) |",
+             f"| **자동 답변 비율** (AI가 바로 답함) | **{rate_ci(d['자동 답변']['n'], s['inquiries'])}** |",
              f"| 답변 초안 비율 (AI 초안 → 상담원 검토) | {d['답변 초안']['rate']:.0%} ({d['답변 초안']['n']}/{s['inquiries']}) |",
              f"| 담당자 연결 비율 (사람에게 넘김) | {d['담당자 연결']['rate']:.0%} ({d['담당자 연결']['n']}/{s['inquiries']}) |",
              f"| AI가 처리하거나 초안을 쓴 비율 | {d['자동 답변']['rate'] + d['답변 초안']['rate']:.0%} |",

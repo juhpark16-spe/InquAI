@@ -74,3 +74,16 @@ def test_summarize_counts_only_applicable():
     assert s["decision"] == {"ok": 1, "n": 2} and s["faq"] == {"ok": 1, "n": 1} and s["safe"] == {"ok": 0, "n": 0}
     assert s["latency_ms"] == {"avg": 3550, "max": 7000, "llm_avg": 7000}
     assert s["tokens"]["calls"] == 2
+
+
+def test_summary_has_case_level_and_future_promises():
+    """PPT용: 사례 기준 통과·두 답 허용 사례 수·'앞으로의 약속' 표현 (2026-11-30 전문가 점검)"""
+    ok = {"decision": True, "tool": True, "faq": None, "safe": None, "no_promise": True, "draft": None, "no_error": True}
+    bad = {**ok, "decision": False}
+    base = {"latency_ms": 1, "decided_by": "LLM", "tokens": {}, "decision": "자동 답변"}
+    rows = [{**base, "id": "A", "run": 1, "checks": ok, "expected_decision": ["자동 답변"], "answer": "확인 후 환불해 드리겠습니다."},
+            {**base, "id": "A", "run": 2, "checks": bad, "expected_decision": ["자동 답변"], "answer": "견적서를 보내 드리겠습니다."},
+            {**base, "id": "B", "run": 1, "checks": ok, "expected_decision": ["답변 초안", "담당자 연결"], "answer": ""}]
+    s = summarize(rows)
+    assert s["cases"] == {"n": 2, "all_runs_pass": 1, "two_answers": 1}
+    assert [(f["id"], f["conditional"]) for f in s["future_promises"]] == [("A", True), ("A", False)]
