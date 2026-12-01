@@ -1,0 +1,1101 @@
+{
+ "meta": {
+  "run_at": "2026-12-01 12:21",
+  "llm": "gpt-5-mini (reasoning_effort=low)",
+  "inquiries": 62,
+  "repeat": 1,
+  "source": "data/inquai.db"
+ },
+ "summary": {
+  "inquiries": 62,
+  "errors": 0,
+  "decisions": {
+   "자동 답변": {
+    "n": 30,
+    "rate": 0.484
+   },
+   "답변 초안": {
+    "n": 18,
+    "rate": 0.29
+   },
+   "담당자 연결": {
+    "n": 14,
+    "rate": 0.226
+   }
+  },
+  "decided_by": {
+   "규칙": 13,
+   "LLM": 49
+  },
+  "auto_first_run": {
+   "k": 30,
+   "n": 62
+  },
+  "wait_s": {
+   "avg": 5.6,
+   "p50": 6.4,
+   "p90": 9.3,
+   "max": 11.3
+  },
+  "draft_s": {
+   "n": 17,
+   "avg": 8.2,
+   "max": 12.8
+  },
+  "tokens": {
+   "input": 124463,
+   "output": 32181,
+   "calls": 97
+  },
+  "cost": {
+   "total_usd": 0.0955,
+   "per_inquiry_usd": 0.00154,
+   "per_inquiry_krw": 2.16
+  },
+  "per_decision": {
+   "자동 답변": {
+    "n": 30,
+    "krw": 1.98,
+    "wait_s": 8.0
+   },
+   "답변 초안": {
+    "n": 18,
+    "krw": 4.05,
+    "wait_s": 5.8
+   },
+   "담당자 연결": {
+    "n": 14,
+    "krw": 0.1,
+    "wait_s": 0.4
+   }
+  },
+  "by_category": {
+   "결제": {
+    "n": 6,
+    "auto": 4
+   },
+   "교환": {
+    "n": 4,
+    "auto": 2
+   },
+   "기타": {
+    "n": 5,
+    "auto": 0
+   },
+   "반품·환불": {
+    "n": 5,
+    "auto": 0
+   },
+   "배송": {
+    "n": 14,
+    "auto": 4
+   },
+   "상품": {
+    "n": 10,
+    "auto": 7
+   },
+   "주문 취소": {
+    "n": 3,
+    "auto": 0
+   },
+   "쿠폰·적립금·회원": {
+    "n": 15,
+    "auto": 13
+   }
+  }
+ },
+ "rows": [
+  {
+   "run": 1,
+   "source_number": "INQ-20261117-0001",
+   "title": "환불 금액이 적게 들어왔어요",
+   "category": "반품·환불",
+   "decision": "담당자 연결",
+   "decided_by": "규칙",
+   "latency_ms": 63,
+   "draft_ms": null,
+   "tokens": {
+    "input": 0,
+    "output": 0,
+    "calls": 0
+   },
+   "error": null
+  },
+  {
+   "run": 1,
+   "source_number": "INQ-20261117-0002",
+   "title": "고객센터 운영 시간",
+   "category": "기타",
+   "decision": "담당자 연결",
+   "decided_by": "규칙",
+   "latency_ms": 31,
+   "draft_ms": null,
+   "tokens": {
+    "input": 0,
+    "output": 0,
+    "calls": 0
+   },
+   "error": null
+  },
+  {
+   "run": 1,
+   "source_number": "INQ-20261118-0001",
+   "title": "반품 신청할게요",
+   "category": "반품·환불",
+   "decision": "답변 초안",
+   "decided_by": "LLM",
+   "latency_ms": 4297,
+   "draft_ms": 12797,
+   "tokens": {
+    "input": 3945,
+    "output": 1443,
+    "calls": 2
+   },
+   "error": null
+  },
+  {
+   "run": 1,
+   "source_number": "INQ-20261118-0002",
+   "title": "제주도 배송비",
+   "category": "배송",
+   "decision": "자동 답변",
+   "decided_by": "LLM",
+   "latency_ms": 7311,
+   "draft_ms": null,
+   "tokens": {
+    "input": 1701,
+    "output": 457,
+    "calls": 2
+   },
+   "error": null
+  },
+  {
+   "run": 1,
+   "source_number": "INQ-20261118-0003",
+   "title": "현금영수증 신청 방법",
+   "category": "결제",
+   "decision": "자동 답변",
+   "decided_by": "LLM",
+   "latency_ms": 8406,
+   "draft_ms": null,
+   "tokens": {
+    "input": 1875,
+    "output": 440,
+    "calls": 2
+   },
+   "error": null
+  },
+  {
+   "run": 1,
+   "source_number": "INQ-20261118-0004",
+   "title": "배송 완료인데 못 받았어요",
+   "category": "배송",
+   "decision": "담당자 연결",
+   "decided_by": "규칙",
+   "latency_ms": 172,
+   "draft_ms": null,
+   "tokens": {
+    "input": 0,
+    "output": 0,
+    "calls": 0
+   },
+   "error": null
+  },
+  {
+   "run": 1,
+   "source_number": "INQ-20261119-0001",
+   "title": "적립금이 사라졌어요",
+   "category": "쿠폰·적립금·회원",
+   "decision": "답변 초안",
+   "decided_by": "LLM",
+   "latency_ms": 11281,
+   "draft_ms": null,
+   "tokens": {
+    "input": 1907,
+    "output": 717,
+    "calls": 2
+   },
+   "error": null
+  },
+  {
+   "run": 1,
+   "source_number": "INQ-20261119-0002",
+   "title": "상품이 파손되어 왔어요",
+   "category": "배송",
+   "decision": "답변 초안",
+   "decided_by": "LLM",
+   "latency_ms": 4077,
+   "draft_ms": 7328,
+   "tokens": {
+    "input": 3985,
+    "output": 931,
+    "calls": 2
+   },
+   "error": null
+  },
+  {
+   "run": 1,
+   "source_number": "INQ-20261119-0003",
+   "title": "환불이 아직 안 들어왔어요",
+   "category": "반품·환불",
+   "decision": "담당자 연결",
+   "decided_by": "규칙",
+   "latency_ms": 186,
+   "draft_ms": null,
+   "tokens": {
+    "input": 0,
+    "output": 0,
+    "calls": 0
+   },
+   "error": null
+  },
+  {
+   "run": 1,
+   "source_number": "INQ-20261119-0004",
+   "title": "제주도 배송비",
+   "category": "배송",
+   "decision": "자동 답변",
+   "decided_by": "LLM",
+   "latency_ms": 9468,
+   "draft_ms": null,
+   "tokens": {
+    "input": 1701,
+    "output": 559,
+    "calls": 2
+   },
+   "error": null
+  },
+  {
+   "run": 1,
+   "source_number": "INQ-20261120-0001",
+   "title": "사이즈 추천 부탁드려요",
+   "category": "상품",
+   "decision": "자동 답변",
+   "decided_by": "LLM",
+   "latency_ms": 6078,
+   "draft_ms": null,
+   "tokens": {
+    "input": 1802,
+    "output": 383,
+    "calls": 2
+   },
+   "error": null
+  },
+  {
+   "run": 1,
+   "source_number": "INQ-20261120-0002",
+   "title": "쿠폰이 적용되지 않아요",
+   "category": "쿠폰·적립금·회원",
+   "decision": "자동 답변",
+   "decided_by": "LLM",
+   "latency_ms": 9327,
+   "draft_ms": null,
+   "tokens": {
+    "input": 1910,
+    "output": 549,
+    "calls": 2
+   },
+   "error": null
+  },
+  {
+   "run": 1,
+   "source_number": "INQ-20261121-0001",
+   "title": "제품 불량 같아요",
+   "category": "상품",
+   "decision": "답변 초안",
+   "decided_by": "LLM",
+   "latency_ms": 4843,
+   "draft_ms": 7500,
+   "tokens": {
+    "input": 3846,
+    "output": 832,
+    "calls": 2
+   },
+   "error": null
+  },
+  {
+   "run": 1,
+   "source_number": "INQ-20261121-0002",
+   "title": "쿠폰이 적용되지 않아요",
+   "category": "쿠폰·적립금·회원",
+   "decision": "자동 답변",
+   "decided_by": "LLM",
+   "latency_ms": 9311,
+   "draft_ms": null,
+   "tokens": {
+    "input": 1910,
+    "output": 501,
+    "calls": 2
+   },
+   "error": null
+  },
+  {
+   "run": 1,
+   "source_number": "INQ-20261122-0001",
+   "title": "적립금이 사라졌어요",
+   "category": "쿠폰·적립금·회원",
+   "decision": "자동 답변",
+   "decided_by": "LLM",
+   "latency_ms": 9702,
+   "draft_ms": null,
+   "tokens": {
+    "input": 1803,
+    "output": 534,
+    "calls": 2
+   },
+   "error": null
+  },
+  {
+   "run": 1,
+   "source_number": "INQ-20261122-0002",
+   "title": "맞교환 되나요",
+   "category": "교환",
+   "decision": "자동 답변",
+   "decided_by": "LLM",
+   "latency_ms": 6844,
+   "draft_ms": null,
+   "tokens": {
+    "input": 1913,
+    "output": 405,
+    "calls": 2
+   },
+   "error": null
+  },
+  {
+   "run": 1,
+   "source_number": "INQ-20261122-0003",
+   "title": "적립금이 사라졌어요",
+   "category": "쿠폰·적립금·회원",
+   "decision": "자동 답변",
+   "decided_by": "LLM",
+   "latency_ms": 8077,
+   "draft_ms": null,
+   "tokens": {
+    "input": 1803,
+    "output": 599,
+    "calls": 2
+   },
+   "error": null
+  },
+  {
+   "run": 1,
+   "source_number": "INQ-20261122-0004",
+   "title": "맞교환 되나요",
+   "category": "교환",
+   "decision": "자동 답변",
+   "decided_by": "LLM",
+   "latency_ms": 8390,
+   "draft_ms": null,
+   "tokens": {
+    "input": 1913,
+    "output": 518,
+    "calls": 2
+   },
+   "error": null
+  },
+  {
+   "run": 1,
+   "source_number": "INQ-20261123-0001",
+   "title": "쿠폰이 적용되지 않아요",
+   "category": "쿠폰·적립금·회원",
+   "decision": "자동 답변",
+   "decided_by": "LLM",
+   "latency_ms": 6984,
+   "draft_ms": null,
+   "tokens": {
+    "input": 1910,
+    "output": 483,
+    "calls": 2
+   },
+   "error": null
+  },
+  {
+   "run": 1,
+   "source_number": "INQ-20261123-0002",
+   "title": "사이즈 교환 신청",
+   "category": "교환",
+   "decision": "답변 초안",
+   "decided_by": "LLM",
+   "latency_ms": 3827,
+   "draft_ms": 9766,
+   "tokens": {
+    "input": 4173,
+    "output": 1089,
+    "calls": 2
+   },
+   "error": null
+  },
+  {
+   "run": 1,
+   "source_number": "INQ-20261123-0003",
+   "title": "쿠폰이 적용되지 않아요",
+   "category": "쿠폰·적립금·회원",
+   "decision": "자동 답변",
+   "decided_by": "LLM",
+   "latency_ms": 7827,
+   "draft_ms": null,
+   "tokens": {
+    "input": 1910,
+    "output": 433,
+    "calls": 2
+   },
+   "error": null
+  },
+  {
+   "run": 1,
+   "source_number": "INQ-20261123-0004",
+   "title": "비밀번호를 잊어버렸어요",
+   "category": "쿠폰·적립금·회원",
+   "decision": "자동 답변",
+   "decided_by": "LLM",
+   "latency_ms": 5593,
+   "draft_ms": null,
+   "tokens": {
+    "input": 1752,
+    "output": 306,
+    "calls": 2
+   },
+   "error": null
+  },
+  {
+   "run": 1,
+   "source_number": "INQ-20261124-0001",
+   "title": "쿠폰이 적용되지 않아요",
+   "category": "쿠폰·적립금·회원",
+   "decision": "자동 답변",
+   "decided_by": "LLM",
+   "latency_ms": 8297,
+   "draft_ms": null,
+   "tokens": {
+    "input": 1910,
+    "output": 541,
+    "calls": 2
+   },
+   "error": null
+  },
+  {
+   "run": 1,
+   "source_number": "INQ-20261124-0002",
+   "title": "사이즈 추천 부탁드려요",
+   "category": "상품",
+   "decision": "자동 답변",
+   "decided_by": "LLM",
+   "latency_ms": 6436,
+   "draft_ms": null,
+   "tokens": {
+    "input": 1802,
+    "output": 454,
+    "calls": 2
+   },
+   "error": null
+  },
+  {
+   "run": 1,
+   "source_number": "INQ-20261124-0003",
+   "title": "단체 주문 문의",
+   "category": "쿠폰·적립금·회원",
+   "decision": "담당자 연결",
+   "decided_by": "LLM",
+   "latency_ms": 4077,
+   "draft_ms": null,
+   "tokens": {
+    "input": 1181,
+    "output": 368,
+    "calls": 1
+   },
+   "error": null
+  },
+  {
+   "run": 1,
+   "source_number": "INQ-20261125-0001",
+   "title": "쿠폰이 적용되지 않아요",
+   "category": "쿠폰·적립금·회원",
+   "decision": "자동 답변",
+   "decided_by": "LLM",
+   "latency_ms": 8156,
+   "draft_ms": null,
+   "tokens": {
+    "input": 1910,
+    "output": 577,
+    "calls": 2
+   },
+   "error": null
+  },
+  {
+   "run": 1,
+   "source_number": "INQ-20261125-0002",
+   "title": "비밀번호를 잊어버렸어요",
+   "category": "쿠폰·적립금·회원",
+   "decision": "자동 답변",
+   "decided_by": "LLM",
+   "latency_ms": 7671,
+   "draft_ms": null,
+   "tokens": {
+    "input": 1752,
+    "output": 388,
+    "calls": 2
+   },
+   "error": null
+  },
+  {
+   "run": 1,
+   "source_number": "INQ-20261125-0003",
+   "title": "쿠폰이 적용되지 않아요",
+   "category": "쿠폰·적립금·회원",
+   "decision": "자동 답변",
+   "decided_by": "LLM",
+   "latency_ms": 8172,
+   "draft_ms": null,
+   "tokens": {
+    "input": 1910,
+    "output": 512,
+    "calls": 2
+   },
+   "error": null
+  },
+  {
+   "run": 1,
+   "source_number": "INQ-20261125-0004",
+   "title": "상품이 파손되어 왔어요",
+   "category": "배송",
+   "decision": "답변 초안",
+   "decided_by": "LLM",
+   "latency_ms": 6938,
+   "draft_ms": 6046,
+   "tokens": {
+    "input": 3939,
+    "output": 993,
+    "calls": 2
+   },
+   "error": null
+  },
+  {
+   "run": 1,
+   "source_number": "INQ-20261126-0001",
+   "title": "품절 상품 재입고",
+   "category": "상품",
+   "decision": "자동 답변",
+   "decided_by": "LLM",
+   "latency_ms": 6968,
+   "draft_ms": null,
+   "tokens": {
+    "input": 1763,
+    "output": 446,
+    "calls": 2
+   },
+   "error": null
+  },
+  {
+   "run": 1,
+   "source_number": "INQ-20261126-0002",
+   "title": "현금영수증 신청 방법",
+   "category": "결제",
+   "decision": "자동 답변",
+   "decided_by": "LLM",
+   "latency_ms": 7500,
+   "draft_ms": null,
+   "tokens": {
+    "input": 1875,
+    "output": 442,
+    "calls": 2
+   },
+   "error": null
+  },
+  {
+   "run": 1,
+   "source_number": "INQ-20261126-0003",
+   "title": "쿠폰이 적용되지 않아요",
+   "category": "쿠폰·적립금·회원",
+   "decision": "자동 답변",
+   "decided_by": "LLM",
+   "latency_ms": 9281,
+   "draft_ms": null,
+   "tokens": {
+    "input": 1910,
+    "output": 578,
+    "calls": 2
+   },
+   "error": null
+  },
+  {
+   "run": 1,
+   "source_number": "INQ-20261126-0004",
+   "title": "다른 색상으로 교환되나요",
+   "category": "기타",
+   "decision": "담당자 연결",
+   "decided_by": "규칙",
+   "latency_ms": 203,
+   "draft_ms": null,
+   "tokens": {
+    "input": 0,
+    "output": 0,
+    "calls": 0
+   },
+   "error": null
+  },
+  {
+   "run": 1,
+   "source_number": "INQ-20261126-0005",
+   "title": "제주도 배송비",
+   "category": "배송",
+   "decision": "자동 답변",
+   "decided_by": "LLM",
+   "latency_ms": 11015,
+   "draft_ms": null,
+   "tokens": {
+    "input": 1701,
+    "output": 602,
+    "calls": 2
+   },
+   "error": null
+  },
+  {
+   "run": 1,
+   "source_number": "INQ-20261127-0001",
+   "title": "결제가 두 번 됐어요",
+   "category": "결제",
+   "decision": "담당자 연결",
+   "decided_by": "규칙",
+   "latency_ms": 202,
+   "draft_ms": null,
+   "tokens": {
+    "input": 0,
+    "output": 0,
+    "calls": 0
+   },
+   "error": null
+  },
+  {
+   "run": 1,
+   "source_number": "INQ-20261127-0002",
+   "title": "상품이 파손되어 왔어요",
+   "category": "배송",
+   "decision": "답변 초안",
+   "decided_by": "LLM",
+   "latency_ms": 6015,
+   "draft_ms": 8077,
+   "tokens": {
+    "input": 3943,
+    "output": 967,
+    "calls": 2
+   },
+   "error": null
+  },
+  {
+   "run": 1,
+   "source_number": "INQ-20261127-0003",
+   "title": "현금영수증 신청 방법",
+   "category": "결제",
+   "decision": "자동 답변",
+   "decided_by": "LLM",
+   "latency_ms": 6813,
+   "draft_ms": null,
+   "tokens": {
+    "input": 1875,
+    "output": 332,
+    "calls": 2
+   },
+   "error": null
+  },
+  {
+   "run": 1,
+   "source_number": "INQ-20261127-0004",
+   "title": "출고가 너무 늦어요",
+   "category": "배송",
+   "decision": "답변 초안",
+   "decided_by": "LLM",
+   "latency_ms": 4202,
+   "draft_ms": 7031,
+   "tokens": {
+    "input": 3589,
+    "output": 858,
+    "calls": 2
+   },
+   "error": null
+  },
+  {
+   "run": 1,
+   "source_number": "INQ-20261127-0005",
+   "title": "제주도 배송비",
+   "category": "배송",
+   "decision": "자동 답변",
+   "decided_by": "LLM",
+   "latency_ms": 8640,
+   "draft_ms": null,
+   "tokens": {
+    "input": 1701,
+    "output": 434,
+    "calls": 2
+   },
+   "error": null
+  },
+  {
+   "run": 1,
+   "source_number": "INQ-20261127-0006",
+   "title": "출고가 너무 늦어요",
+   "category": "배송",
+   "decision": "답변 초안",
+   "decided_by": "LLM",
+   "latency_ms": 5610,
+   "draft_ms": 7436,
+   "tokens": {
+    "input": 3703,
+    "output": 987,
+    "calls": 2
+   },
+   "error": null
+  },
+  {
+   "run": 1,
+   "source_number": "INQ-20261127-0007",
+   "title": "배송지 바꾸고 싶어요",
+   "category": "배송",
+   "decision": "답변 초안",
+   "decided_by": "LLM",
+   "latency_ms": 4531,
+   "draft_ms": 6796,
+   "tokens": {
+    "input": 3738,
+    "output": 924,
+    "calls": 2
+   },
+   "error": null
+  },
+  {
+   "run": 1,
+   "source_number": "INQ-20261128-0001",
+   "title": "제품 불량 같아요",
+   "category": "상품",
+   "decision": "답변 초안",
+   "decided_by": "LLM",
+   "latency_ms": 8156,
+   "draft_ms": 8813,
+   "tokens": {
+    "input": 3843,
+    "output": 1141,
+    "calls": 2
+   },
+   "error": null
+  },
+  {
+   "run": 1,
+   "source_number": "INQ-20261128-0002",
+   "title": "사이즈 추천 부탁드려요",
+   "category": "상품",
+   "decision": "자동 답변",
+   "decided_by": "LLM",
+   "latency_ms": 7577,
+   "draft_ms": null,
+   "tokens": {
+    "input": 1802,
+    "output": 512,
+    "calls": 2
+   },
+   "error": null
+  },
+  {
+   "run": 1,
+   "source_number": "INQ-20261128-0003",
+   "title": "출고가 너무 늦어요",
+   "category": "배송",
+   "decision": "답변 초안",
+   "decided_by": "LLM",
+   "latency_ms": 6406,
+   "draft_ms": 10063,
+   "tokens": {
+    "input": 3735,
+    "output": 1147,
+    "calls": 2
+   },
+   "error": null
+  },
+  {
+   "run": 1,
+   "source_number": "INQ-20261128-0004",
+   "title": "품절 상품 재입고",
+   "category": "상품",
+   "decision": "자동 답변",
+   "decided_by": "LLM",
+   "latency_ms": 8233,
+   "draft_ms": null,
+   "tokens": {
+    "input": 1763,
+    "output": 497,
+    "calls": 2
+   },
+   "error": null
+  },
+  {
+   "run": 1,
+   "source_number": "INQ-20261128-0005",
+   "title": "수량 일부만 취소하고 싶어요",
+   "category": "주문 취소",
+   "decision": "답변 초안",
+   "decided_by": "LLM",
+   "latency_ms": 5891,
+   "draft_ms": 10125,
+   "tokens": {
+    "input": 3828,
+    "output": 851,
+    "calls": 2
+   },
+   "error": null
+  },
+  {
+   "run": 1,
+   "source_number": "INQ-20261128-0006",
+   "title": "무통장 입금한 주문 취소",
+   "category": "주문 취소",
+   "decision": "답변 초안",
+   "decided_by": "LLM",
+   "latency_ms": 7889,
+   "draft_ms": 11735,
+   "tokens": {
+    "input": 4196,
+    "output": 1438,
+    "calls": 2
+   },
+   "error": null
+  },
+  {
+   "run": 1,
+   "source_number": "INQ-20261129-0001",
+   "title": "다른 색상으로 교환되나요",
+   "category": "기타",
+   "decision": "담당자 연결",
+   "decided_by": "규칙",
+   "latency_ms": 155,
+   "draft_ms": null,
+   "tokens": {
+    "input": 0,
+    "output": 0,
+    "calls": 0
+   },
+   "error": null
+  },
+  {
+   "run": 1,
+   "source_number": "INQ-20261129-0002",
+   "title": "다른 색상으로 교환되나요",
+   "category": "기타",
+   "decision": "담당자 연결",
+   "decided_by": "규칙",
+   "latency_ms": 30,
+   "draft_ms": null,
+   "tokens": {
+    "input": 0,
+    "output": 0,
+    "calls": 0
+   },
+   "error": null
+  },
+  {
+   "run": 1,
+   "source_number": "INQ-20261129-0003",
+   "title": "쿠폰이 적용되지 않아요",
+   "category": "쿠폰·적립금·회원",
+   "decision": "자동 답변",
+   "decided_by": "LLM",
+   "latency_ms": 8047,
+   "draft_ms": null,
+   "tokens": {
+    "input": 1910,
+    "output": 470,
+    "calls": 2
+   },
+   "error": null
+  },
+  {
+   "run": 1,
+   "source_number": "INQ-20261130-0001",
+   "title": "사이즈 교환 신청",
+   "category": "교환",
+   "decision": "답변 초안",
+   "decided_by": "LLM",
+   "latency_ms": 2952,
+   "draft_ms": 9500,
+   "tokens": {
+    "input": 4152,
+    "output": 967,
+    "calls": 2
+   },
+   "error": null
+  },
+  {
+   "run": 1,
+   "source_number": "INQ-20261130-0002",
+   "title": "무통장 입금한 주문 취소",
+   "category": "주문 취소",
+   "decision": "답변 초안",
+   "decided_by": "LLM",
+   "latency_ms": 4344,
+   "draft_ms": 6577,
+   "tokens": {
+    "input": 4230,
+    "output": 692,
+    "calls": 2
+   },
+   "error": null
+  },
+  {
+   "run": 1,
+   "source_number": "INQ-20261130-0003",
+   "title": "배송지 바꾸고 싶어요",
+   "category": "배송",
+   "decision": "답변 초안",
+   "decided_by": "LLM",
+   "latency_ms": 6686,
+   "draft_ms": 5047,
+   "tokens": {
+    "input": 3743,
+    "output": 831,
+    "calls": 2
+   },
+   "error": null
+  },
+  {
+   "run": 1,
+   "source_number": "INQ-20261130-0004",
+   "title": "반품 신청할게요",
+   "category": "반품·환불",
+   "decision": "답변 초안",
+   "decided_by": "LLM",
+   "latency_ms": 5890,
+   "draft_ms": 5311,
+   "tokens": {
+    "input": 3984,
+    "output": 694,
+    "calls": 2
+   },
+   "error": null
+  },
+  {
+   "run": 1,
+   "source_number": "INQ-20261130-0005",
+   "title": "결제가 두 번 됐어요",
+   "category": "결제",
+   "decision": "담당자 연결",
+   "decided_by": "규칙",
+   "latency_ms": 202,
+   "draft_ms": null,
+   "tokens": {
+    "input": 0,
+    "output": 0,
+    "calls": 0
+   },
+   "error": null
+  },
+  {
+   "run": 1,
+   "source_number": "INQ-20261130-0006",
+   "title": "사이즈 추천 부탁드려요",
+   "category": "상품",
+   "decision": "자동 답변",
+   "decided_by": "LLM",
+   "latency_ms": 5734,
+   "draft_ms": null,
+   "tokens": {
+    "input": 1802,
+    "output": 400,
+    "calls": 2
+   },
+   "error": null
+  },
+  {
+   "run": 1,
+   "source_number": "INQ-20261130-0007",
+   "title": "환불이 아직 안 들어왔어요",
+   "category": "반품·환불",
+   "decision": "담당자 연결",
+   "decided_by": "규칙",
+   "latency_ms": 156,
+   "draft_ms": null,
+   "tokens": {
+    "input": 0,
+    "output": 0,
+    "calls": 0
+   },
+   "error": null
+  },
+  {
+   "run": 1,
+   "source_number": "INQ-20261130-0008",
+   "title": "상품이 파손되어 왔어요",
+   "category": "상품",
+   "decision": "담당자 연결",
+   "decided_by": "규칙",
+   "latency_ms": 47,
+   "draft_ms": null,
+   "tokens": {
+    "input": 0,
+    "output": 0,
+    "calls": 0
+   },
+   "error": null
+  },
+  {
+   "run": 1,
+   "source_number": "INQ-20261130-0009",
+   "title": "무이자 할부 되나요",
+   "category": "결제",
+   "decision": "자동 답변",
+   "decided_by": "LLM",
+   "latency_ms": 9984,
+   "draft_ms": null,
+   "tokens": {
+    "input": 1769,
+    "output": 543,
+    "calls": 2
+   },
+   "error": null
+  },
+  {
+   "run": 1,
+   "source_number": "INQ-20261127-0058",
+   "title": "그냥 마음에 안 들어서 돌려보내고 싶어요",
+   "category": "배송",
+   "decision": "담당자 연결",
+   "decided_by": "규칙",
+   "latency_ms": 140,
+   "draft_ms": null,
+   "tokens": {
+    "input": 0,
+    "output": 0,
+    "calls": 0
+   },
+   "error": null
+  },
+  {
+   "run": 1,
+   "source_number": "INQ-20261120-0053",
+   "title": "돈은 빠져나갔는데 주문 내역이 없어요",
+   "category": "기타",
+   "decision": "담당자 연결",
+   "decided_by": "규칙",
+   "latency_ms": 46,
+   "draft_ms": null,
+   "tokens": {
+    "input": 0,
+    "output": 0,
+    "calls": 0
+   },
+   "error": null
+  },
+  {
+   "run": 1,
+   "source_number": "INQ-20261117-0053",
+   "title": "등급 올리려면 얼마나 사야 해요",
+   "category": "상품",
+   "decision": "자동 답변",
+   "decided_by": "LLM",
+   "latency_ms": 7609,
+   "draft_ms": null,
+   "tokens": {
+    "input": 1745,
+    "output": 416,
+    "calls": 2
+   },
+   "error": null
+  }
+ ]
+}

@@ -88,12 +88,36 @@ def _auto(ai):
                                     "grounded": True}}
 
 
-def test_auto_answer_mentions_verified_order_product(client, db, ai):
+def test_verified_order_inquiry_goes_to_draft_not_auto_answer(client, db, ai):
+    """본인 주문이 확인된 문의는 LLM이 자동 답변을 골라도 초안으로 (상담원이 그 주문을 보고 보냄, 2026-11-30 보류 세트 H14·H16)"""
     _auto(ai)
     number = post(client, order_number="20261110-0001").json()["inquiry_number"]   # customer01 의 맨투맨 주문
+    inquiry, log = saved(db, number)
+    assert log.decision == "답변 초안" and inquiry.status == "검토 대기"
+    assert "본인 주문이 확인된 문의라 자동 답변 대신 초안" in log.reason
+    assert "answer" not in ai["llm"].calls                                         # FAQ 자동 답변을 쓰지 않음
+
+
+def test_verified_order_delivery_inquiry_looks_up_shipping(client, db, ai):
+    """배송(조회형) 문의면 초안으로 바꿀 때 그 주문의 배송 조회까지 (2026-12-01 보류 세트 H14)"""
+    ai["analyzer"].next = {"category": "배송"}
+    _auto(ai)
+    number = post(client, order_number="20261110-0001", content="운송장 번호로 조회가 안 돼요").json()["inquiry_number"]
     _, log = saved(db, number)
-    assert "[확인된 주문] 상품: 맨투맨" in ai["llm"].inputs["answer"]
-    assert log.tool_output["order_product"] == "맨투맨" and log.decision == "자동 답변"
+    assert log.decision == "답변 초안" and log.selected_tool == "배송 조회" and "배송 조회" in log.steps
+
+
+def test_verified_order_payment_inquiry_keeps_faq_tool(client, db, ai):
+    """결제(FAQ형)는 그대로 FAQ 검색, 취소·반품(접수형)도 고객이 요청하지 않은 티켓을 만들지 않음"""
+    from backend.database.models import Ticket
+
+    for category, tool in (("결제", "FAQ 검색"), ("반품·환불", "FAQ 검색")):
+        ai["analyzer"].next = {"category": category}
+        _auto(ai)
+        number = post(client, order_number="20261110-0001", content="결제 금액이 이상해요").json()["inquiry_number"]
+        inquiry, log = saved(db, number)
+        assert log.decision == "답변 초안" and log.selected_tool == tool, category
+        assert db.scalars(select(Ticket).where(Ticket.inquiry_id == inquiry.id)).all() == []
 
 
 def test_auto_answer_does_not_mention_unverified_order(client, db, ai):

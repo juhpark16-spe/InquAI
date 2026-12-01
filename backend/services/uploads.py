@@ -36,6 +36,41 @@ def sniff_image(head: bytes) -> tuple[str, str] | None:
     return None
 
 
+def strip_metadata(data: bytes, content_type: str) -> bytes:
+    """사진의 위치(GPS)·촬영 기기 정보(EXIF·XMP)를 지움 (2026-11-30, 휴대폰 사진에 집 위치가 남지 않게).
+    이미지를 풀어서 다시 저장하지 않고 정보 부분만 잘라 냄 (큰 이미지로 서버를 멈추게 하는 공격과 무관, 화질 그대로).
+    JPEG: APP1(EXIF·XMP)·APP13(IPTC) 구간을 뺌 / PNG: eXIf·tEXt·iTXt·zTXt 덩어리를 뺌. 해석하지 못하면 원본 그대로"""
+    try:
+        if content_type == "image/jpeg":
+            out, i = bytearray(data[:2]), 2
+            while i + 4 <= len(data) and data[i] == 0xFF:
+                marker = data[i + 1]
+                if marker == 0xDA:            # 영상 데이터 시작: 나머지는 그대로
+                    break
+                length = int.from_bytes(data[i + 2:i + 4], "big")
+                if length < 2 or i + 2 + length > len(data):
+                    return data
+                if marker not in (0xE1, 0xED):
+                    out += data[i:i + 2 + length]
+                i += 2 + length
+            return bytes(out + data[i:])
+        if content_type == "image/png":
+            out, i = bytearray(data[:8]), 8
+            while i + 12 <= len(data):
+                length = int.from_bytes(data[i:i + 4], "big")
+                kind = data[i + 4:i + 8]
+                end = i + 12 + length
+                if end > len(data):
+                    return data
+                if kind not in (b"eXIf", b"tEXt", b"iTXt", b"zTXt"):
+                    out += data[i:end]
+                i = end
+            return bytes(out + data[i:])   # 덩어리로 읽지 못한 끝부분은 그대로
+    except Exception:  # noqa: BLE001  모양이 이상한 파일은 원본 그대로 (형식 확인은 앞에서 함)
+        return data
+    return data   # WEBP 는 그대로 (휴대폰 사진은 대부분 JPEG)
+
+
 # 문의에 아직 연결되지 않은 사진 전체 용량 한도: 로그인 없이 올릴 수 있어 디스크를 채우지 못하게 (2026-11-30 전문가 점검)
 UNCLAIMED_LIMIT_BYTES = 300 * 1024 * 1024
 
@@ -55,6 +90,7 @@ def save_upload(db: Session, filename: str, data: bytes) -> Attachment:
     if kind is None:
         raise AppError(400, "사진(JPG, PNG, WEBP)만 올릴 수 있습니다.", "INVALID_FILE")
     content_type, ext = kind
+    data = strip_metadata(data, content_type)
     UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
     token = secrets.token_urlsafe(24)
     path = UPLOAD_DIR / f"{secrets.token_hex(16)}.{ext}"

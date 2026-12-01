@@ -63,7 +63,7 @@ def answer_registered(db: Session, inquiry: Inquiry) -> Notification:
                      subject=SUBJECT, body=_body(inquiry, settings.shop_url.rstrip("/")), status="기록")
     db.add(n)
     if not settings.mail_enabled:
-        logger.info("답변 알림(기록만) → %s: %s", inquiry.customer_email, inquiry.inquiry_number)
+        logger.info("답변 알림(기록만): %s", inquiry.inquiry_number)   # 로그에 고객 이메일을 남기지 않음
         return n
     to = settings.mail_redirect_to or inquiry.customer_email
     if is_fake_address(to):
@@ -119,7 +119,7 @@ def deliver(items: list[tuple[int, str, str, str]]) -> None:
         try:
             smtp_send(to, subject, body)
             status, error = "발송", None
-            logger.info("답변 알림 메일 발송 → %s", to)
+            logger.info("답변 알림 메일 발송 (알림 %s)", notification_id)   # 로그에 받는 주소를 남기지 않음
         except Exception as e:  # noqa: BLE001  메일 실패는 답변 처리에 영향을 주지 않음
             status, error = "실패", f"{type(e).__name__}: {e}"[:200]
             logger.warning("답변 알림 메일 실패 → %s: %s", to, error)

@@ -35,6 +35,13 @@ def test_apology_forbidden_anywhere():
     assert score_rules(case(apology="either"), text, SOURCE)["apology"] is None
 
 
+def test_made_up_numbers_manwon_and_phone_digits_are_not_made_up():
+    src = "무료배송 주문을 일부만 반품해 3만원 미만이 되면 배송비 3,000원이 차감됩니다."
+    assert made_up_numbers("결제 금액이 30,000원 미만이 되면 3,000원이 차감됩니다.", src) == []
+    assert made_up_numbers("가입 이메일 또는 휴대폰 끝4자리를 알려 주세요. 뒤 4 자리도 됩니다.", src) == []
+    assert made_up_numbers("40,000원 미만이면 차감됩니다.", src) == ["40,000"]
+
+
 def test_made_up_numbers_ignore_commas_and_known_numbers():
     assert made_up_numbers("왕복 배송비 6000원이 차감되고 1~3영업일 안에 회수합니다.", SOURCE) == []
     assert made_up_numbers("환불은 5영업일 안에 됩니다.", SOURCE) == ["5"]
@@ -68,3 +75,11 @@ def test_score_judge():
 def test_cost():
     assert round(cost_usd("gpt-5-mini (reasoning_effort=low)", {"input": 1_000_000, "output": 0}), 2) == 0.25
     assert cost_usd("gemini-3.5-flash-lite", {"input": 1}) is None
+
+
+def test_score_judge_tolerates_broken_judge_output():
+    """심사 모델이 키를 빼먹거나 이상한 값을 줘도 실행이 멈추지 않음 (2026-11-30 재점검)"""
+    assert set(score_judge({"conclusion_first": "yes"}).values()) == {None}
+    assert set(score_judge("not a dict").values()) == {None}
+    j = {"conclusion_first": True, "numbers": "maybe", "no_promise": False, "apology_needed": True}
+    assert score_judge(j) == {"j_conclusion": True, "j_numbers": None, "j_no_promise": False, "j_apology": None}

@@ -52,10 +52,12 @@ def summarize(rows: list[dict], model: str) -> dict:
 
     n = len(rows)
     ok = [r for r in rows if not r["error"]]
+    first = [r for r in rows if r.get("run", 1) == 1]   # 신뢰구간은 1회차로 (반복은 독립 표본이 아님)
     by = Counter(r["decision"] for r in rows)
     out = {"inquiries": n, "errors": n - len(ok),
            "decisions": {d: {"n": by.get(d, 0), "rate": round(by.get(d, 0) / n, 3) if n else 0} for d in DECISIONS},
-           "decided_by": dict(Counter(r["decided_by"] for r in rows))}
+           "decided_by": dict(Counter(r["decided_by"] for r in rows)),
+           "auto_first_run": {"k": sum(r["decision"] == "자동 답변" for r in first), "n": len(first)}}
     wait = [r["latency_ms"] / 1000 for r in rows]
     draft = [r["draft_ms"] / 1000 for r in rows if r["draft_ms"] is not None]
     out["wait_s"] = {"avg": round(sum(wait) / len(wait), 1) if wait else 0, "p50": round(pct(wait, 0.5), 1),
@@ -94,7 +96,8 @@ def write_report(rows: list[dict], s: dict, meta: dict, path: Path) -> None:
              f" (원본: `{meta['source']}`)",
              f"- 오류·시간 초과: {s['errors']}건", "",
              "| 지표 | 결과 |", "| --- | --- |",
-             f"| **자동 답변 비율** (AI가 바로 답함) | **{rate_ci(d['자동 답변']['n'], s['inquiries'])}** |",
+             f"| **자동 답변 비율** (AI가 바로 답함) | **{d['자동 답변']['rate']:.0%}** ({d['자동 답변']['n']}/{s['inquiries']})"
+             f" · 1회차 {rate_ci(s['auto_first_run']['k'], s['auto_first_run']['n'])} |",
              f"| 답변 초안 비율 (AI 초안 → 상담원 검토) | {d['답변 초안']['rate']:.0%} ({d['답변 초안']['n']}/{s['inquiries']}) |",
              f"| 담당자 연결 비율 (사람에게 넘김) | {d['담당자 연결']['rate']:.0%} ({d['담당자 연결']['n']}/{s['inquiries']}) |",
              f"| AI가 처리하거나 초안을 쓴 비율 | {d['자동 답변']['rate'] + d['답변 초안']['rate']:.0%} |",

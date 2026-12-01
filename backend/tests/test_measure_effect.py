@@ -35,3 +35,11 @@ def test_unknown_model_has_no_cost():
 
 def test_pct():
     assert pct([5, 1, 3], 0.5) == 3 and pct([], 0.9) == 0
+
+
+def test_ci_uses_first_run_only():
+    """반복 실행은 독립 표본이 아니라 신뢰구간은 1회차로 (2026-11-30 재점검)"""
+    rows = [row("자동 답변"), row("담당자 연결")]
+    rows += [{**row("자동 답변"), "run": 2}, {**row("담당자 연결"), "run": 2}]
+    s = summarize(rows, "gpt-5-mini")
+    assert s["auto_first_run"] == {"k": 1, "n": 2} and s["inquiries"] == 4

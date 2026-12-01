@@ -81,14 +81,29 @@ def faq_rows() -> list[list[str]]:
         return [["FAQ 검색 hit@1", "측정 전", "", "", "", ""]]
     o = d["overall"]
     k = round(o["hit@1"] * o["n"])
-    return [["FAQ 검색 hit@1 (정답 FAQ가 1위)", f"**{o['hit@1']:.1%}**", _ci(k, o["n"]), str(o["n"]), "faq_search_kure.json",
-             "개발 세트: 기준값·순서 보정을 이걸로 정함"]]
+    # 지금 평가 세트의 '정답 있는 문장' 수와 다르면 옛 세트로 잰 결과 (12/3: --out evaluation/faq_search_kure.json 로 다시 잼)
+    cases = _load(ROOT / "data" / "test" / "faq_retrieval.json") or []
+    items = cases if isinstance(cases, list) else cases.get("cases", [])
+    current = sum(1 for c in items if c.get("expected") or c.get("expected_faqs") or c.get("answer"))
+    stale = current and current != o["n"]
+    return [["FAQ 검색 hit@1 (정답 FAQ가 1위)", f"**{o['hit@1']:.1%}**" + (" ⚠옛 세트" if stale else ""), _ci(k, o["n"]),
+             str(o["n"]), "faq_search_kure.json",
+             "개발 세트: 기준값·순서 보정을 이걸로 정함 · 유형 보정 없이 잰 값 (서버는 유형 보정 0.02: docs/faq_search_eval.md)" + (f" · 지금 세트는 {current}문장이라 다시 재야 함" if stale else "")]]
 
 
 def agent_rows() -> list[list[str]]:
+    from backend.core.config import get_settings, llm_connection
+    model = llm_connection(get_settings())[1]   # 서버 LLM으로 잰 결과만 (모델 비교 실행이 PPT 숫자가 되지 않게)
     rows = []
-    for cases, name in ((24, "새 고정 24사례 (보류 세트)"), (23, "기본 23사례"), (128, "확장 128사례")):
-        hit = _latest("agent_eval_kure*.json", lambda d, c=cases: d.get("meta", {}).get("cases") == c)
+    # 보류 세트는 '처음 잰 결과'(holdout-clean)를 대표 숫자로 씀. 결과를 보고 코드를 고친 뒤 다시 잰 것(holdout-after-fix)은
+    # 보류 세트를 본 뒤라 더는 처음 보는 문제가 아님 → 참고 행으로만 (2026-11-30)
+    # 2차 보류 세트(12/1, 최종 코드로 처음 한 번)가 대표. 1차는 처음 측정과 고친 뒤(참고)를 함께 보여 줌
+    for cases, name, pattern in ((24, "2차 보류 세트 24사례 (최종 코드로 처음 측정)", "agent_eval_kure_holdout2*.json"),
+                                 (24, "1차 보류 세트 24사례 (처음 측정)", "agent_eval_kure_holdout-clean*.json"),
+                                 (24, "1차 보류 세트 24사례 (고친 뒤, 참고용)", "agent_eval_kure_holdout-after-fix*.json"),
+                                 (23, "기본 23사례", "agent_eval_kure*.json"), (128, "확장 128사례", "agent_eval_kure*.json")):
+        hit = _latest(pattern, lambda d, c=cases: d.get("meta", {}).get("cases") == c
+                      and str(d.get("meta", {}).get("llm", "")).startswith(model))
         if hit is None:
             rows.append([f"에이전트 · {name}", "측정 전", "", "", "", ""])
             continue
@@ -99,7 +114,9 @@ def agent_rows() -> list[list[str]]:
         case_text = f"사례 기준 {rate_ci(c['all_runs_pass'], c['n'])}" if c else ""
         rows.append([f"에이전트 · {name} 처리 방식", f"**{rate_ci(s['decision']['ok'], s['decision']['n'])}**",
                      case_text, f"{cases}×{rep}", path.name,
-                     ("보류 세트: 측정 전에 확정하고 한 번만 잼 (data/test/agent_cases_holdout.json)" if cases == 24
+                     ("보류 세트를 본 뒤 고친 코드로 다시 잼: 처음 보는 문제의 성능이 아님" if "after-fix" in pattern
+                      else "보류 세트: 측정 전에 확정하고 처음 한 번 잰 결과 (data/test/agent_cases_holdout2.json)" if "holdout2" in pattern
+                      else "보류 세트: 측정 전에 확정하고 처음 한 번 잰 결과 (data/test/agent_cases_holdout.json)" if cases == 24
                       else "개발 세트: 정답·프롬프트를 결과를 보며 고친 적 있음")
                      + (f", 두 답 허용 {c['two_answers']}건" if c else "")])
         rows.append([f"에이전트 · {name} 도구 선택", rate_ci(s["tool"]["ok"], s["tool"]["n"]), "", f"{cases}×{rep}", path.name, ""])

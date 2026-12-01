@@ -23,6 +23,7 @@ from sqlalchemy.orm import Session
 
 from backend.ai import rules
 from backend.ai.prompts import DRAFT_PROMPT, DRAFT_SCHEMA, customer_text, find_promises
+from backend.core.pii import has_masked_token
 from backend.rag.category_boost import search_with_category
 from backend.database.models import (AdminAuditLog, Attachment, CustomerMessage, Inquiry, ReplyTemplate, Response, Ticket,
                                      as_utc)
@@ -271,6 +272,7 @@ def generate_draft(db: Session, inquiry: Inquiry, faq_search, llm, timeout: floa
     checks += [f"지급·승인을 확정하는 표현이 있습니다: '{p}' (사실인지 확인 후 고치세요)" for p in find_promises(answer)]
     # 안전장치: 내부 용어가 고객 글에 남았으면 상담원이 고치도록 (프롬프트를 어겨도 걸러지게)
     checks += [f"내부 용어가 들어 있습니다: '{w}' (고객이 알아듣는 말로 고치세요)" for w in sorted(set(INTERNAL_TERMS.findall(answer)))]   # 같은 단어는 한 번만
+    checks += [f"가린 개인정보 표시가 남아 있습니다: {t} (고객에게 맞는 말로 고치세요)" for t in has_masked_token(answer)]
     return DraftResult(
         answer=answer,
         used_faq_ids=[i for i in data["used_faq_ids"] if i in known],   # 넘기지 않은 FAQ 번호는 버림

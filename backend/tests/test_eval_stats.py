@@ -35,3 +35,13 @@ def test_numbers_table_marks_missing_and_uses_seed_mean(tmp_path, monkeypatch):
     assert rows["분류 · 실전형 100문장"][1].startswith("**98.0%** (seed 3개 평균")
     assert rows["분류 · 직접 쓴 평가 1"][1] == "측정 전"
     assert report_numbers.draft_rows()[0][1] == "측정 전"
+
+
+def test_numbers_table_flags_old_faq_set_and_ignores_other_models(tmp_path, monkeypatch):
+    """FAQ 결과가 지금 평가 세트보다 작은 옛 세트면 표시, 다른 LLM으로 잰 에이전트 결과는 쓰지 않음 (2026-11-30 재점검)"""
+    monkeypatch.setattr(report_numbers, "EVAL", tmp_path)
+    (tmp_path / "faq_search_kure.json").write_text(json.dumps({"overall": {"n": 3, "hit@1": 1.0}}), encoding="utf-8")
+    assert "옛 세트" in report_numbers.faq_rows()[0][1]
+    other = {"meta": {"cases": 23, "llm": "some-other-model", "repeat": 1}, "summary": {}}
+    (tmp_path / "agent_eval_kure_other.json").write_text(json.dumps(other), encoding="utf-8")
+    assert report_numbers.agent_rows()[1][1] == "측정 전"

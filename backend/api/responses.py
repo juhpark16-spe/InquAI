@@ -29,6 +29,7 @@ from backend.schemas.inquiry_admin import ResponseOut
 from backend.services import notify
 from backend.services.recheck import RecheckIn, clear_recheck, set_recheck
 from backend.services.audit import add_audit
+from backend.ai.llm import LLMLimitError
 
 router = APIRouter(tags=["답변"])
 logger = logging.getLogger("inquai")
@@ -179,6 +180,8 @@ def create_draft(inquiry_id: int, request: Request, user: LoginUser, db: DB, bod
                            tags=["답변 초안", "상담원 요청"]):
             result = generate_draft(db, inquiry, getattr(request.app.state, "faq_search", None), llm,
                                     timeout=get_settings().agent_timeout_seconds, instruction=instruction)
+    except LLMLimitError:
+        raise AppError(503, "오늘 AI 사용 한도에 닿았어요. 답변을 직접 작성해 주세요 (한도는 내일 다시 채워져요).", "LLM_DAILY_LIMIT")
     except Exception:  # noqa: BLE001  LLM 오류·시간 초과
         logger.exception("AI 초안 생성 실패: %s", inquiry.inquiry_number)
         raise AppError(502, "AI 초안을 만들지 못했습니다. 잠시 후 다시 시도하거나 직접 작성해 주세요.", "DRAFT_FAILED")

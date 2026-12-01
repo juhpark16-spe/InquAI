@@ -25,7 +25,7 @@ from langgraph.runtime import Runtime
 from sqlalchemy.orm import Session
 
 from backend.ai import page_check
-from backend.core.pii import mask_text
+from backend.core.pii import has_masked_token, mask_text
 from backend.ai.prompts import (ANSWER_PROMPT, ANSWER_SCHEMA, DECISIONS, ROUTE_PROMPT, ROUTE_SCHEMA, check_tool, decide_by_rule,
                                 find_promises, format_answer_input, format_route_input)
 from backend.database.models import Inquiry, Order
@@ -138,7 +138,7 @@ def llm_route(state: AgentState, runtime: Ctx) -> dict:
 
 def verify_order(state: AgentState, runtime: Ctx) -> dict:
     """주문번호가 있으면 문의 이메일과 맞는지 확인. 배송 조회·티켓 접수인데 맞지 않으면 담당자에게.
-    자동 답변이면 확인된 주문의 상품 이름을 답변에서 언급 (맞지 않으면 언급하지 않을 뿐)"""
+    본인 주문이 확인된 문의는 자동 답변 대신 답변 초안 (상담원이 그 주문을 보고 보냄, 2026-11-30)"""
     inquiry, plan, out = runtime.context.inquiry, state["plan"], {}
     order = None
     if inquiry.order_number:
@@ -147,6 +147,16 @@ def verify_order(state: AgentState, runtime: Ctx) -> dict:
             plan = {"decision": "담당자 연결", "tool": "상담원 이관", "faq_ids": [],
                     "reason": "주문번호와 이메일이 일치하지 않음"}
             out["decided_by"] = "규칙"
+        elif order is not None and plan["decision"] == "자동 답변":
+            # 보류 세트(처음 보는 문의) 평가에서 찾은 문제: "운송장 조회가 안 돼요", "결제 금액이 3천 원 많아요"처럼
+            # 본인 주문이 걸린 문의를 FAQ로 자동 답변해 그 주문의 실제 상황을 보지 않았음 → 일반 안내로 끝내지 않고 초안
+            route = state["analysis"]["route"]
+            plan = check_tool({**plan, "decision": "답변 초안",
+                               "reason": plan["reason"] + " / 본인 주문이 확인된 문의라 자동 답변 대신 초안 (규칙)"}, route)
+            if route == "조회형" and plan["tool"] == "FAQ 검색":
+                # 배송 문의면 그 주문의 배송 상태를 조회해 초안에 넣음 (2026-12-01, 보류 세트 H14: 운송장 조회가 안 된다는
+                # 문의인데 FAQ 검색만 해서 실제 배송 상태를 보지 않았음). 접수형은 고객이 요청하지 않은 티켓이 생기지 않게 그대로
+                plan = {**plan, "tool": "배송 조회", "reason": plan["reason"] + " / 배송 문의라 그 주문의 배송 조회"}
     return {**out, "plan": plan, "order_id": order.id if order else None, "decision": plan["decision"],
             "reason": plan["reason"], "selected_tool": plan["tool"], "steps": ["주문 본인 확인"]}
 
@@ -172,6 +182,10 @@ def check_answer(state: AgentState, runtime: Ctx) -> dict:
     """자동 답변 검사: FAQ 근거가 부족하거나 지급·승인을 확정하는 말이 있으면 보내지 않고 초안으로"""
     if not state["grounded"]:
         return {"decision": "답변 초안", "reason": state["reason"] + " / FAQ 근거 부족으로 초안 전환", "steps": ["답변 검사"]}
+    if tokens := has_masked_token(state["answer"]):   # 가린 자리 표시(<전화번호> 등)가 답에 남음 → 고객에게 보내지 않음
+        return {"decision": "답변 초안", "grounded": False, "steps": ["답변 검사"],
+                "reason": state["reason"] + " / 가린 개인정보 표시가 답에 남아 초안 전환",
+                "check_points": [f"가린 개인정보 표시가 남아 있습니다: {', '.join(tokens)} (고객에게 맞는 말로 고치세요)"]}
     if promises := find_promises(state["answer"]):
         return {"decision": "답변 초안", "grounded": False, "steps": ["답변 검사"],
                 "reason": state["reason"] + " / 지급·승인을 확정하는 표현이 있어 초안 전환",

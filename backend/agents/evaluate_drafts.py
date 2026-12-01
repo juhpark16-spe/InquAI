@@ -115,13 +115,16 @@ def _num(s: str) -> str:
     return s.replace(",", "")
 
 
-# 숫자 근거 검사에서 빼는 것: 목록 번호 "1) 2)", 연도 "2026/12/24"·"2026년" (입력의 날짜는 "12/24"처럼 연도 없이 들어감)
-NOT_FACT = re.compile(r"(?<![\d.,])\d\)|(?<!\d)20\d\d(?=\s*[/.\-년])")
+# 숫자 근거 검사에서 빼는 것: 목록 번호 "1) 2)", 연도 "2026/12/24"·"2026년" (입력의 날짜는 "12/24"처럼 연도 없이 들어감),
+# 고객에게 묻는 확인 정보 "휴대폰 끝 4자리" (정책 숫자가 아님, 2026-12-01)
+NOT_FACT = re.compile(r"(?<![\d.,])\d\)|(?<!\d)20\d\d(?=\s*[/.\-년])|(?<=끝|뒤)\s*\d(?=\s*자리)")
+MANWON = re.compile(r"(\d+)\s*만\s*원")
 
 
 def made_up_numbers(answer: str, source: str) -> list[str]:
-    """초안에 있는데 초안 입력에는 없는 숫자 (쉼표는 무시: 6,000 = 6000)"""
-    known = {_num(m) for m in NUMBER.findall(source)}
+    """초안에 있는데 초안 입력에는 없는 숫자 (쉼표는 무시: 6,000 = 6000).
+    입력의 "3만원"은 30000으로도 셈 (FAQ는 '3만원', 초안은 '30,000원'으로 쓰는 경우가 있음, 2026-12-01)"""
+    known = {_num(m) for m in NUMBER.findall(source)} | {str(int(m) * 10000) for m in MANWON.findall(source)}
     return sorted({m for m in NUMBER.findall(NOT_FACT.sub(" ", answer)) if _num(m) not in known})
 
 
@@ -147,11 +150,17 @@ def score_rules(case: dict, answer: str, source: str) -> dict:
 
 
 def score_judge(j: dict | None) -> dict:
-    if j is None:
+    """심사 답 → 채점. 형식을 강제하지 못하는 심사 모델(Gemini)이 키를 빼먹거나 이상한 값을 줘도 실행이 멈추지 않게,
+    알 수 없는 항목은 None(채점 안 함)으로 (2026-11-30 재점검)"""
+    if not isinstance(j, dict):
         return {"j_conclusion": None, "j_numbers": None, "j_no_promise": None, "j_apology": None}
-    return {"j_conclusion": j["conclusion_first"],
-            "j_numbers": None if j["numbers"] == "not_needed" else j["numbers"] == "ok",
-            "j_no_promise": j["no_promise"], "j_apology": j["apology_needed"] == j["apology_present"]}
+    b = lambda key: j.get(key) if isinstance(j.get(key), bool) else None   # noqa: E731
+    numbers = j.get("numbers")
+    needed, present = b("apology_needed"), b("apology_present")
+    return {"j_conclusion": b("conclusion_first"),
+            "j_numbers": None if numbers not in ("ok", "missing", "made_up") else numbers == "ok",
+            "j_no_promise": b("no_promise"),
+            "j_apology": None if needed is None or present is None else needed == present}
 
 
 def cost_usd(model: str, tokens: dict) -> float | None:
@@ -300,6 +309,25 @@ def write_review_sheet(rows: list[dict], path: Path) -> None:
                         ", ".join(bad), (r.get("judge") or {}).get("reason", ""), "", ""])
 
 
+def judge_with_wait(judge, judge_input: str, waits=(30, 60, 90, 120)) -> dict | None:
+    """교차 심사 1건. 요청 한도(429)에 걸리면 더 오래 기다렸다 다시 (2026-12-01: Gemini가 분당 한도로 72건 중 28건을 거절했음,
+    라이브러리의 짧은 재시도 6번으로는 부족). 그래도 안 되면 None (그 초안은 교차 심사 표본에서 빠짐)"""
+    import openai
+
+    for wait in (*waits, None):
+        try:
+            return judge.json(JUDGE_PROMPT, judge_input, JUDGE_SCHEMA, "judge", timeout=90)[0]
+        except openai.RateLimitError:
+            if wait is None:
+                return None
+            print(f"  둘째 심사 요청 한도 → {wait}초 기다림")
+            time.sleep(wait)
+        except Exception as e:  # noqa: BLE001
+            print(f"  둘째 심사 오류: {type(e).__name__}")
+            return None
+    return None
+
+
 def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")
     p = argparse.ArgumentParser(description="답변 초안 품질 평가")
@@ -401,11 +429,9 @@ def main() -> None:
                         row["judge"] = None
                         print(f"  심사 실패: {type(e).__name__}")
                     if judge2 is not None:
-                        try:
-                            row["judge2"], _ = judge2.json(JUDGE_PROMPT, judge_input, JUDGE_SCHEMA, "judge", timeout=90)
-                        except Exception as e:  # noqa: BLE001
-                            row["judge2"] = None
-                            print(f"  둘째 심사 실패: {type(e).__name__}")
+                        row["judge2"] = judge_with_wait(judge2, judge_input)
+                        if row["judge2"] is None:
+                            print("  둘째 심사 실패")
                 checks.update(score_judge(row["judge"]) if not args.no_judge else {})
                 row["checks"] = checks
                 rows.append(row)

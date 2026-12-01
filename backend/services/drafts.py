@@ -9,12 +9,13 @@
 """
 
 import logging
+from datetime import timedelta
 
 from sqlalchemy import select
 
 from backend.agents.drafting import generate_draft
 from backend.core import tracing
-from backend.database.models import AgentLog, Inquiry, Response
+from backend.database.models import AgentLog, AnalysisResult, Inquiry, Response, utcnow
 from backend.database.session import SessionLocal
 
 logger = logging.getLogger("inquai")
@@ -51,3 +52,27 @@ def write_draft(inquiry_id: int, faq_search, llm, timeout: float) -> None:
             log.tokens = {k: t.get(k, 0) + d.tokens.get(k, 0) for k in ("input", "output", "calls")}
             log.tool_output = {**(log.tool_output or {}), "draft_ms": d.latency_ms}
         db.commit()
+
+
+def missing_drafts(db, days: int = 3, limit: int = 20) -> list[int]:
+    """'검토 대기'로 판단했는데 초안이 없는 최근 문의 (응답 뒤 초안을 쓰는 사이 서버가 꺼졌던 경우)"""
+    since = utcnow() - timedelta(days=days)
+    rows = db.scalars(select(Inquiry.id).join(AnalysisResult, AnalysisResult.inquiry_id == Inquiry.id)
+                      .where(Inquiry.status == "검토 대기", AnalysisResult.decision == "답변 초안", Inquiry.created_at >= since)
+                      .order_by(Inquiry.id.desc()).limit(limit * 3)).all()
+    done = set(db.scalars(select(Response.inquiry_id).where(Response.inquiry_id.in_(rows), Response.status.in_(("초안", "발송")))))
+    return [i for i in rows if i not in done][:limit]
+
+
+def resume_missing(faq_search, llm, timeout: float) -> int:
+    """서버가 켜질 때: 빠진 초안을 다시 씀 (BackgroundTasks 는 서버 메모리에만 있어 재시작하면 사라졌음, 2026-11-30).
+    서버 시작을 막지 않게 부르는 쪽(main.lifespan)이 별도 스레드에서 부름. 다시 쓴 수를 돌려줌"""
+    if llm is None:
+        return 0
+    with SessionLocal() as db:
+        ids = missing_drafts(db)
+    for inquiry_id in ids:
+        write_draft(inquiry_id, faq_search, llm, timeout)
+    if ids:
+        logger.info("빠진 답변 초안 %d건을 다시 썼습니다 (서버 재시작 전 작성 중이던 것)", len(ids))
+    return len(ids)

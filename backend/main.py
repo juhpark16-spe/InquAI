@@ -74,6 +74,14 @@ async def lifespan(app: FastAPI):
         app.state.llm = LLM(settings)
     else:
         logger.warning("LLM API 키가 없어 LLM 판단 없이 동작합니다 (규칙에 걸리지 않는 문의는 검토 대기).")
+    if app.state.llm is not None and settings.load_models:
+        # 재시작 전에 쓰던 답변 초안 다시 쓰기 (서버 시작은 막지 않게 따로, 2026-11-30)
+        import threading
+
+        from backend.services.drafts import resume_missing
+
+        threading.Thread(target=resume_missing, args=(app.state.faq_search, app.state.llm, settings.agent_timeout_seconds),
+                         daemon=True, name="resume-drafts").start()
     yield
     tracing.flush()  # 남은 추적 기록을 보내고 종료
 

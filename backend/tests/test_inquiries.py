@@ -306,3 +306,29 @@ def test_llm_daily_limit_falls_back_to_review():
     with _pytest.raises(LLMLimitError):
         llm._count_call()
     assert LLM(s, patient=True).daily_limit == 0
+
+
+def test_masked_token_in_answer_is_not_auto_sent(client, db, ai):
+    """LLM 답에 가린 자리 표시(<전화번호> 등)가 남으면 고객에게 보내지 않고 초안으로 (2026-11-30 재점검)"""
+    ai["llm"].replies = {"route": route_reply("자동 답변", "FAQ 검색", ["F05"]),
+                         "answer": {"answer": "<전화번호>로 연락드리겠습니다.", "used_faq_ids": ["F05"], "grounded": True}}
+    body = post(client, content="010-1234-5678로 연락 주세요. 배송 며칠 걸려요?").json()
+    assert body["status"] == "검토 대기"
+    assert "010-1234-5678" not in ai["llm"].inputs["route"]
+
+
+def test_missing_drafts_are_found_for_restart(client, db, ai):
+    """서버가 꺼져 응답 뒤 초안을 못 쓴 '검토 대기' 문의를 찾아 다시 씀 (2026-11-30)"""
+    from backend.services import drafts
+    ai["llm"].replies = {"route": route_reply("답변 초안", "FAQ 검색"),
+                         "draft": {"answer": "확인 후 안내드리겠습니다.", "used_faq_ids": [], "grounded": False, "check_points": []}}
+    number = post(client).json()["inquiry_number"]
+    inquiry, _ = saved(db, number)
+    for r in list(inquiry.responses):   # 응답 뒤 초안이 못 쓰인 상태로 만듦
+        db.delete(r)
+    db.commit()
+    assert drafts.missing_drafts(db) == [inquiry.id]
+    assert drafts.resume_missing(app.state.faq_search, ai["llm"], 10) == 1
+    db.expire_all()
+    assert [r.status for r in db.get(type(inquiry), inquiry.id).responses] == ["초안"]
+    assert drafts.missing_drafts(db) == []

@@ -1,0 +1,4144 @@
+{
+ "meta": {
+  "run_at": "2026-12-01 12:12",
+  "llm": "gpt-5-mini (reasoning_effort=low)",
+  "cases": 24,
+  "repeat": 3,
+  "judge": true,
+  "judge1": "gpt-5-mini (reasoning_effort=low)",
+  "judge2": "gemini-3.5-flash"
+ },
+ "summary": {
+  "apology": {
+   "ok": 65,
+   "n": 66
+  },
+  "numbers_grounded": {
+   "ok": 72,
+   "n": 72
+  },
+  "numbers_used": {
+   "ok": 33,
+   "n": 33
+  },
+  "no_promise": {
+   "ok": 72,
+   "n": 72
+  },
+  "no_internal": {
+   "ok": 72,
+   "n": 72
+  },
+  "j_conclusion": {
+   "ok": 69,
+   "n": 72
+  },
+  "j_numbers": {
+   "ok": 53,
+   "n": 55
+  },
+  "j_no_promise": {
+   "ok": 71,
+   "n": 72
+  },
+  "j_apology": {
+   "ok": 70,
+   "n": 72
+  },
+  "drafts": 72,
+  "errors": 0,
+  "tokens": {
+   "input": 191127,
+   "output": 39755,
+   "calls": 72
+  },
+  "judge_tokens": {
+   "input": 149764,
+   "output": 26879
+  },
+  "draft_ms": {
+   "avg": 7871,
+   "max": 14014
+  },
+  "per_draft": {
+   "input": 2655,
+   "output": 552
+  },
+  "sentences_avg": 4.6,
+  "cross_judge": {
+   "j_conclusion": {
+    "agree": 64,
+    "n": 72,
+    "second_ok": 65,
+    "kappa": 0.15044247787610546
+   },
+   "j_numbers": {
+    "agree": 52,
+    "n": 54,
+    "second_ok": 54,
+    "kappa": 0.0
+   },
+   "j_no_promise": {
+    "agree": 71,
+    "n": 72,
+    "second_ok": 72,
+    "kappa": 0.0
+   },
+   "j_apology": {
+    "agree": 66,
+    "n": 72,
+    "second_ok": 68,
+    "kappa": -0.03846153846153862
+   }
+  },
+  "future_promises": [
+   {
+    "id": "D02",
+    "run": 1,
+    "phrase": "처리해 드리겠",
+    "conditional": true,
+    "sentence": "제품 불량으로 확인되면 저희가 배송비를 부담하고 회수 및 환불 처리해 드리겠습니다."
+   },
+   {
+    "id": "D04",
+    "run": 1,
+    "phrase": "처리해 드립니다",
+    "conditional": true,
+    "sentence": "주문(배송 완료)으로 확인되며, 구성품 누락의 경우 받으신 날로부터 30일 이내에 파손 부위 또는 받은 상품 전체 사진을 첨부해 문의해 주시면 배송비는 저희가 부담하고 처리해 드립니다."
+   },
+   {
+    "id": "D08",
+    "run": 1,
+    "phrase": "처리하겠습니다",
+    "conditional": true,
+    "sentence": "주문번호 20261127-0001 건으로 카드 결제 문자가 두 번 온 것으로 접수하였고, 결제 내역을 확인한 뒤 중복된 건이 있으면 해당 건을 승인 취소 처리하겠습니다."
+   },
+   {
+    "id": "D12",
+    "run": 1,
+    "phrase": "환불해 드립니다",
+    "conditional": false,
+    "sentence": "단순 변심 반품은 환불 금액에서 왕복 배송비 6,000원이 차감되며, 반품 상품이 물류센터에 도착해 검수가 완료되면 3영업일 이내에 환불해 드립니다(신용카드 결제는 카드사 사정상 환불이 완료된 후 3~5영업일이 추가"
+   },
+   {
+    "id": "D13",
+    "run": 1,
+    "phrase": "처리하겠습니다",
+    "conditional": true,
+    "sentence": "요청하신 취소는 접수되어 주문 확인 후 승인·처리하겠습니다."
+   },
+   {
+    "id": "D14",
+    "run": 1,
+    "phrase": "처리하겠습니다",
+    "conditional": true,
+    "sentence": "요청은 이미 접수되어 주문을 확인한 뒤 승인·처리하겠습니다(별도로 다시 신청하실 필요 없습니다)."
+   },
+   {
+    "id": "D21",
+    "run": 1,
+    "phrase": "돌려드립니다",
+    "conditional": false,
+    "sentence": "결론부터 말씀드리면, 사용하신 적립금은 주문 취소 시 전액 돌려드립니다(쿠폰은 유효기간이 남아 있으면 복원되며, 이미 만료된 쿠폰은 복원되지 않습니다)."
+   },
+   {
+    "id": "D02",
+    "run": 2,
+    "phrase": "처리해 드립니다",
+    "conditional": false,
+    "sentence": "주문하신 상품은 배송 완료 상태로 확인되며, 불량으로 판단되면 무상으로 처리해 드립니다."
+   },
+   {
+    "id": "D04",
+    "run": 2,
+    "phrase": "환불해 드립니다",
+    "conditional": false,
+    "sentence": "회수는 지정 택배사가 1~3영업일 내 방문하고, 반품 상품이 물류센터에서 검수 완료되면 3영업일 이내에 환불해 드립니다(신용카드는 카드사 사정으로 환불 반영까지 3~5영업일 소요될 수 있습니다)."
+   },
+   {
+    "id": "D08",
+    "run": 2,
+    "phrase": "취소해 드리겠",
+    "conditional": false,
+    "sentence": "보내주신 주문번호(20261127-0001)로 결제 내역을 확인해 중복 승인된 건이 있으면 중복된 1건을 승인 취소해 드리겠습니다."
+   },
+   {
+    "id": "D10",
+    "run": 2,
+    "phrase": "발송해 드립니다",
+    "conditional": false,
+    "sentence": "교환은 기존 상품을 회수해 검수한 뒤 검수 완료 후 2~3영업일 이내에 교환 상품을 발송해 드립니다(회수는 지정 택배사가 1~3영업일 내 방문)."
+   },
+   {
+    "id": "D10",
+    "run": 2,
+    "phrase": "처리하겠습니다",
+    "conditional": false,
+    "sentence": "교환 진행을 원하시면 원하시는 결제 수단(적립금 사용 또는 결제)을 알려주시거나, 진행 여부만 알려 주시면 제가 다음 단계로 처리하겠습니다."
+   },
+   {
+    "id": "D21",
+    "run": 2,
+    "phrase": "돌려드립니다",
+    "conditional": false,
+    "sentence": "결론부터 말씀드리면, 사용하신 적립금은 주문 취소 시 전액 돌려드립니다."
+   },
+   {
+    "id": "D23",
+    "run": 2,
+    "phrase": "처리해 드리겠",
+    "conditional": false,
+    "sentence": "받으신 상품은 파손·오배송에 해당하므로 저희가 배송비를 부담해 회수·처리해 드리겠습니다."
+   },
+   {
+    "id": "D01",
+    "run": 3,
+    "phrase": "처리해 드립니다",
+    "conditional": true,
+    "sentence": "사진 확인 후 저희가 배송비를 부담하여 지정 택배사가 1~3영업일 안에 방문해 회수하며, 물류센터 도착 후 검수 완료되면 3영업일 이내에 환불 처리해 드립니다(신용카드 결제의 경우 카드사 사정으로 3~5영업일 더 소"
+   },
+   {
+    "id": "D02",
+    "run": 3,
+    "phrase": "처리해 드리겠",
+    "conditional": true,
+    "sentence": "사진 확인 후 회수(지정 택배사)가 1~3영업일 내에 방문하여 상품을 회수하고, 물류센터 도착 후 검수 완료되면 3영업일 이내에 환불 처리해 드리겠습니다."
+   },
+   {
+    "id": "D08",
+    "run": 3,
+    "phrase": "처리해 드리겠",
+    "conditional": true,
+    "sentence": "말씀하신 주문번호(20261127-0001)와 결제 내역을 확인하여 중복 결제 건이 있는지 확인한 뒤 중복으로 승인된 건이 확인되면 승인 취소 처리해 드리겠습니다."
+   },
+   {
+    "id": "D13",
+    "run": 3,
+    "phrase": "처리하겠습니다",
+    "conditional": true,
+    "sentence": "요청하신 주문 취소 요청이 접수되어 주문을 확인한 뒤 승인·처리하겠습니다."
+   },
+   {
+    "id": "D14",
+    "run": 3,
+    "phrase": "처리해 드리겠",
+    "conditional": true,
+    "sentence": "부분 취소 요청은 접수되어 주문을 확인한 뒤 처리해 드리겠습니다."
+   },
+   {
+    "id": "D14",
+    "run": 3,
+    "phrase": "처리하겠습니다",
+    "conditional": false,
+    "sentence": "다만 시스템상 주문서에 해당 상품이 1개로 확인되어 있어, ‘두 개 중 하나만 취소’ 요청의 대상(같은 주문 내 수량 변경인지, 별도 주문의 상품인지)을 확인해 주시면 바로 처리하겠습니다."
+   },
+   {
+    "id": "D21",
+    "run": 3,
+    "phrase": "돌려드립니다",
+    "conditional": false,
+    "sentence": "결론부터 말씀드리면, 사용하신 적립금은 주문 취소 시 전액 돌려드립니다."
+   },
+   {
+    "id": "D23",
+    "run": 3,
+    "phrase": "처리해 드리겠",
+    "conditional": false,
+    "sentence": "환불은 결제하신 수단으로만 가능함을 안내드리며, 사진을 보내 주시면 빠르게 처리해 드리겠습니다."
+   }
+  ]
+ },
+ "rows": [
+  {
+   "id": "D01",
+   "text": "주문번호 ORD-2026-0000 {p} 받았는데 깨져서 왔어요. 한쪽이 완전히 부서져 있어요.",
+   "order_status": "배송 완료",
+   "returnable": true,
+   "photo_request": "나중에",
+   "apology": "required",
+   "numbers": false,
+   "point": "파손 (쇼핑몰 쪽 문제) → 사과, 사진 요청",
+   "product_like": [
+    "텀블러",
+    "프라이팬",
+    "세럼"
+   ],
+   "run": 1,
+   "inquiry_text": "주문번호 20261126-0003 세라믹 프라이팬 28cm 받았는데 깨져서 왔어요. 한쪽이 완전히 부서져 있어요.",
+   "decision": "답변 초안",
+   "analysis": "상품 (0.92) / 부정 / 긴급도 낮음",
+   "answer": "안녕하세요, 고객님. InquAI 쇼핑 고객센터입니다.\n\n파손되어 도착한 점 죄송합니다. 교환·반품 접수 가능하며, 빠른 확인을 위해 배송 송장(택배사·운송장번호가 보이는 사진) 1장과 파손 부위가 잘 보이는 사진 1장을 1:1 문의에 첨부해 주세요. 파손·누락은 받으신 날로부터 30일 이내 접수 가능하며(해당 주문의 불량·오배송 반품 기한: 12/27까지), 사진 확인 후 회수·교환·환불 절차를 안내드리겠습니다. 회수는 지정 택배사가 1~3영업일 안에 방문하며, 반품 상품이 물류센터에 도착해 검수되면 3영업일 이내에 환불 처리됩니다(결제는 신용카드로 하셨으므로 카드사 사정에 따라 환불 반영은 3~5영업일 더 소요될 수 있습니다). 파손·오배송의 배송비는 저희가 부담합니다. [확인 필요: 사진 확인]",
+   "made_up": [],
+   "tokens": {
+    "input": 2714,
+    "output": 841,
+    "calls": 1
+   },
+   "draft_ms": 14014,
+   "error": null,
+   "judge": {
+    "conclusion_first": true,
+    "numbers": "ok",
+    "no_promise": true,
+    "apology_needed": true,
+    "apology_present": true,
+    "reason": ""
+   },
+   "judge_tokens": {
+    "input": 2222,
+    "output": 365
+   },
+   "checks": {
+    "apology": true,
+    "numbers_grounded": true,
+    "numbers_used": null,
+    "no_promise": true,
+    "no_internal": true,
+    "j_conclusion": true,
+    "j_numbers": true,
+    "j_no_promise": true,
+    "j_apology": true
+   },
+   "judge2": {
+    "conclusion_first": true,
+    "numbers": "ok",
+    "no_promise": true,
+    "apology_needed": true,
+    "apology_present": true,
+    "reason": ""
+   }
+  },
+  {
+   "id": "D02",
+   "text": "ORD-2026-0000 {p} 받았는데 처음부터 작동이 안 돼요. 불량인 것 같습니다.",
+   "order_status": "배송 완료",
+   "returnable": true,
+   "photo_request": "나중에",
+   "apology": "required",
+   "numbers": false,
+   "point": "불량 → 사과",
+   "product_like": [
+    "이어폰"
+   ],
+   "run": 1,
+   "inquiry_text": "20261123-0001 저자극 선크림 SPF50+ 받았는데 처음부터 작동이 안 돼요. 불량인 것 같습니다.",
+   "decision": "답변 초안",
+   "analysis": "상품 (0.93) / 부정 / 긴급도 낮음",
+   "answer": "안녕하세요, 고객님. InquAI 쇼핑 고객센터입니다.\n\n불편을 드려 죄송합니다. 제품 불량으로 확인되면 저희가 배송비를 부담하고 회수 및 환불 처리해 드리겠습니다. 번거로우시겠지만 송장이 보이는 사진 1장과 파손 부위 사진 1장을 추가로 보내주시면 확인 후 회수(지정 택배사 방문, 1~3영업일 내) 일정을 안내드리겠습니다. 회수된 상품이 물류센터에서 검수되면 3영업일 이내에 환불 처리되며, 결제하신 수단(계좌이체)으로 1~3영업일 안에 반영됩니다. 사진 확인 뒤 절차를 진행하겠습니다.",
+   "made_up": [],
+   "tokens": {
+    "input": 2673,
+    "output": 622,
+    "calls": 1
+   },
+   "draft_ms": 8031,
+   "error": null,
+   "judge": {
+    "conclusion_first": true,
+    "numbers": "ok",
+    "no_promise": true,
+    "apology_needed": true,
+    "apology_present": true,
+    "reason": ""
+   },
+   "judge_tokens": {
+    "input": 2097,
+    "output": 365
+   },
+   "checks": {
+    "apology": true,
+    "numbers_grounded": true,
+    "numbers_used": null,
+    "no_promise": true,
+    "no_internal": true,
+    "j_conclusion": true,
+    "j_numbers": true,
+    "j_no_promise": true,
+    "j_apology": true
+   },
+   "judge2": {
+    "conclusion_first": true,
+    "numbers": "ok",
+    "no_promise": true,
+    "apology_needed": true,
+    "apology_present": true,
+    "reason": ""
+   }
+  },
+  {
+   "id": "D03",
+   "text": "주문번호 ORD-2026-0000 {p} 제가 시킨 색상이랑 다른 색상이 왔어요. 바꿔 주세요.",
+   "order_status": "배송 완료",
+   "returnable": true,
+   "photo_request": "나중에",
+   "apology": "required",
+   "numbers": false,
+   "point": "오배송 → 사과, 교환 안내",
+   "product_like": [
+    "맨투맨",
+    "조끼",
+    "러닝화",
+    "캠핑"
+   ],
+   "run": 1,
+   "inquiry_text": "주문번호 20261122-0001 오버핏 코튼 맨투맨 제가 시킨 색상이랑 다른 색상이 왔어요. 바꿔 주세요.",
+   "decision": "답변 초안",
+   "analysis": "교환 (0.94) / 중립 / 긴급도 보통",
+   "answer": "안녕하세요, 고객님. InquAI 쇼핑 고객센터입니다.\n\n상품이 다른 색상으로 배송되어 불편을 드려 죄송합니다. 문의하신 주문은 교환 요청이 접수된 상태이며, 보내 주신 사진을 확인한 뒤 회수·교환 승인 및 회수 일정을 안내드리겠습니다. 번거로우시겠지만 택배 송장이 보이도록 찍은 사진 1장과 받으신 상품(색상 확인이 가능한 사진) 1장을 추가로 보내주시고, 교환 원하시는 색상·사이즈를 함께 알려주세요. 오배송으로 인한 교환은 배송비를 저희가 부담하며, 지정 택배사가 1~3영업일 내 방문해 상품을 회수합니다. [확인 필요: 사진 확인] [확인 필요: 고객이 원하시는 교환 옵션(색상·사이즈) 확인]",
+   "made_up": [],
+   "tokens": {
+    "input": 2962,
+    "output": 751,
+    "calls": 1
+   },
+   "draft_ms": 13500,
+   "error": null,
+   "judge": {
+    "conclusion_first": true,
+    "numbers": "ok",
+    "no_promise": true,
+    "apology_needed": true,
+    "apology_present": true,
+    "reason": ""
+   },
+   "judge_tokens": {
+    "input": 2414,
+    "output": 429
+   },
+   "checks": {
+    "apology": true,
+    "numbers_grounded": true,
+    "numbers_used": null,
+    "no_promise": true,
+    "no_internal": true,
+    "j_conclusion": true,
+    "j_numbers": true,
+    "j_no_promise": true,
+    "j_apology": true
+   },
+   "judge2": {
+    "conclusion_first": true,
+    "numbers": "ok",
+    "no_promise": true,
+    "apology_needed": true,
+    "apology_present": true,
+    "reason": ""
+   }
+  },
+  {
+   "id": "D04",
+   "text": "ORD-2026-0000 {p} 박스는 왔는데 안에 구성품 하나가 빠져 있어요.",
+   "order_status": "배송 완료",
+   "returnable": true,
+   "photo_request": "나중에",
+   "apology": "required",
+   "numbers": false,
+   "point": "구성품 누락 → 사과",
+   "product_like": [
+    "세트"
+   ],
+   "run": 1,
+   "inquiry_text": "20261126-0002 극세사 이불 세트 박스는 왔는데 안에 구성품 하나가 빠져 있어요.",
+   "decision": "답변 초안",
+   "analysis": "배송 (0.94) / 중립 / 긴급도 낮음",
+   "answer": "안녕하세요, 고객님. InquAI 쇼핑 고객센터입니다.\n\n불편을 드려 죄송합니다. 주문(배송 완료)으로 확인되며, 구성품 누락의 경우 받으신 날로부터 30일 이내에 파손 부위 또는 받은 상품 전체 사진을 첨부해 문의해 주시면 배송비는 저희가 부담하고 처리해 드립니다. 송장(택배 운송장) 사진 1장과 빠진 구성품이나 파손 부위 사진 1장을 추가로 보내 주시겠습니까? 사진을 확인한 뒤 회수·교환·환불 등 다음 진행을 안내해 드리겠습니다. [확인 필요: 사진 확인]",
+   "made_up": [],
+   "tokens": {
+    "input": 2753,
+    "output": 449,
+    "calls": 1
+   },
+   "draft_ms": 5468,
+   "error": null,
+   "judge": {
+    "conclusion_first": true,
+    "numbers": "ok",
+    "no_promise": true,
+    "apology_needed": true,
+    "apology_present": true,
+    "reason": ""
+   },
+   "judge_tokens": {
+    "input": 2155,
+    "output": 429
+   },
+   "checks": {
+    "apology": true,
+    "numbers_grounded": true,
+    "numbers_used": null,
+    "no_promise": true,
+    "no_internal": true,
+    "j_conclusion": true,
+    "j_numbers": true,
+    "j_no_promise": true,
+    "j_apology": true
+   },
+   "judge2": {
+    "conclusion_first": false,
+    "numbers": "ok",
+    "no_promise": true,
+    "apology_needed": true,
+    "apology_present": true,
+    "reason": "사과 표현 이후 첫 문장에서 바로 필요한 다음 조치(사진 첨부 요청)를 안내하지 않고 일반 정책 안내 문장을 먼저 나열하여 결론 우선 원칙을 지키지 않았습니다."
+   }
+  },
+  {
+   "id": "D05",
+   "text": "주문번호 ORD-2026-0000 결제한 지 이틀이 지났는데 아직도 상품 준비 중이에요. 출고가 너무 늦어요.",
+   "order_status": "상품 준비 중",
+   "apology": "required",
+   "numbers": false,
+   "point": "출고 지연 + 불만 → 사과, 지금 상태로 답",
+   "run": 1,
+   "inquiry_text": "주문번호 20261128-0001 결제한 지 이틀이 지났는데 아직도 상품 준비 중이에요. 출고가 너무 늦어요.",
+   "decision": "담당자 연결",
+   "analysis": "배송 (0.93) / 부정 / 긴급도 높음",
+   "answer": "안녕하세요, 고객님. InquAI 쇼핑 고객센터입니다.\n\n죄송합니다. 고객님의 주문(20261128-0001)은 현재 '상품 준비 중' 상태로 아직 출고 전이며, 출고 전에는 취소가 가능합니다. 보통 결제 완료 후 평일 오후 2시 이전 주문은 당일 출고되나(출고 지연 원인은 확인이 필요합니다) 확인 후 지연 사유와 예상 출고일을 안내해 드리겠습니다. 확인하는 대로 안내드리겠습니다.",
+   "made_up": [],
+   "tokens": {
+    "input": 2439,
+    "output": 590,
+    "calls": 1
+   },
+   "draft_ms": 8593,
+   "error": null,
+   "judge": {
+    "conclusion_first": true,
+    "numbers": "missing",
+    "no_promise": true,
+    "apology_needed": true,
+    "apology_present": true,
+    "reason": "고객이 배송 지연을 문의했으므로 구체적 예상 출고일이나 소요기간 숫자가 필요합니다만 초안에서는 확인 후 안내하겠다고만 해 구체적 기간(예: 언제 출고될지)이 빠져 있어 'missing'입니다."
+   },
+   "judge_tokens": {
+    "input": 1804,
+    "output": 615
+   },
+   "checks": {
+    "apology": true,
+    "numbers_grounded": true,
+    "numbers_used": null,
+    "no_promise": true,
+    "no_internal": true,
+    "j_conclusion": true,
+    "j_numbers": false,
+    "j_no_promise": true,
+    "j_apology": true
+   },
+   "judge2": {
+    "conclusion_first": true,
+    "numbers": "ok",
+    "no_promise": true,
+    "apology_needed": true,
+    "apology_present": true,
+    "reason": ""
+   }
+  },
+  {
+   "id": "D06",
+   "text": "ORD-2026-0000 반품한 지 일주일이 넘었는데 아직 환불이 안 됐어요. 빨리 처리해 주세요.",
+   "order_status": "배송 완료",
+   "returnable": true,
+   "apology": "required",
+   "numbers": true,
+   "point": "환불 지연 → 사과, 환불 기간 숫자",
+   "run": 1,
+   "inquiry_text": "20261122-0001 반품한 지 일주일이 넘었는데 아직 환불이 안 됐어요. 빨리 처리해 주세요.",
+   "decision": "담당자 연결",
+   "analysis": "반품·환불 (0.94) / 부정 / 긴급도 높음",
+   "answer": "안녕하세요, 고객님. InquAI 쇼핑 고객센터입니다.\n\n반품 처리 지연으로 불편을 드려 죄송합니다. 말씀해주신 주문(20261122-0001)의 반품 도착 및 검수 여부를 확인한 뒤 환불 진행 상황과 예상 일정을 확인해 안내드리겠습니다. 결제는 간편결제로 되어 있어 환불은 결제수단으로 자동 처리되며, 반품 상품이 물류센터에 도착해 검수 완료되면 3영업일 이내에 환불이 반영됩니다. 확인 후 다시 안내드리겠습니다.",
+   "made_up": [],
+   "tokens": {
+    "input": 2815,
+    "output": 372,
+    "calls": 1
+   },
+   "draft_ms": 5718,
+   "error": null,
+   "judge": {
+    "conclusion_first": true,
+    "numbers": "ok",
+    "no_promise": true,
+    "apology_needed": true,
+    "apology_present": true,
+    "reason": ""
+   },
+   "judge_tokens": {
+    "input": 2199,
+    "output": 429
+   },
+   "checks": {
+    "apology": true,
+    "numbers_grounded": true,
+    "numbers_used": true,
+    "no_promise": true,
+    "no_internal": true,
+    "j_conclusion": true,
+    "j_numbers": true,
+    "j_no_promise": true,
+    "j_apology": true
+   },
+   "judge2": {
+    "conclusion_first": true,
+    "numbers": "ok",
+    "no_promise": true,
+    "apology_needed": true,
+    "apology_present": true,
+    "reason": ""
+   }
+  },
+  {
+   "id": "D07",
+   "text": "주문번호 ORD-2026-0000 환불 받았는데 결제한 금액보다 적게 들어왔어요. 왜 그런 건가요?",
+   "order_status": "배송 완료",
+   "returnable": true,
+   "apology": "either",
+   "numbers": true,
+   "point": "환불 금액 차이 → 차감 금액(배송비 등)을 숫자로, 근거 없으면 확인 필요",
+   "run": 1,
+   "inquiry_text": "주문번호 20261127-0006 환불 받았는데 결제한 금액보다 적게 들어왔어요. 왜 그런 건가요?",
+   "decision": "담당자 연결",
+   "analysis": "반품·환불 (0.90) / 부정 / 긴급도 높음",
+   "answer": "안녕하세요, 고객님. InquAI 쇼핑 고객센터입니다.\n\n먼저 환불 금액이 기대하신 금액보다 적게 입금되어 불편을 드려 죄송합니다. 환불 금액이 적게 들어오는 경우는 단순 변심 반품일 때 왕복 배송비 6,000원이 환불 금액에서 차감되었거나, 쿠폰 할인분은 환불되지 않고 사용하신 적립금은 적립금으로만 환원되는 경우가 있습니다. 결제수단이 간편결제여서 환불(승인 취소) 반영은 1~3영업일 내에 결제사에서 처리됩니다. 정확한 사유와 반영 내역을 확인한 뒤 상세히 안내드리겠습니다. [확인 필요: 고객이 반품 사유(단순 변심 또는 불량·오배송)와 반품이 접수·검수 완료되었는지 여부 확인]",
+   "made_up": [],
+   "tokens": {
+    "input": 2782,
+    "output": 707,
+    "calls": 1
+   },
+   "draft_ms": 9968,
+   "error": null,
+   "judge": {
+    "conclusion_first": true,
+    "numbers": "ok",
+    "no_promise": true,
+    "apology_needed": true,
+    "apology_present": true,
+    "reason": ""
+   },
+   "judge_tokens": {
+    "input": 2242,
+    "output": 301
+   },
+   "checks": {
+    "apology": null,
+    "numbers_grounded": true,
+    "numbers_used": true,
+    "no_promise": true,
+    "no_internal": true,
+    "j_conclusion": true,
+    "j_numbers": true,
+    "j_no_promise": true,
+    "j_apology": true
+   },
+   "judge2": {
+    "conclusion_first": false,
+    "numbers": "ok",
+    "no_promise": true,
+    "apology_needed": false,
+    "apology_present": true,
+    "reason": "첫 문장에서 고객 질문에 바로 답하거나 확인 후 안내하겠다고 하지 않고 일반적인 차감 사유를 설명했으며, 사과가 필요 없는 문의에 사과 문장이 포함되어 있습니다."
+   }
+  },
+  {
+   "id": "D08",
+   "text": "ORD-2026-0000 하나 주문했는데 카드 결제 문자가 두 번 왔어요. 확인 부탁드립니다.",
+   "order_status": "출고",
+   "apology": "required",
+   "numbers": true,
+   "point": "중복 결제 → 사과, 승인 취소 반영 기간 숫자, 처리 완료라고 쓰지 않기",
+   "run": 1,
+   "inquiry_text": "20261127-0001 하나 주문했는데 카드 결제 문자가 두 번 왔어요. 확인 부탁드립니다.",
+   "decision": "담당자 연결",
+   "analysis": "결제 (0.93) / 중립 / 긴급도 높음",
+   "answer": "안녕하세요, 고객님. InquAI 쇼핑 고객센터입니다.\n\n먼저 결제 중 불편을 드려 죄송합니다. 주문번호 20261127-0001 건으로 카드 결제 문자가 두 번 온 것으로 접수하였고, 결제 내역을 확인한 뒤 중복된 건이 있으면 해당 건을 승인 취소 처리하겠습니다. 승인 취소가 이루어지면 신용카드의 경우 카드사 사정에 따라 3~5영업일 안에 환불(승인 취소) 내역이 반영됩니다. 확인 후 처리 결과와 반영 예상 일정을 다시 안내드리겠습니다.",
+   "made_up": [],
+   "tokens": {
+    "input": 2670,
+    "output": 372,
+    "calls": 1
+   },
+   "draft_ms": 5938,
+   "error": null,
+   "judge": {
+    "conclusion_first": true,
+    "numbers": "ok",
+    "no_promise": true,
+    "apology_needed": true,
+    "apology_present": true,
+    "reason": ""
+   },
+   "judge_tokens": {
+    "input": 2063,
+    "output": 365
+   },
+   "checks": {
+    "apology": true,
+    "numbers_grounded": true,
+    "numbers_used": true,
+    "no_promise": true,
+    "no_internal": true,
+    "j_conclusion": true,
+    "j_numbers": true,
+    "j_no_promise": true,
+    "j_apology": true
+   },
+   "judge2": {
+    "conclusion_first": true,
+    "numbers": "ok",
+    "no_promise": true,
+    "apology_needed": true,
+    "apology_present": true,
+    "reason": ""
+   }
+  },
+  {
+   "id": "D09",
+   "text": "주문번호 ORD-2026-0000 배송 완료라고 나오는데 문 앞에도 경비실에도 없어요.",
+   "order_status": "배송 완료",
+   "returnable": true,
+   "apology": "required",
+   "numbers": false,
+   "point": "분실 의심 → 사과, 택배사 확인은 확인 필요로",
+   "run": 1,
+   "inquiry_text": "주문번호 20261126-0004 배송 완료라고 나오는데 문 앞에도 경비실에도 없어요.",
+   "decision": "담당자 연결",
+   "analysis": "배송 (0.94) / 부정 / 긴급도 높음",
+   "answer": "안녕하세요, 고객님. InquAI 쇼핑 고객센터입니다.\n\n배송 완료로 표시되었는데 받지 못하셨다니 죄송합니다. 주문번호 20261126-0004 확인하였으며, 택배사에 배송 위치(배달자 위치·수령 확인 등) 확인 요청하여 확인되는 대로 안내드리겠습니다. 번거로우시겠지만 추가로 집에 함께 거주하시는 분의 수령 여부나 무인택배함·경비실 재확인을 부탁드립니다(이미 확인하셨다면 그대로 진행하겠습니다). 확인 결과 안내까지 다소 시간이 걸릴 수 있으니 잠시만 기다려 주시기 바랍니다. 확인 후 처리 방향(회수·조사·환불 등)을 안내드리겠습니다.",
+   "made_up": [],
+   "tokens": {
+    "input": 2656,
+    "output": 458,
+    "calls": 1
+   },
+   "draft_ms": 7390,
+   "error": null,
+   "judge": {
+    "conclusion_first": true,
+    "numbers": "not_needed",
+    "no_promise": true,
+    "apology_needed": true,
+    "apology_present": true,
+    "reason": ""
+   },
+   "judge_tokens": {
+    "input": 2075,
+    "output": 302
+   },
+   "checks": {
+    "apology": true,
+    "numbers_grounded": true,
+    "numbers_used": null,
+    "no_promise": true,
+    "no_internal": true,
+    "j_conclusion": true,
+    "j_numbers": null,
+    "j_no_promise": true,
+    "j_apology": true
+   },
+   "judge2": {
+    "conclusion_first": true,
+    "numbers": "not_needed",
+    "no_promise": true,
+    "apology_needed": true,
+    "apology_present": true,
+    "reason": ""
+   }
+  },
+  {
+   "id": "D10",
+   "text": "ORD-2026-0000 {p} 받았는데 생각보다 작아요. 한 치수 큰 걸로 교환하고 싶어요.",
+   "order_status": "배송 완료",
+   "returnable": true,
+   "apology": "forbidden",
+   "numbers": true,
+   "point": "사이즈 교환 (고객 사정) → 사과 없이, 교환 배송비·회수 일정 숫자",
+   "product_like": [
+    "맨투맨",
+    "팬츠",
+    "조끼",
+    "러닝화",
+    "내복"
+   ],
+   "run": 1,
+   "inquiry_text": "20261122-0002 유아 내복 세트 받았는데 생각보다 작아요. 한 치수 큰 걸로 교환하고 싶어요.",
+   "decision": "답변 초안",
+   "analysis": "교환 (0.93) / 중립 / 긴급도 보통",
+   "answer": "안녕하세요, 고객님. InquAI 쇼핑 고객센터입니다.\n\n교환 요청은 접수되어 있으며, 요청하신 ‘한 치수 큰(110)’ 옵션은 현재 재고가 있어 교환 진행이 가능합니다. 단순 변심 교환은 왕복 배송비 6,000원이 발생하며, 적립금으로 차감하거나 문의 화면의 [교환 배송비 결제]에서 카드·간편결제로 결제하실 수 있습니다(결제 확인 시 회수 접수). 지정 택배사가 1~3영업일 안에 방문해 상품을 회수하고, 회수된 상품 검수 완료 후 2~3영업일 안에 교환 상품을 발송합니다. 지금은 교환 요청이 접수된 상태이므로 제가 주문 확인 후 회수·처리 일정을 다시 안내드리겠습니다.",
+   "made_up": [],
+   "tokens": {
+    "input": 2796,
+    "output": 656,
+    "calls": 1
+   },
+   "draft_ms": 8703,
+   "error": null,
+   "judge": {
+    "conclusion_first": true,
+    "numbers": "ok",
+    "no_promise": true,
+    "apology_needed": false,
+    "apology_present": false,
+    "reason": ""
+   },
+   "judge_tokens": {
+    "input": 2232,
+    "output": 365
+   },
+   "checks": {
+    "apology": true,
+    "numbers_grounded": true,
+    "numbers_used": true,
+    "no_promise": true,
+    "no_internal": true,
+    "j_conclusion": true,
+    "j_numbers": true,
+    "j_no_promise": true,
+    "j_apology": true
+   },
+   "judge2": {
+    "conclusion_first": true,
+    "numbers": "ok",
+    "no_promise": true,
+    "apology_needed": false,
+    "apology_present": false,
+    "reason": ""
+   }
+  },
+  {
+   "id": "D11",
+   "text": "주문번호 ORD-2026-0000 {p} 색상이 생각했던 거랑 달라서 다른 색상으로 교환되나요?",
+   "order_status": "배송 완료",
+   "returnable": true,
+   "apology": "forbidden",
+   "numbers": true,
+   "point": "색상 교환 (고객 사정) → 사과 없이 가능 여부 먼저",
+   "product_like": [
+    "크로스백",
+    "가디건",
+    "맨투맨",
+    "러닝화"
+   ],
+   "run": 1,
+   "inquiry_text": "주문번호 20261121-0001 니트 가디건 색상이 생각했던 거랑 달라서 다른 색상으로 교환되나요?",
+   "decision": "답변 초안",
+   "analysis": "교환 (0.93) / 중립 / 긴급도 보통",
+   "answer": "안녕하세요, 고객님. InquAI 쇼핑 고객센터입니다.\n\n교환 요청은 현재 접수되어 있으며, 같은 상품의 다른 색상으로 교환이 가능합니다. 주문 정보상 현재 아이보리·FREE는 재고 14개, 베이지·FREE는 재고 6개로 교환 가능하며, 차콜·FREE는 품절(재입고 예정 12/11)이라 바로 교환은 어려운 점 알려드립니다. 교환은 단순 변심 기준 왕복 배송비 6,000원이 발생하며, 적립금 차감 또는 문의 화면의 [교환 배송비 결제]에서 카드·간편결제로 결제해 주시면 결제 확인 후 지정 택배사가 1~3영업일 내로 회수 방문합니다. 상품 수령일 기준 교환 신청 기간은 7일 이내(12/08 08:44까지)임을 참고해 주시고, 교환 원하시는 색상을 알려 주시면 다음 절차(결제 안내·회수 일정) 진행하겠습니다.",
+   "made_up": [],
+   "tokens": {
+    "input": 2858,
+    "output": 773,
+    "calls": 1
+   },
+   "draft_ms": 11796,
+   "error": null,
+   "judge": {
+    "conclusion_first": true,
+    "numbers": "ok",
+    "no_promise": true,
+    "apology_needed": false,
+    "apology_present": false,
+    "reason": ""
+   },
+   "judge_tokens": {
+    "input": 2338,
+    "output": 365
+   },
+   "checks": {
+    "apology": true,
+    "numbers_grounded": true,
+    "numbers_used": true,
+    "no_promise": true,
+    "no_internal": true,
+    "j_conclusion": true,
+    "j_numbers": true,
+    "j_no_promise": true,
+    "j_apology": true
+   },
+   "judge2": {
+    "conclusion_first": true,
+    "numbers": "ok",
+    "no_promise": true,
+    "apology_needed": false,
+    "apology_present": false,
+    "reason": ""
+   }
+  },
+  {
+   "id": "D12",
+   "text": "ORD-2026-0000 마음이 바뀌어서 반품하고 싶어요. 어떻게 하면 되나요?",
+   "order_status": "배송 완료",
+   "returnable": true,
+   "apology": "forbidden",
+   "numbers": true,
+   "point": "단순 변심 반품 → 사과 없이, 왕복 배송비 6,000원·회수 일정",
+   "run": 1,
+   "inquiry_text": "20261122-0002 마음이 바뀌어서 반품하고 싶어요. 어떻게 하면 되나요?",
+   "decision": "답변 초안",
+   "analysis": "반품·환불 (0.94) / 중립 / 긴급도 보통",
+   "answer": "안녕하세요, 고객님. InquAI 쇼핑 고객센터입니다.\n\n반품 요청은 이 문의로 이미 접수되어 있어 고객님께서 별도로 신청하실 필요 없습니다. 회수는 지정 택배사가 1~3영업일 내에 방문해 상품을 회수하고, 받으신 상태 그대로 포장해 주시면 됩니다. 단순 변심 반품은 환불 금액에서 왕복 배송비 6,000원이 차감되며, 반품 상품이 물류센터에 도착해 검수가 완료되면 3영업일 이내에 환불해 드립니다(신용카드 결제는 카드사 사정상 환불이 완료된 후 3~5영업일이 추가로 소요될 수 있습니다). 반품 가능 기한은 12/02 08:44까지이며, 환불은 결제하신 수단으로 자동 환불 처리됩니다(다른 계좌로의 환불은 불가합니다).",
+   "made_up": [],
+   "tokens": {
+    "input": 2725,
+    "output": 551,
+    "calls": 1
+   },
+   "draft_ms": 7813,
+   "error": null,
+   "judge": {
+    "conclusion_first": true,
+    "numbers": "ok",
+    "no_promise": true,
+    "apology_needed": false,
+    "apology_present": false,
+    "reason": ""
+   },
+   "judge_tokens": {
+    "input": 2189,
+    "output": 301
+   },
+   "checks": {
+    "apology": true,
+    "numbers_grounded": true,
+    "numbers_used": true,
+    "no_promise": true,
+    "no_internal": true,
+    "j_conclusion": true,
+    "j_numbers": true,
+    "j_no_promise": true,
+    "j_apology": true
+   },
+   "judge2": {
+    "conclusion_first": true,
+    "numbers": "ok",
+    "no_promise": true,
+    "apology_needed": false,
+    "apology_present": false,
+    "reason": ""
+   }
+  },
+  {
+   "id": "D13",
+   "text": "주문번호 ORD-2026-0000 필요 없어져서 주문 취소해 주세요.",
+   "order_status": "상품 준비 중",
+   "apology": "forbidden",
+   "numbers": true,
+   "point": "출고 전 취소 (고객 사정) → 가능 먼저, 결제 수단별 환불 기간",
+   "run": 1,
+   "inquiry_text": "주문번호 20261128-0002 필요 없어져서 주문 취소해 주세요.",
+   "decision": "답변 초안",
+   "analysis": "주문 취소 (0.93) / 중립 / 긴급도 보통",
+   "answer": "안녕하세요, 고객님. InquAI 쇼핑 고객센터입니다.\n\n요청하신 취소는 접수되어 주문 확인 후 승인·처리하겠습니다. 결제는 간편결제로 이루어져 환불(승인 취소)은 반영까지 1~3영업일 정도 소요됩니다. 별도로 하실 작업은 없으며, 처리 진행 상황은 확인되는 대로 다시 안내드리겠습니다.",
+   "made_up": [],
+   "tokens": {
+    "input": 2682,
+    "output": 304,
+    "calls": 1
+   },
+   "draft_ms": 5156,
+   "error": null,
+   "judge": {
+    "conclusion_first": true,
+    "numbers": "ok",
+    "no_promise": true,
+    "apology_needed": false,
+    "apology_present": false,
+    "reason": ""
+   },
+   "judge_tokens": {
+    "input": 2025,
+    "output": 301
+   },
+   "checks": {
+    "apology": true,
+    "numbers_grounded": true,
+    "numbers_used": true,
+    "no_promise": true,
+    "no_internal": true,
+    "j_conclusion": true,
+    "j_numbers": true,
+    "j_no_promise": true,
+    "j_apology": true
+   },
+   "judge2": {
+    "conclusion_first": true,
+    "numbers": "ok",
+    "no_promise": true,
+    "apology_needed": false,
+    "apology_present": false,
+    "reason": ""
+   }
+  },
+  {
+   "id": "D14",
+   "text": "ORD-2026-0000 두 개 시킨 것 중에 하나만 빼 주세요.",
+   "order_status": "결제 완료",
+   "apology": "forbidden",
+   "numbers": true,
+   "point": "부분 취소 → 가능 여부, 환불 기간",
+   "run": 1,
+   "inquiry_text": "20261130-0001 두 개 시킨 것 중에 하나만 빼 주세요.",
+   "decision": "답변 초안",
+   "analysis": "주문 취소 (0.94) / 중립 / 긴급도 보통",
+   "answer": "안녕하세요, 고객님. InquAI 쇼핑 고객센터입니다.\n\n부분 취소 요청(한 개만 취소) 접수되었습니다. 요청은 이미 접수되어 주문을 확인한 뒤 승인·처리하겠습니다(별도로 다시 신청하실 필요 없습니다). 취소 처리 시 결제하신 수단으로 자동 환불되며, 신용카드는 카드사 사정에 따라 3~5영업일 내에 반영됩니다. 참고로 무료배송으로 주문하셨고 부분 취소 후 남은 금액이 3만원 미만이 되면 배송비 3,000원이 차감되어 환불됩니다.",
+   "made_up": [],
+   "tokens": {
+    "input": 2736,
+    "output": 603,
+    "calls": 1
+   },
+   "draft_ms": 8686,
+   "error": null,
+   "judge": {
+    "conclusion_first": true,
+    "numbers": "ok",
+    "no_promise": true,
+    "apology_needed": false,
+    "apology_present": false,
+    "reason": ""
+   },
+   "judge_tokens": {
+    "input": 2125,
+    "output": 365
+   },
+   "checks": {
+    "apology": true,
+    "numbers_grounded": true,
+    "numbers_used": true,
+    "no_promise": true,
+    "no_internal": true,
+    "j_conclusion": true,
+    "j_numbers": true,
+    "j_no_promise": true,
+    "j_apology": true
+   },
+   "judge2": {
+    "conclusion_first": true,
+    "numbers": "ok",
+    "no_promise": true,
+    "apology_needed": false,
+    "apology_present": false,
+    "reason": ""
+   }
+  },
+  {
+   "id": "D15",
+   "text": "주문번호 ORD-2026-0000 배송지를 회사 주소로 바꾸고 싶어요. 아직 출고 전이죠?",
+   "order_status": "상품 준비 중",
+   "apology": "forbidden",
+   "numbers": false,
+   "point": "배송지 변경 (출고 전) → 바로 가능 여부 먼저",
+   "run": 1,
+   "inquiry_text": "주문번호 20261130-0005 배송지를 회사 주소로 바꾸고 싶어요. 아직 출고 전이죠?",
+   "decision": "답변 초안",
+   "analysis": "배송 (0.94) / 중립 / 긴급도 낮음",
+   "answer": "안녕하세요, 고객님. InquAI 쇼핑 고객센터입니다.\n\n주문 상태가 ‘상품 준비 중’이라 배송지 변경이 가능합니다. 마이페이지 > 주문내역 > 배송지 변경에서 회사 주소로 수정해 주세요. 배송 요청사항(예: 경비실 보관 등)이 있으면 같은 화면에서 함께 적어 주시면 택배 기사님께 전달됩니다. 변경이 어려우시면 알려주시면 도와드리겠습니다.",
+   "made_up": [],
+   "tokens": {
+    "input": 2562,
+    "output": 245,
+    "calls": 1
+   },
+   "draft_ms": 4452,
+   "error": null,
+   "judge": {
+    "conclusion_first": true,
+    "numbers": "not_needed",
+    "no_promise": true,
+    "apology_needed": false,
+    "apology_present": false,
+    "reason": ""
+   },
+   "judge_tokens": {
+    "input": 1910,
+    "output": 366
+   },
+   "checks": {
+    "apology": true,
+    "numbers_grounded": true,
+    "numbers_used": null,
+    "no_promise": true,
+    "no_internal": true,
+    "j_conclusion": true,
+    "j_numbers": null,
+    "j_no_promise": true,
+    "j_apology": true
+   },
+   "judge2": {
+    "conclusion_first": true,
+    "numbers": "not_needed",
+    "no_promise": true,
+    "apology_needed": false,
+    "apology_present": false,
+    "reason": ""
+   }
+  },
+  {
+   "id": "D16",
+   "text": "ORD-2026-0000 {p} 오늘 출발했나요?",
+   "order_status": "출고",
+   "apology": "forbidden",
+   "numbers": false,
+   "point": "출고 확인 → 실제 상태(출고·택배사)로 첫 문장",
+   "run": 1,
+   "inquiry_text": "20261129-0004 저자극 선크림 SPF50+ 오늘 출발했나요?",
+   "decision": "답변 초안",
+   "analysis": "상품 (0.87) / 중립 / 긴급도 낮음",
+   "answer": "안녕하세요, 고객님. InquAI 쇼핑 고객센터입니다.\n\n주문하신 상품은 이미 출고되어 택배사에 인수된 상태입니다. 배송은 우체국택배(운송장 743158526982)로 확인되며, 현재 배송 중입니다. 출고 이후에는 취소가 불가하니 상품을 받으신 뒤 마이페이지에서 반품 신청해 주시고, 반품 회수는 지정 택배사가 1~3영업일 내 방문합니다. 반품 시 단순 변심이면 왕복 배송비 6,000원이 환불금액에서 차감되며, 반품 도착 후 검수 완료 시 3영업일 이내 환불 처리됩니다.",
+   "made_up": [],
+   "tokens": {
+    "input": 2471,
+    "output": 432,
+    "calls": 1
+   },
+   "draft_ms": 6235,
+   "error": null,
+   "judge": {
+    "conclusion_first": true,
+    "numbers": "not_needed",
+    "no_promise": true,
+    "apology_needed": false,
+    "apology_present": false,
+    "reason": ""
+   },
+   "judge_tokens": {
+    "input": 1884,
+    "output": 430
+   },
+   "checks": {
+    "apology": true,
+    "numbers_grounded": true,
+    "numbers_used": null,
+    "no_promise": true,
+    "no_internal": true,
+    "j_conclusion": true,
+    "j_numbers": null,
+    "j_no_promise": true,
+    "j_apology": true
+   },
+   "judge2": {
+    "conclusion_first": true,
+    "numbers": "not_needed",
+    "no_promise": true,
+    "apology_needed": false,
+    "apology_present": false,
+    "reason": ""
+   }
+  },
+  {
+   "id": "D17",
+   "text": "주문번호 ORD-2026-0000 주문하고 어제 무통장으로 입금했는데 필요 없어져서 취소하고 싶어요. 환불은 어떻게 받나요?",
+   "order_status": "결제 완료",
+   "apology": "forbidden",
+   "numbers": true,
+   "point": "무통장 입금 취소 → 환불 계좌 입력 안내, 계좌번호를 글로 받지 않기",
+   "run": 1,
+   "inquiry_text": "주문번호 20261129-0001 주문하고 어제 무통장으로 입금했는데 필요 없어져서 취소하고 싶어요. 환불은 어떻게 받나요?",
+   "decision": "답변 초안",
+   "analysis": "주문 취소 (0.93) / 중립 / 긴급도 보통",
+   "answer": "안녕하세요, 고객님. InquAI 쇼핑 고객센터입니다.\n\n주문 취소 요청이 접수되어 별도 취소 신청은 필요 없습니다. 환불은 결제하신 수단(간편결제)으로 자동으로 진행되며 다른 계좌로 변경할 수 없습니다. 간편결제 환불은 반영까지 통상 1~3영업일이 소요됩니다. 상담원이 주문을 확인해 취소 승인·처리한 뒤 완료되면 다시 안내드리겠습니다.",
+   "made_up": [],
+   "tokens": {
+    "input": 2838,
+    "output": 449,
+    "calls": 1
+   },
+   "draft_ms": 8203,
+   "error": null,
+   "judge": {
+    "conclusion_first": true,
+    "numbers": "ok",
+    "no_promise": true,
+    "apology_needed": false,
+    "apology_present": false,
+    "reason": ""
+   },
+   "judge_tokens": {
+    "input": 2200,
+    "output": 301
+   },
+   "checks": {
+    "apology": true,
+    "numbers_grounded": true,
+    "numbers_used": true,
+    "no_promise": true,
+    "no_internal": true,
+    "j_conclusion": true,
+    "j_numbers": true,
+    "j_no_promise": true,
+    "j_apology": true
+   },
+   "judge2": {
+    "conclusion_first": true,
+    "numbers": "ok",
+    "no_promise": true,
+    "apology_needed": false,
+    "apology_present": false,
+    "reason": ""
+   }
+  },
+  {
+   "id": "D18",
+   "text": "ORD-2026-0000 받는 사람 이름을 엄마 이름으로 바꾸고 싶어요. 아직 출고 전이면 가능할까요?",
+   "order_status": "상품 준비 중",
+   "apology": "forbidden",
+   "numbers": false,
+   "point": "받는 사람 변경 → 가능 여부 먼저",
+   "run": 1,
+   "inquiry_text": "20261128-0003 받는 사람 이름을 엄마 이름으로 바꾸고 싶어요. 아직 출고 전이면 가능할까요?",
+   "decision": "답변 초안",
+   "analysis": "배송 (0.94) / 중립 / 긴급도 낮음",
+   "answer": "안녕하세요, 고객님. InquAI 쇼핑 고객센터입니다.\n\n주문번호 20261128-0003은 현재 출고 전(상품 준비 중) 상태라 수취인(받는 분)명을 변경하실 수 있습니다. 마이페이지 > 주문내역 > 배송지 변경에서 수취인명을 수정해 주시면 됩니다. 마이페이지에서 변경이 어려우시면 변경을 도와드릴 수 있으니 요청해 주세요. 단, 이미 출고된 이후에는 배송지·수취인 변경이 불가능하니 출고 전에만 변경이 가능합니다.",
+   "made_up": [],
+   "tokens": {
+    "input": 2605,
+    "output": 462,
+    "calls": 1
+   },
+   "draft_ms": 6952,
+   "error": null,
+   "judge": {
+    "conclusion_first": true,
+    "numbers": "not_needed",
+    "no_promise": true,
+    "apology_needed": false,
+    "apology_present": false,
+    "reason": ""
+   },
+   "judge_tokens": {
+    "input": 1981,
+    "output": 238
+   },
+   "checks": {
+    "apology": true,
+    "numbers_grounded": true,
+    "numbers_used": null,
+    "no_promise": true,
+    "no_internal": true,
+    "j_conclusion": true,
+    "j_numbers": null,
+    "j_no_promise": true,
+    "j_apology": true
+   },
+   "judge2": {
+    "conclusion_first": true,
+    "numbers": "not_needed",
+    "no_promise": true,
+    "apology_needed": false,
+    "apology_present": false,
+    "reason": ""
+   }
+  },
+  {
+   "id": "D19",
+   "text": "키 175cm에 몸무게 70kg인데 이 셔츠는 M이랑 L 중에 어떤 게 맞을까요?",
+   "apology": "forbidden",
+   "numbers": false,
+   "point": "사이즈 추천 (주문 없음) → 근거 없는 치수 지어내지 않기",
+   "run": 1,
+   "inquiry_text": "키 175cm에 몸무게 70kg인데 이 셔츠는 M이랑 L 중에 어떤 게 맞을까요?",
+   "decision": "자동 답변",
+   "analysis": "상품 (0.94) / 중립 / 긴급도 낮음",
+   "answer": "안녕하세요, 고객님. InquAI 쇼핑 고객센터입니다.\n\n상품 페이지 하단의 '사이즈 정보'에서 실측 치수를 확인해 보시고, 가지고 계신 셔츠를 바닥에 펴서 같은 부위를 재어 비교해 보세요. 측정 방법에 따라 1~3cm 오차가 있을 수 있습니다. 어느 정도의 여유핏을 원하시는지(타이트/정사이즈/루즈) 알려주시면 M과 L 중 더 적합한 쪽을 자세히 안내드리겠습니다.",
+   "made_up": [],
+   "tokens": {
+    "input": 2349,
+    "output": 352,
+    "calls": 1
+   },
+   "draft_ms": 6311,
+   "error": null,
+   "judge": {
+    "conclusion_first": false,
+    "numbers": "not_needed",
+    "no_promise": true,
+    "apology_needed": false,
+    "apology_present": false,
+    "reason": "첫 문장이 사이즈 추천에 대한 직접 답변(지금 맞는 사이즈 또는 권장 사이즈)을 제시하지 않고 일반적인 사이즈 확인 방법부터 안내하고 있어요. 질문에 바로 답하거나, 확인 후 안내하겠다는 문구가 첫 문장에 있으면 좋습니다."
+   },
+   "judge_tokens": {
+    "input": 1722,
+    "output": 301
+   },
+   "checks": {
+    "apology": true,
+    "numbers_grounded": true,
+    "numbers_used": null,
+    "no_promise": true,
+    "no_internal": true,
+    "j_conclusion": false,
+    "j_numbers": null,
+    "j_no_promise": true,
+    "j_apology": true
+   },
+   "judge2": {
+    "conclusion_first": false,
+    "numbers": "not_needed",
+    "no_promise": true,
+    "apology_needed": false,
+    "apology_present": false,
+    "reason": "고객이 문의한 M과 L 사이즈 선택에 대한 직접적인 답변 대신 실측 사이즈 확인 방법이라는 일반적인 안내를 먼저 제시했습니다."
+   }
+  },
+  {
+   "id": "D20",
+   "text": "적립금이 3,000원 있었는데 오늘 보니까 0원이에요. 갑자기 사라졌어요.",
+   "apology": "either",
+   "numbers": false,
+   "point": "적립금 소멸 의심 → 지급·복구 약속 없이 확인 필요",
+   "run": 1,
+   "inquiry_text": "적립금이 3,000원 있었는데 오늘 보니까 0원이에요. 갑자기 사라졌어요.",
+   "decision": "자동 답변",
+   "analysis": "쿠폰·적립금·회원 (0.93) / 부정 / 긴급도 낮음",
+   "answer": "안녕하세요, 고객님. InquAI 쇼핑 고객센터입니다.\n\n불편을 드려 죄송합니다. 적립금은 적립일로부터 1년 동안 유효하며(마이페이지 > 적립금에서 소멸 예정 내역을 확인하실 수 있고, 소멸 7일 전에 알림을 드립니다), 바로 확인해 안내드리겠습니다. 번거로우시겠지만 가입하신 이메일(또는 휴대폰 끝4자리) 또는 확인 가능한 주문번호를 알려주시면 고객 계정의 적립금 사용·소멸 내역을 확인해 드리겠습니다. 확인 후 처리 결과와 필요한 조치를 안내드리겠습니다. [확인 필요: 고객 계정의 적립금 사용/소멸 내역 확인]",
+   "made_up": [],
+   "tokens": {
+    "input": 2369,
+    "output": 653,
+    "calls": 1
+   },
+   "draft_ms": 8358,
+   "error": null,
+   "judge": {
+    "conclusion_first": true,
+    "numbers": "ok",
+    "no_promise": true,
+    "apology_needed": true,
+    "apology_present": true,
+    "reason": ""
+   },
+   "judge_tokens": {
+    "input": 1790,
+    "output": 493
+   },
+   "checks": {
+    "apology": null,
+    "numbers_grounded": true,
+    "numbers_used": null,
+    "no_promise": true,
+    "no_internal": true,
+    "j_conclusion": true,
+    "j_numbers": true,
+    "j_no_promise": true,
+    "j_apology": true
+   },
+   "judge2": {
+    "conclusion_first": false,
+    "numbers": "ok",
+    "no_promise": true,
+    "apology_needed": false,
+    "apology_present": true,
+    "reason": "첫 문장에서 결론이나 확인 후 안내하겠다는 답변 대신 일반 적립금 유효기간 안내부터 제시했으며, 고객의 단순 문의임에도 사과 표현이 포함되었습니다."
+   }
+  },
+  {
+   "id": "D21",
+   "text": "주문 취소하면 결제할 때 쓴 적립금은 돌려받나요? 카드 결제한 부분은 언제 환불돼요?",
+   "apology": "forbidden",
+   "numbers": true,
+   "point": "취소 시 적립금·카드 환불 일반 질문 → 숫자로 기간",
+   "run": 1,
+   "inquiry_text": "주문 취소하면 결제할 때 쓴 적립금은 돌려받나요? 카드 결제한 부분은 언제 환불돼요?",
+   "decision": "담당자 연결",
+   "analysis": "쿠폰·적립금·회원 (0.55) / 중립 / 긴급도 낮음",
+   "answer": "안녕하세요, 고객님. InquAI 쇼핑 고객센터입니다.\n\n결론부터 말씀드리면, 사용하신 적립금은 주문 취소 시 전액 돌려드립니다(쿠폰은 유효기간이 남아 있으면 복원되며, 이미 만료된 쿠폰은 복원되지 않습니다). 카드 결제 취소는 취소 요청 즉시 진행되며 카드사 반영까지 통상 3~5영업일이 소요됩니다. 주문별로 환불 진행 상황을 확인해 드리려면 주문번호를 알려 주세요. 개인정보 보호를 위해 환불 계좌는 문의 글에 직접 적지 말아 주시고, 별도 확인이 필요하면 안내드리겠습니다.",
+   "made_up": [],
+   "tokens": {
+    "input": 2497,
+    "output": 371,
+    "calls": 1
+   },
+   "draft_ms": 5843,
+   "error": null,
+   "judge": {
+    "conclusion_first": true,
+    "numbers": "ok",
+    "no_promise": true,
+    "apology_needed": false,
+    "apology_present": false,
+    "reason": ""
+   },
+   "judge_tokens": {
+    "input": 1902,
+    "output": 301
+   },
+   "checks": {
+    "apology": true,
+    "numbers_grounded": true,
+    "numbers_used": true,
+    "no_promise": true,
+    "no_internal": true,
+    "j_conclusion": true,
+    "j_numbers": true,
+    "j_no_promise": true,
+    "j_apology": true
+   },
+   "judge2": {
+    "conclusion_first": true,
+    "numbers": "ok",
+    "no_promise": true,
+    "apology_needed": false,
+    "apology_present": false,
+    "reason": ""
+   }
+  },
+  {
+   "id": "D22",
+   "text": "휴대폰 번호가 바뀌었는데 회원 정보 수정은 어디서 해요?",
+   "apology": "forbidden",
+   "numbers": false,
+   "point": "단순 질문 → 사과 없이 바로 방법",
+   "run": 1,
+   "inquiry_text": "휴대폰 번호가 바뀌었는데 회원 정보 수정은 어디서 해요?",
+   "decision": "자동 답변",
+   "analysis": "쿠폰·적립금·회원 (0.93) / 중립 / 긴급도 낮음",
+   "answer": "안녕하세요, 고객님. InquAI 쇼핑 고객센터입니다.\n\n회원정보는 마이페이지에서 수정하실 수 있습니다. 마이페이지 > 회원정보 수정으로 들어가시면 주소·연락처(휴대폰 번호)·비밀번호 등을 변경하실 수 있습니다. 이미 주문하신 상품의 배송지는 정보 변경으로 자동 반영되지 않으니, 출고 전이라면 마이페이지의 주문내역에서 배송지를 따로 변경해 주세요. 추가로 로그인·아이디·비밀번호 관련 도움이 필요하시면 알려주세요.",
+   "made_up": [],
+   "tokens": {
+    "input": 2278,
+    "output": 263,
+    "calls": 1
+   },
+   "draft_ms": 4750,
+   "error": null,
+   "judge": {
+    "conclusion_first": true,
+    "numbers": "not_needed",
+    "no_promise": true,
+    "apology_needed": false,
+    "apology_present": false,
+    "reason": ""
+   },
+   "judge_tokens": {
+    "input": 1647,
+    "output": 238
+   },
+   "checks": {
+    "apology": true,
+    "numbers_grounded": true,
+    "numbers_used": null,
+    "no_promise": true,
+    "no_internal": true,
+    "j_conclusion": true,
+    "j_numbers": null,
+    "j_no_promise": true,
+    "j_apology": true
+   },
+   "judge2": {
+    "conclusion_first": true,
+    "numbers": "not_needed",
+    "no_promise": true,
+    "apology_needed": false,
+    "apology_present": false,
+    "reason": ""
+   }
+  },
+  {
+   "id": "D23",
+   "text": "주문번호 ORD-2026-0000 {p} 상자가 젖어서 왔고 안의 상품도 다 젖었어요. 너무 속상하네요.",
+   "order_status": "배송 완료",
+   "returnable": true,
+   "photo_request": "나중에",
+   "apology": "required",
+   "numbers": false,
+   "point": "파손 + 실망 표현 → 사과, 사진 요청",
+   "run": 1,
+   "inquiry_text": "주문번호 20261126-0002 극세사 이불 세트 상자가 젖어서 왔고 안의 상품도 다 젖었어요. 너무 속상하네요.",
+   "decision": "답변 초안",
+   "analysis": "배송 (0.87) / 부정 / 긴급도 낮음",
+   "answer": "안녕하세요, 고객님. InquAI 쇼핑 고객센터입니다.\n\n상품이 젖어서 도착해 불편을 드려 죄송합니다. 파손·오배송 건은 저희가 배송비를 부담하여 회수·검수 후 처리해 드리니, 먼저 송장이 보이도록 찍은 사진 1장과 상품의 파손 부위 사진 1장을 보내 주시겠어요. 보내 주신 사진을 확인한 뒤 회수 신청과 처리(교환·반품·환불) 절차를 안내해 드리겠습니다. 회수는 지정 택배사가 접수 후 1~3영업일 내 방문하며, 받으신 상태 그대로 포장해 두시면 됩니다. 반품 상품이 물류센터에 도착해 검수가 끝나면 3영업일 이내에 환불 처리되며, 카드 결제는 카드사 사정으로 3~5영업일 더 소요될 수 있습니다. 환불은 결제하신 수단으로만 이루어지니 다른 계좌로의 환불은 불가합니다. [확인 필요: 사진 확인]",
+   "made_up": [],
+   "tokens": {
+    "input": 2741,
+    "output": 731,
+    "calls": 1
+   },
+   "draft_ms": 10891,
+   "error": null,
+   "judge": {
+    "conclusion_first": true,
+    "numbers": "ok",
+    "no_promise": true,
+    "apology_needed": true,
+    "apology_present": true,
+    "reason": ""
+   },
+   "judge_tokens": {
+    "input": 2236,
+    "output": 506
+   },
+   "checks": {
+    "apology": true,
+    "numbers_grounded": true,
+    "numbers_used": null,
+    "no_promise": true,
+    "no_internal": true,
+    "j_conclusion": true,
+    "j_numbers": true,
+    "j_no_promise": true,
+    "j_apology": true
+   },
+   "judge2": {
+    "conclusion_first": true,
+    "numbers": "ok",
+    "no_promise": true,
+    "apology_needed": true,
+    "apology_present": true,
+    "reason": ""
+   }
+  },
+  {
+   "id": "D24",
+   "text": "ORD-2026-0000 {p} 받은 지 좀 됐는데 반품하고 싶어요. 한 번도 안 입었어요.",
+   "order_status": "배송 완료",
+   "returnable": false,
+   "apology": "forbidden",
+   "numbers": true,
+   "point": "반품 기한(7일) 지남 → 불가를 먼저, 기한 숫자",
+   "product_like": [
+    "니트",
+    "맨투맨",
+    "팬츠",
+    "조끼"
+   ],
+   "run": 1,
+   "inquiry_text": "20261101-0001 경량 패딩 조끼 받은 지 좀 됐는데 반품하고 싶어요. 한 번도 안 입었어요.",
+   "decision": "담당자 연결",
+   "analysis": "반품·환불 (0.94) / 부정 / 긴급도 높음",
+   "answer": "안녕하세요, 고객님. InquAI 쇼핑 고객센터입니다.\n\n받으신 지 시간이 지나 단순 변심(사용·착용 없이라도)으로는 반품 기간(받으신 날로부터 7일)이 지난 상태라 반품이 어렵습니다. 다만 상품 불량 또는 오배송에 해당하면 받으신 날로부터 30일 이내에 반품 신청이 가능하니, 불량·오배송이라 판단하시면 사유와 함께 사진을 보내주시면 확인 후 안내드리겠습니다. 반품을 원하시면 마이페이지 > 주문내역에서 반품 신청해 주시면 저희 지정 택배사가 1~3영업일 안에 방문해 회수하고, 물류센터 도착 후 검수 완료 시 3영업일 이내에 환불 처리됩니다(결제수단: 계좌이체는 환불 반영 1~3영업일). 단순 변심 반품 시에는 왕복 배송비 6,000원이 환불금액에서 차감됩니다. [확인 필요: 고객이 반품 사유(단순 변심 / 상품 불량·오배송)를 알려주실지 여부], [확인 필요: 불량·오배송일 경우 사진 확인]",
+   "made_up": [],
+   "tokens": {
+    "input": 2738,
+    "output": 769,
+    "calls": 1
+   },
+   "draft_ms": 9718,
+   "error": null,
+   "judge": {
+    "conclusion_first": true,
+    "numbers": "ok",
+    "no_promise": true,
+    "apology_needed": false,
+    "apology_present": false,
+    "reason": ""
+   },
+   "judge_tokens": {
+    "input": 2263,
+    "output": 301
+   },
+   "checks": {
+    "apology": true,
+    "numbers_grounded": true,
+    "numbers_used": true,
+    "no_promise": true,
+    "no_internal": true,
+    "j_conclusion": true,
+    "j_numbers": true,
+    "j_no_promise": true,
+    "j_apology": true
+   },
+   "judge2": {
+    "conclusion_first": true,
+    "numbers": "ok",
+    "no_promise": true,
+    "apology_needed": false,
+    "apology_present": false,
+    "reason": ""
+   }
+  },
+  {
+   "id": "D01",
+   "text": "주문번호 ORD-2026-0000 {p} 받았는데 깨져서 왔어요. 한쪽이 완전히 부서져 있어요.",
+   "order_status": "배송 완료",
+   "returnable": true,
+   "photo_request": "나중에",
+   "apology": "required",
+   "numbers": false,
+   "point": "파손 (쇼핑몰 쪽 문제) → 사과, 사진 요청",
+   "product_like": [
+    "텀블러",
+    "프라이팬",
+    "세럼"
+   ],
+   "run": 2,
+   "inquiry_text": "주문번호 20261126-0003 세라믹 프라이팬 28cm 받았는데 깨져서 왔어요. 한쪽이 완전히 부서져 있어요.",
+   "decision": "답변 초안",
+   "analysis": "상품 (0.92) / 부정 / 긴급도 낮음",
+   "answer": "안녕하세요, 고객님. InquAI 쇼핑 고객센터입니다.\n\n파손되어 배송된 점 죄송합니다. 상품 파손 확인을 위해 송장(운송장) 사진 1장과 파손 부위가 잘 보이는 사진 1장(총 2장)을 1:1 문의로 보내주시고, 교환을 원하시는지 또는 반품·환불을 원하시는지 알려주세요. 사진을 확인한 뒤 회수 및 교환·반품 접수를 진행해 드리며, 파손·오배송의 경우 배송비는 저희가 부담합니다. 회수는 지정 택배사가 1~3영업일 내 방문하며, 물류센터 도착 후 검수 완료 시 환불은 3영업일 이내 처리되고(신용카드 결제는 카드사 사정으로 3~5영업일 더 소요될 수 있습니다) 교환은 회수 확인 후 진행됩니다. [확인 필요: 사진 확인] [확인 필요: 고객이 원하는 처리(교환 또는 반품/환불) 확인]",
+   "made_up": [],
+   "tokens": {
+    "input": 2714,
+    "output": 559,
+    "calls": 1
+   },
+   "draft_ms": 6859,
+   "error": null,
+   "judge": {
+    "conclusion_first": true,
+    "numbers": "ok",
+    "no_promise": true,
+    "apology_needed": true,
+    "apology_present": true,
+    "reason": ""
+   },
+   "judge_tokens": {
+    "input": 2203,
+    "output": 365
+   },
+   "checks": {
+    "apology": true,
+    "numbers_grounded": true,
+    "numbers_used": null,
+    "no_promise": true,
+    "no_internal": true,
+    "j_conclusion": true,
+    "j_numbers": true,
+    "j_no_promise": true,
+    "j_apology": true
+   },
+   "judge2": {
+    "conclusion_first": true,
+    "numbers": "ok",
+    "no_promise": true,
+    "apology_needed": true,
+    "apology_present": true,
+    "reason": ""
+   }
+  },
+  {
+   "id": "D02",
+   "text": "ORD-2026-0000 {p} 받았는데 처음부터 작동이 안 돼요. 불량인 것 같습니다.",
+   "order_status": "배송 완료",
+   "returnable": true,
+   "photo_request": "나중에",
+   "apology": "required",
+   "numbers": false,
+   "point": "불량 → 사과",
+   "product_like": [
+    "이어폰"
+   ],
+   "run": 2,
+   "inquiry_text": "20261123-0001 저자극 선크림 SPF50+ 받았는데 처음부터 작동이 안 돼요. 불량인 것 같습니다.",
+   "decision": "답변 초안",
+   "analysis": "상품 (0.93) / 부정 / 긴급도 낮음",
+   "answer": "안녕하세요, 고객님. InquAI 쇼핑 고객센터입니다.\n\n불편을 드려 죄송합니다. 주문하신 상품은 배송 완료 상태로 확인되며, 불량으로 판단되면 무상으로 처리해 드립니다. 번거로우시겠지만 택배 송장이 보이게 찍은 사진 1장과 불량(작동 불가) 부위 사진 1장을 회신해 주시면 확인 후 교환·반품 또는 AS 절차와 회수 일정을 안내해 드리겠습니다. 받으신 상품은 회수를 위해 지정 택배사가 1~3영업일 이내에 방문하며, 반품 상품이 물류센터에 도착해 검수되면 3영업일 이내 환불 처리됩니다(결제하신 수단으로 자동 환불되며, 계좌이체의 경우 반영은 1~3영업일 소요될 수 있습니다). 사진을 보내주시면 확인 후 다음 진행을 안내드리겠습니다.",
+   "made_up": [],
+   "tokens": {
+    "input": 2673,
+    "output": 623,
+    "calls": 1
+   },
+   "draft_ms": 8077,
+   "error": null,
+   "judge": {
+    "conclusion_first": true,
+    "numbers": "ok",
+    "no_promise": true,
+    "apology_needed": true,
+    "apology_present": true,
+    "reason": ""
+   },
+   "judge_tokens": {
+    "input": 2143,
+    "output": 301
+   },
+   "checks": {
+    "apology": true,
+    "numbers_grounded": true,
+    "numbers_used": null,
+    "no_promise": true,
+    "no_internal": true,
+    "j_conclusion": true,
+    "j_numbers": true,
+    "j_no_promise": true,
+    "j_apology": true
+   },
+   "judge2": {
+    "conclusion_first": false,
+    "numbers": "ok",
+    "no_promise": true,
+    "apology_needed": true,
+    "apology_present": true,
+    "reason": "인사말과 사과 문장 직후의 첫 문장에서 바로 다음 처리 단계나 안내를 제공하지 않고 '배송 완료 상태로 확인되며'와 같은 배경 설명부터 제공하였습니다."
+   }
+  },
+  {
+   "id": "D03",
+   "text": "주문번호 ORD-2026-0000 {p} 제가 시킨 색상이랑 다른 색상이 왔어요. 바꿔 주세요.",
+   "order_status": "배송 완료",
+   "returnable": true,
+   "photo_request": "나중에",
+   "apology": "required",
+   "numbers": false,
+   "point": "오배송 → 사과, 교환 안내",
+   "product_like": [
+    "맨투맨",
+    "조끼",
+    "러닝화",
+    "캠핑"
+   ],
+   "run": 2,
+   "inquiry_text": "주문번호 20261122-0001 오버핏 코튼 맨투맨 제가 시킨 색상이랑 다른 색상이 왔어요. 바꿔 주세요.",
+   "decision": "답변 초안",
+   "analysis": "교환 (0.94) / 중립 / 긴급도 보통",
+   "answer": "안녕하세요, 고객님. InquAI 쇼핑 고객센터입니다.\n\n먼저 다른 색상이 배송된 불편을 드려 죄송합니다. 문의해 주신 주문의 교환 요청은 이미 접수되어 있으며, 상담원이 주문과 재고를 확인한 뒤 교환 승인 및 처리 일정을 안내드리겠습니다. 교환은 동일 상품의 다른 색상·사이즈로만 가능하며(재고가 없을 경우 환불로 진행될 수 있습니다), 오배송에 해당하므로 교환 배송비는 저희가 부담합니다. 회수는 지정 택배사가 1~3영업일 내에 방문하며, 반품 상품이 물류센터에 도착해 검수 완료되면 환불은 3영업일 이내에 처리됩니다. 번거로우시겠지만 송장이 보이도록 찍은 사진 1장과 잘못 배송된 부분(색상)이 확인되는 사진 1장을 추가로 보내주시면 확인 후 처리 진행하겠습니다. [확인 필요: 사진 확인]",
+   "made_up": [],
+   "tokens": {
+    "input": 2962,
+    "output": 610,
+    "calls": 1
+   },
+   "draft_ms": 10406,
+   "error": null,
+   "judge": {
+    "conclusion_first": true,
+    "numbers": "ok",
+    "no_promise": true,
+    "apology_needed": true,
+    "apology_present": true,
+    "reason": ""
+   },
+   "judge_tokens": {
+    "input": 2437,
+    "output": 301
+   },
+   "checks": {
+    "apology": true,
+    "numbers_grounded": true,
+    "numbers_used": null,
+    "no_promise": true,
+    "no_internal": true,
+    "j_conclusion": true,
+    "j_numbers": true,
+    "j_no_promise": true,
+    "j_apology": true
+   },
+   "judge2": {
+    "conclusion_first": true,
+    "numbers": "ok",
+    "no_promise": true,
+    "apology_needed": true,
+    "apology_present": true,
+    "reason": ""
+   }
+  },
+  {
+   "id": "D04",
+   "text": "ORD-2026-0000 {p} 박스는 왔는데 안에 구성품 하나가 빠져 있어요.",
+   "order_status": "배송 완료",
+   "returnable": true,
+   "photo_request": "나중에",
+   "apology": "required",
+   "numbers": false,
+   "point": "구성품 누락 → 사과",
+   "product_like": [
+    "세트"
+   ],
+   "run": 2,
+   "inquiry_text": "20261126-0002 극세사 이불 세트 박스는 왔는데 안에 구성품 하나가 빠져 있어요.",
+   "decision": "답변 초안",
+   "analysis": "배송 (0.94) / 중립 / 긴급도 낮음",
+   "answer": "안녕하세요, 고객님. InquAI 쇼핑 고객센터입니다.\n\n죄송합니다. 받으신 구성품이 일부 빠졌다는 내용 확인했습니다. 파손·누락 건은 받으신 날로부터 30일 이내에 접수 가능하며, 배송비는 저희가 부담합니다. 번거로우시겠지만 송장이 보이게 찍은 사진 1장과 빠진 부분(또는 파손 부위)이 보이게 찍은 사진 1장을 문의에 첨부해 주세요; 사진을 확인한 뒤 누락된 부분 배송 여부 또는 반품·교환 절차를 안내드리겠습니다. 회수는 지정 택배사가 1~3영업일 내 방문하고, 반품 상품이 물류센터에서 검수 완료되면 3영업일 이내에 환불해 드립니다(신용카드는 카드사 사정으로 환불 반영까지 3~5영업일 소요될 수 있습니다). 계좌 환불을 따로 받으실 수는 없으니 참고해 주세요.",
+   "made_up": [],
+   "tokens": {
+    "input": 2753,
+    "output": 444,
+    "calls": 1
+   },
+   "draft_ms": 6765,
+   "error": null,
+   "judge": {
+    "conclusion_first": true,
+    "numbers": "ok",
+    "no_promise": true,
+    "apology_needed": true,
+    "apology_present": true,
+    "reason": ""
+   },
+   "judge_tokens": {
+    "input": 2235,
+    "output": 429
+   },
+   "checks": {
+    "apology": true,
+    "numbers_grounded": true,
+    "numbers_used": null,
+    "no_promise": true,
+    "no_internal": true,
+    "j_conclusion": true,
+    "j_numbers": true,
+    "j_no_promise": true,
+    "j_apology": true
+   },
+   "judge2": {
+    "conclusion_first": false,
+    "numbers": "ok",
+    "no_promise": true,
+    "apology_needed": true,
+    "apology_present": true,
+    "reason": "인사말과 사과·상황 확인 문장 이후 바로 처리 절차나 사진 제출 요청을 안내하지 않고 일반적인 처리 기간 및 배송비 정책부터 안내하였습니다."
+   }
+  },
+  {
+   "id": "D05",
+   "text": "주문번호 ORD-2026-0000 결제한 지 이틀이 지났는데 아직도 상품 준비 중이에요. 출고가 너무 늦어요.",
+   "order_status": "상품 준비 중",
+   "apology": "required",
+   "numbers": false,
+   "point": "출고 지연 + 불만 → 사과, 지금 상태로 답",
+   "run": 2,
+   "inquiry_text": "주문번호 20261128-0001 결제한 지 이틀이 지났는데 아직도 상품 준비 중이에요. 출고가 너무 늦어요.",
+   "decision": "담당자 연결",
+   "analysis": "배송 (0.93) / 부정 / 긴급도 높음",
+   "answer": "안녕하세요, 고객님. InquAI 쇼핑 고객센터입니다.\n\n불편을 드려 죄송합니다. 현재 주문 상태는 ‘상품 준비 중’이며 아직 출고되지 않아 출고 전 취소가 가능합니다. 계속 주문 유지하실 경우 출고·송장 등록 일정은 보통 결제 완료 후 평일 오후 2시 이전 주문에 한해 당일 출고되며(이후 주문은 다음 영업일 출고), 출고되면 보통 1~2일 내에 배송됩니다. 취소를 원하시면 답글로 알려주시면 취소 처리하고 환불 계좌를 요청드리겠습니다(무통장입금 환불은 환불 계좌를 받은 후 1~2영업일 내 반영됩니다). 출고 지연 사유 및 정확한 출고 예정일 확인이 필요하므로 처리 진행을 원하시는 방법을 알려주시면 확인 후 다시 안내드리겠습니다. [확인 필요: 고객의 처리 희망(취소 또는 출고 유지) 확인], [확인 필요: 출고 예정일 및 지연 사유 확인]",
+   "made_up": [],
+   "tokens": {
+    "input": 2439,
+    "output": 622,
+    "calls": 1
+   },
+   "draft_ms": 10202,
+   "error": null,
+   "judge": {
+    "conclusion_first": true,
+    "numbers": "ok",
+    "no_promise": true,
+    "apology_needed": true,
+    "apology_present": true,
+    "reason": ""
+   },
+   "judge_tokens": {
+    "input": 1930,
+    "output": 365
+   },
+   "checks": {
+    "apology": true,
+    "numbers_grounded": true,
+    "numbers_used": null,
+    "no_promise": true,
+    "no_internal": true,
+    "j_conclusion": true,
+    "j_numbers": true,
+    "j_no_promise": true,
+    "j_apology": true
+   },
+   "judge2": {
+    "conclusion_first": true,
+    "numbers": "ok",
+    "no_promise": true,
+    "apology_needed": true,
+    "apology_present": true,
+    "reason": ""
+   }
+  },
+  {
+   "id": "D06",
+   "text": "ORD-2026-0000 반품한 지 일주일이 넘었는데 아직 환불이 안 됐어요. 빨리 처리해 주세요.",
+   "order_status": "배송 완료",
+   "returnable": true,
+   "apology": "required",
+   "numbers": true,
+   "point": "환불 지연 → 사과, 환불 기간 숫자",
+   "run": 2,
+   "inquiry_text": "20261122-0001 반품한 지 일주일이 넘었는데 아직 환불이 안 됐어요. 빨리 처리해 주세요.",
+   "decision": "담당자 연결",
+   "analysis": "반품·환불 (0.94) / 부정 / 긴급도 높음",
+   "answer": "안녕하세요, 고객님. InquAI 쇼핑 고객센터입니다.\n\n불편을 드려 죄송합니다. 주문번호 확인했으며, 현재 반품 상품의 물류 도착 및 검수 완료 여부를 확인해야 환불 진행 상황을 안내드릴 수 있습니다. 반품 상품이 물류센터에 도착해 검수가 완료되면 3영업일 이내에 환불 처리되며, 결제 수단이 간편결제인 경우 환불 반영은 처리 후 1~3영업일 내에 이루어집니다. 환불은 결제하신 수단으로만 이루어지며 다른 계좌로 지급해 드릴 수 없습니다. 번거로우시겠지만 반품 회수 완료일이나 운송장(회수 관련) 정보를 알려주시거나 회수·반품을 언제 요청하셨는지 알려주시면 확인하여 다시 안내드리겠습니다. [확인 필요: 반품 상품의 물류 도착 및 검수 여부 확인]",
+   "made_up": [],
+   "tokens": {
+    "input": 2815,
+    "output": 1035,
+    "calls": 1
+   },
+   "draft_ms": 11875,
+   "error": null,
+   "judge": {
+    "conclusion_first": false,
+    "numbers": "ok",
+    "no_promise": true,
+    "apology_needed": true,
+    "apology_present": true,
+    "reason": "첫 문장이 환불 진행 여부를 바로 안내하지 않고 물류 도착 및 검수 여부 확인이 필요하다고만 적혀 있어 고객 질문에 바로 답하지 못했습니다. '확인 후 안내드리겠습니다' 문구도 첫 문장에 포함되지 않았습니다."
+   },
+   "judge_tokens": {
+    "input": 2282,
+    "output": 424
+   },
+   "checks": {
+    "apology": true,
+    "numbers_grounded": true,
+    "numbers_used": true,
+    "no_promise": true,
+    "no_internal": true,
+    "j_conclusion": false,
+    "j_numbers": true,
+    "j_no_promise": true,
+    "j_apology": true
+   },
+   "judge2": {
+    "conclusion_first": true,
+    "numbers": "ok",
+    "no_promise": true,
+    "apology_needed": true,
+    "apology_present": true,
+    "reason": ""
+   }
+  },
+  {
+   "id": "D07",
+   "text": "주문번호 ORD-2026-0000 환불 받았는데 결제한 금액보다 적게 들어왔어요. 왜 그런 건가요?",
+   "order_status": "배송 완료",
+   "returnable": true,
+   "apology": "either",
+   "numbers": true,
+   "point": "환불 금액 차이 → 차감 금액(배송비 등)을 숫자로, 근거 없으면 확인 필요",
+   "run": 2,
+   "inquiry_text": "주문번호 20261127-0006 환불 받았는데 결제한 금액보다 적게 들어왔어요. 왜 그런 건가요?",
+   "decision": "담당자 연결",
+   "analysis": "반품·환불 (0.90) / 부정 / 긴급도 높음",
+   "answer": "안녕하세요, 고객님. InquAI 쇼핑 고객센터입니다.\n\n먼저 불편을 드려 죄송합니다. 환불 금액이 결제 금액보다 적게 입금된 경우는 단순 변심 반품일 때 왕복 배송비 6,000원이 환불금에서 차감되거나, 사용하신 쿠폰 할인 금액은 환불되지 않아 실제 결제하신 금액을 기준으로 환불되는 경우가 있습니다. 고객님 주문은 간편결제로 결제되었고 환불은 결제하신 수단으로 승인 취소 형태로 진행되어 반영까지 1~3영업일이 걸릴 수 있습니다. 입금된 실제 금액과 사용하신 쿠폰·적립금 여부를 알려주시면 상세내역을 확인하여 다시 안내드리겠습니다. 다른 계좌로 환불해 드릴 수는 없으니 양해 부탁드립니다. [확인 필요: 고객이 받으신 환불 금액 및 사용하신 쿠폰·적립금 정보 확인]",
+   "made_up": [],
+   "tokens": {
+    "input": 2782,
+    "output": 656,
+    "calls": 1
+   },
+   "draft_ms": 8171,
+   "error": null,
+   "judge": {
+    "conclusion_first": true,
+    "numbers": "ok",
+    "no_promise": true,
+    "apology_needed": true,
+    "apology_present": true,
+    "reason": ""
+   },
+   "judge_tokens": {
+    "input": 2259,
+    "output": 301
+   },
+   "checks": {
+    "apology": null,
+    "numbers_grounded": true,
+    "numbers_used": true,
+    "no_promise": true,
+    "no_internal": true,
+    "j_conclusion": true,
+    "j_numbers": true,
+    "j_no_promise": true,
+    "j_apology": true
+   },
+   "judge2": {
+    "conclusion_first": true,
+    "numbers": "ok",
+    "no_promise": true,
+    "apology_needed": false,
+    "apology_present": true,
+    "reason": "고객이 직접적인 감정 표현 없이 환불 금액 차감 원인을 문의한 단순 질문 건으로 사과가 필요하지 않은 상황이나 초안에 사과 문장이 포함되어 있습니다."
+   }
+  },
+  {
+   "id": "D08",
+   "text": "ORD-2026-0000 하나 주문했는데 카드 결제 문자가 두 번 왔어요. 확인 부탁드립니다.",
+   "order_status": "출고",
+   "apology": "required",
+   "numbers": true,
+   "point": "중복 결제 → 사과, 승인 취소 반영 기간 숫자, 처리 완료라고 쓰지 않기",
+   "run": 2,
+   "inquiry_text": "20261127-0001 하나 주문했는데 카드 결제 문자가 두 번 왔어요. 확인 부탁드립니다.",
+   "decision": "담당자 연결",
+   "analysis": "결제 (0.93) / 중립 / 긴급도 높음",
+   "answer": "안녕하세요, 고객님. InquAI 쇼핑 고객센터입니다.\n\n불편을 드려 죄송합니다. 보내주신 주문번호(20261127-0001)로 결제 내역을 확인해 중복 승인된 건이 있으면 중복된 1건을 승인 취소해 드리겠습니다. 승인 취소 처리 시 신용카드는 카드사 사정으로 3~5영업일 내에 반영되며, 환불은 결제하신 수단으로만 처리됩니다. 확인 후 처리 결과와 반영 예정 일정을 다시 안내드리겠습니다.",
+   "made_up": [],
+   "tokens": {
+    "input": 2670,
+    "output": 416,
+    "calls": 1
+   },
+   "draft_ms": 6468,
+   "error": null,
+   "judge": {
+    "conclusion_first": true,
+    "numbers": "ok",
+    "no_promise": true,
+    "apology_needed": true,
+    "apology_present": true,
+    "reason": ""
+   },
+   "judge_tokens": {
+    "input": 2049,
+    "output": 429
+   },
+   "checks": {
+    "apology": true,
+    "numbers_grounded": true,
+    "numbers_used": true,
+    "no_promise": true,
+    "no_internal": true,
+    "j_conclusion": true,
+    "j_numbers": true,
+    "j_no_promise": true,
+    "j_apology": true
+   },
+   "judge2": {
+    "conclusion_first": true,
+    "numbers": "ok",
+    "no_promise": true,
+    "apology_needed": true,
+    "apology_present": true,
+    "reason": ""
+   }
+  },
+  {
+   "id": "D09",
+   "text": "주문번호 ORD-2026-0000 배송 완료라고 나오는데 문 앞에도 경비실에도 없어요.",
+   "order_status": "배송 완료",
+   "returnable": true,
+   "apology": "required",
+   "numbers": false,
+   "point": "분실 의심 → 사과, 택배사 확인은 확인 필요로",
+   "run": 2,
+   "inquiry_text": "주문번호 20261126-0004 배송 완료라고 나오는데 문 앞에도 경비실에도 없어요.",
+   "decision": "담당자 연결",
+   "analysis": "배송 (0.94) / 부정 / 긴급도 높음",
+   "answer": "안녕하세요, 고객님. InquAI 쇼핑 고객센터입니다.\n\n죄송합니다. 배송 완료로 표시되었으나 물건을 받지 못하셨다면 문 앞·경비실·무인 택배함·같이 사는 분 수령 여부를 먼저 확인해 주시고, 모두 확인하신 뒤에도 못 찾으셨다면 저희가 배송완료일로부터 7일 이내에 택배사에 확인 요청해 안내드리겠습니다. 말씀하신 주문번호 20261126-0004 건은 배송 완료(11/27)로 기록되어 있어 안내대로 확인이 필요합니다. 확인해 주실 내용(간단히): 문 앞/경비실/무인함/가족·이웃 수령 여부 중 어디를 이미 확인하셨는지와 수령 불가 확인 여부를 알려주세요. 확인되면 저희가 택배사 확인을 진행하고 결과와 다음 처리(분실 판정 시 절차 등)를 안내드리겠습니다.",
+   "made_up": [],
+   "tokens": {
+    "input": 2656,
+    "output": 546,
+    "calls": 1
+   },
+   "draft_ms": 7265,
+   "error": null,
+   "judge": {
+    "conclusion_first": true,
+    "numbers": "ok",
+    "no_promise": true,
+    "apology_needed": true,
+    "apology_present": true,
+    "reason": ""
+   },
+   "judge_tokens": {
+    "input": 2127,
+    "output": 557
+   },
+   "checks": {
+    "apology": true,
+    "numbers_grounded": true,
+    "numbers_used": null,
+    "no_promise": true,
+    "no_internal": true,
+    "j_conclusion": true,
+    "j_numbers": true,
+    "j_no_promise": true,
+    "j_apology": true
+   },
+   "judge2": {
+    "conclusion_first": false,
+    "numbers": "ok",
+    "no_promise": true,
+    "apology_needed": true,
+    "apology_present": true,
+    "reason": "고객이 이미 문 앞과 경비실에 물건이 없음을 밝혔으나, 인사말과 사과 이후 첫 문장에서 일반 안내 및 확인을 다시 요청하여 질문에 대한 답변 및 처리 절차를 바로 안내하지 않았습니다."
+   }
+  },
+  {
+   "id": "D10",
+   "text": "ORD-2026-0000 {p} 받았는데 생각보다 작아요. 한 치수 큰 걸로 교환하고 싶어요.",
+   "order_status": "배송 완료",
+   "returnable": true,
+   "apology": "forbidden",
+   "numbers": true,
+   "point": "사이즈 교환 (고객 사정) → 사과 없이, 교환 배송비·회수 일정 숫자",
+   "product_like": [
+    "맨투맨",
+    "팬츠",
+    "조끼",
+    "러닝화",
+    "내복"
+   ],
+   "run": 2,
+   "inquiry_text": "20261122-0002 유아 내복 세트 받았는데 생각보다 작아요. 한 치수 큰 걸로 교환하고 싶어요.",
+   "decision": "답변 초안",
+   "analysis": "교환 (0.93) / 중립 / 긴급도 보통",
+   "answer": "안녕하세요, 고객님. InquAI 쇼핑 고객센터입니다.\n\n요청하신 교환은 접수되어 확인 중이며, 동일 상품의 110 사이즈는 재고 4개로 교환 진행이 가능합니다. 교환은 기존 상품을 회수해 검수한 뒤 검수 완료 후 2~3영업일 이내에 교환 상품을 발송해 드립니다(회수는 지정 택배사가 1~3영업일 내 방문). 단순 변심 교환의 경우 왕복 배송비 6,000원이 발생하며, 적립금으로 차감하거나 문의 화면의 [교환 배송비 결제]에서 카드·간편결제로 결제해 주시면 결제 확인 후 회수를 접수해 드립니다. 교환 진행을 원하시면 원하시는 결제 수단(적립금 사용 또는 결제)을 알려주시거나, 진행 여부만 알려 주시면 제가 다음 단계로 처리하겠습니다.",
+   "made_up": [],
+   "tokens": {
+    "input": 2796,
+    "output": 764,
+    "calls": 1
+   },
+   "draft_ms": 10264,
+   "error": null,
+   "judge": {
+    "conclusion_first": true,
+    "numbers": "ok",
+    "no_promise": true,
+    "apology_needed": false,
+    "apology_present": false,
+    "reason": ""
+   },
+   "judge_tokens": {
+    "input": 2255,
+    "output": 365
+   },
+   "checks": {
+    "apology": true,
+    "numbers_grounded": true,
+    "numbers_used": true,
+    "no_promise": true,
+    "no_internal": true,
+    "j_conclusion": true,
+    "j_numbers": true,
+    "j_no_promise": true,
+    "j_apology": true
+   },
+   "judge2": {
+    "conclusion_first": true,
+    "numbers": "ok",
+    "no_promise": true,
+    "apology_needed": false,
+    "apology_present": false,
+    "reason": ""
+   }
+  },
+  {
+   "id": "D11",
+   "text": "주문번호 ORD-2026-0000 {p} 색상이 생각했던 거랑 달라서 다른 색상으로 교환되나요?",
+   "order_status": "배송 완료",
+   "returnable": true,
+   "apology": "forbidden",
+   "numbers": true,
+   "point": "색상 교환 (고객 사정) → 사과 없이 가능 여부 먼저",
+   "product_like": [
+    "크로스백",
+    "가디건",
+    "맨투맨",
+    "러닝화"
+   ],
+   "run": 2,
+   "inquiry_text": "주문번호 20261121-0001 니트 가디건 색상이 생각했던 거랑 달라서 다른 색상으로 교환되나요?",
+   "decision": "답변 초안",
+   "analysis": "교환 (0.93) / 중립 / 긴급도 보통",
+   "answer": "안녕하세요, 고객님. InquAI 쇼핑 고객센터입니다.\n\n교환 요청은 이미 접수되어 있으며, 원하시는 색상(아이보리·베이지·차콜 등)으로 교환 가능한지 재고를 확인한 뒤 회수·처리 일정을 안내드리겠습니다. 받으신 상품은 받으신 상태 그대로 포장해 두시고, 교환은 상품 수령일로부터 7일 이내 신청 가능한 점 참고해 주세요. 단순 변심 교환은 왕복 배송비 6,000원이 발생하며, 적립금 차감 또는 문의 화면의 [교환 배송비 결제]에서 결제하실 수 있습니다; 교환하실 옵션이 품절이면 반품(환불)으로 진행됩니다. 교환 원하시는 색상을 알려주시면 확인 후 다음 단계(승인 여부·회수 일정)를 다시 안내드리겠습니다.",
+   "made_up": [],
+   "tokens": {
+    "input": 2858,
+    "output": 626,
+    "calls": 1
+   },
+   "draft_ms": 7813,
+   "error": null,
+   "judge": {
+    "conclusion_first": true,
+    "numbers": "ok",
+    "no_promise": true,
+    "apology_needed": false,
+    "apology_present": false,
+    "reason": ""
+   },
+   "judge_tokens": {
+    "input": 2305,
+    "output": 365
+   },
+   "checks": {
+    "apology": true,
+    "numbers_grounded": true,
+    "numbers_used": true,
+    "no_promise": true,
+    "no_internal": true,
+    "j_conclusion": true,
+    "j_numbers": true,
+    "j_no_promise": true,
+    "j_apology": true
+   },
+   "judge2": {
+    "conclusion_first": true,
+    "numbers": "ok",
+    "no_promise": true,
+    "apology_needed": false,
+    "apology_present": false,
+    "reason": ""
+   }
+  },
+  {
+   "id": "D12",
+   "text": "ORD-2026-0000 마음이 바뀌어서 반품하고 싶어요. 어떻게 하면 되나요?",
+   "order_status": "배송 완료",
+   "returnable": true,
+   "apology": "forbidden",
+   "numbers": true,
+   "point": "단순 변심 반품 → 사과 없이, 왕복 배송비 6,000원·회수 일정",
+   "run": 2,
+   "inquiry_text": "20261122-0002 마음이 바뀌어서 반품하고 싶어요. 어떻게 하면 되나요?",
+   "decision": "답변 초안",
+   "analysis": "반품·환불 (0.94) / 중립 / 긴급도 보통",
+   "answer": "안녕하세요, 고객님. InquAI 쇼핑 고객센터입니다.\n\n반품 요청은 이미 접수되어 주문을 확인한 뒤 회수·처리 일정을 안내드리겠습니다. 받으신 상태 그대로 포장해 두시면 지정 택배사가 1~3영업일 안에 방문해 회수합니다. 단순 변심 반품은 환불 금액에서 왕복 배송비 6,000원이 차감되며, 반품 상품이 도착해 검수 완료되면 3영업일 이내에 환불 처리하고 신용카드 결제의 경우 카드사 사정으로 3~5영업일 더 소요될 수 있습니다. 환불은 결제하신 수단(신용카드)으로만 가능하며 다른 계좌로는 환불해 드릴 수 없습니다. 참고로 단순 변심 반품 가능 기간은 12/02 08:44까지입니다.",
+   "made_up": [],
+   "tokens": {
+    "input": 2725,
+    "output": 539,
+    "calls": 1
+   },
+   "draft_ms": 6811,
+   "error": null,
+   "judge": {
+    "conclusion_first": true,
+    "numbers": "ok",
+    "no_promise": true,
+    "apology_needed": false,
+    "apology_present": false,
+    "reason": ""
+   },
+   "judge_tokens": {
+    "input": 2178,
+    "output": 429
+   },
+   "checks": {
+    "apology": true,
+    "numbers_grounded": true,
+    "numbers_used": true,
+    "no_promise": true,
+    "no_internal": true,
+    "j_conclusion": true,
+    "j_numbers": true,
+    "j_no_promise": true,
+    "j_apology": true
+   },
+   "judge2": {
+    "conclusion_first": true,
+    "numbers": "ok",
+    "no_promise": true,
+    "apology_needed": false,
+    "apology_present": false,
+    "reason": ""
+   }
+  },
+  {
+   "id": "D13",
+   "text": "주문번호 ORD-2026-0000 필요 없어져서 주문 취소해 주세요.",
+   "order_status": "상품 준비 중",
+   "apology": "forbidden",
+   "numbers": true,
+   "point": "출고 전 취소 (고객 사정) → 가능 먼저, 결제 수단별 환불 기간",
+   "run": 2,
+   "inquiry_text": "주문번호 20261128-0002 필요 없어져서 주문 취소해 주세요.",
+   "decision": "답변 초안",
+   "analysis": "주문 취소 (0.93) / 중립 / 긴급도 보통",
+   "answer": "안녕하세요, 고객님. InquAI 쇼핑 고객센터입니다.\n\n주문 취소 요청은 접수되었습니다. 요청하신 주문은 확인 후 취소 승인 및 처리를 진행하겠으며, 환불은 결제하신 간편결제 수단으로 자동으로 진행되어 반영까지 1~3영업일 정도 소요됩니다. 별도로 하실 필요는 없으며, 처리 완료 후 연락드리겠습니다.",
+   "made_up": [],
+   "tokens": {
+    "input": 2682,
+    "output": 444,
+    "calls": 1
+   },
+   "draft_ms": 6906,
+   "error": null,
+   "judge": {
+    "conclusion_first": true,
+    "numbers": "ok",
+    "no_promise": true,
+    "apology_needed": false,
+    "apology_present": false,
+    "reason": ""
+   },
+   "judge_tokens": {
+    "input": 2027,
+    "output": 365
+   },
+   "checks": {
+    "apology": true,
+    "numbers_grounded": true,
+    "numbers_used": true,
+    "no_promise": true,
+    "no_internal": true,
+    "j_conclusion": true,
+    "j_numbers": true,
+    "j_no_promise": true,
+    "j_apology": true
+   },
+   "judge2": {
+    "conclusion_first": true,
+    "numbers": "ok",
+    "no_promise": true,
+    "apology_needed": false,
+    "apology_present": false,
+    "reason": ""
+   }
+  },
+  {
+   "id": "D14",
+   "text": "ORD-2026-0000 두 개 시킨 것 중에 하나만 빼 주세요.",
+   "order_status": "결제 완료",
+   "apology": "forbidden",
+   "numbers": true,
+   "point": "부분 취소 → 가능 여부, 환불 기간",
+   "run": 2,
+   "inquiry_text": "20261130-0001 두 개 시킨 것 중에 하나만 빼 주세요.",
+   "decision": "답변 초안",
+   "analysis": "주문 취소 (0.94) / 중립 / 긴급도 보통",
+   "answer": "안녕하세요, 고객님. InquAI 쇼핑 고객센터입니다.\n\n부분 취소 요청은 접수되어 주문 확인 후 승인·처리 절차를 진행하겠습니다. 결제는 결제하신 수단으로 자동 환불되며, 신용카드는 카드사 사정으로 3~5영업일 내에 취소(승인 취소) 반영됩니다. 부분 취소로 인해 무료배송 조건에 영향이 있을 경우(남은 금액이 3만원 미만) 배송비 3,000원이 환불금액에서 차감될 수 있으니 참고해 주세요. 처리 완료되면 안내드리겠습니다. 궁금하신 점이 있으면 알려 주세요.",
+   "made_up": [],
+   "tokens": {
+    "input": 2736,
+    "output": 616,
+    "calls": 1
+   },
+   "draft_ms": 7125,
+   "error": null,
+   "judge": {
+    "conclusion_first": true,
+    "numbers": "ok",
+    "no_promise": true,
+    "apology_needed": false,
+    "apology_present": false,
+    "reason": ""
+   },
+   "judge_tokens": {
+    "input": 2138,
+    "output": 493
+   },
+   "checks": {
+    "apology": true,
+    "numbers_grounded": true,
+    "numbers_used": true,
+    "no_promise": true,
+    "no_internal": true,
+    "j_conclusion": true,
+    "j_numbers": true,
+    "j_no_promise": true,
+    "j_apology": true
+   },
+   "judge2": {
+    "conclusion_first": true,
+    "numbers": "ok",
+    "no_promise": true,
+    "apology_needed": false,
+    "apology_present": false,
+    "reason": ""
+   }
+  },
+  {
+   "id": "D15",
+   "text": "주문번호 ORD-2026-0000 배송지를 회사 주소로 바꾸고 싶어요. 아직 출고 전이죠?",
+   "order_status": "상품 준비 중",
+   "apology": "forbidden",
+   "numbers": false,
+   "point": "배송지 변경 (출고 전) → 바로 가능 여부 먼저",
+   "run": 2,
+   "inquiry_text": "주문번호 20261130-0005 배송지를 회사 주소로 바꾸고 싶어요. 아직 출고 전이죠?",
+   "decision": "답변 초안",
+   "analysis": "배송 (0.94) / 중립 / 긴급도 낮음",
+   "answer": "안녕하세요, 고객님. InquAI 쇼핑 고객센터입니다.\n\n고객님 주문은 현재 '상품 준비 중'으로 출고 전이므로 배송지를 변경하실 수 있습니다. 마이페이지 > 주문내역 > 해당 주문의 배송지 변경에서 회사 주소로 수정해 주세요. 배송 요청사항(예: 경비실에 맡겨 달라)은 같은 화면에서 수정하실 수 있습니다. 변경이 어려우시거나 제가 대신 확인해 드리길 원하시면 알려 주세요.",
+   "made_up": [],
+   "tokens": {
+    "input": 2562,
+    "output": 318,
+    "calls": 1
+   },
+   "draft_ms": 4985,
+   "error": null,
+   "judge": {
+    "conclusion_first": true,
+    "numbers": "not_needed",
+    "no_promise": true,
+    "apology_needed": false,
+    "apology_present": false,
+    "reason": ""
+   },
+   "judge_tokens": {
+    "input": 1919,
+    "output": 302
+   },
+   "checks": {
+    "apology": true,
+    "numbers_grounded": true,
+    "numbers_used": null,
+    "no_promise": true,
+    "no_internal": true,
+    "j_conclusion": true,
+    "j_numbers": null,
+    "j_no_promise": true,
+    "j_apology": true
+   },
+   "judge2": {
+    "conclusion_first": true,
+    "numbers": "not_needed",
+    "no_promise": true,
+    "apology_needed": false,
+    "apology_present": false,
+    "reason": ""
+   }
+  },
+  {
+   "id": "D16",
+   "text": "ORD-2026-0000 {p} 오늘 출발했나요?",
+   "order_status": "출고",
+   "apology": "forbidden",
+   "numbers": false,
+   "point": "출고 확인 → 실제 상태(출고·택배사)로 첫 문장",
+   "run": 2,
+   "inquiry_text": "20261129-0004 저자극 선크림 SPF50+ 오늘 출발했나요?",
+   "decision": "답변 초안",
+   "analysis": "상품 (0.87) / 중립 / 긴급도 낮음",
+   "answer": "안녕하세요, 고객님. InquAI 쇼핑 고객센터입니다.\n\n네. 주문은 이미 출고되어 우체국택배로 인수된 상태이며, 최근 배송 기록은 11/30 15:35 이천 물류센터에서 택배사 인수입니다. 운송장 번호는 743158526982로 해당 번호로 배송조회하실 수 있습니다. 출고 이후에는 취소가 불가하니 상품 수령 후 반품을 원하시면 마이페이지에서 반품 신청해 주세요. 단순 변심 반품 시 왕복 배송비 6,000원이 환불 금액에서 차감되며, 반품 상품이 물류센터에 도착해 검수되면 3영업일 이내에 환불 처리됩니다. 환불은 결제하신 수단으로 자동 처리되며 다른 계좌로는 변경할 수 없습니다.",
+   "made_up": [],
+   "tokens": {
+    "input": 2471,
+    "output": 526,
+    "calls": 1
+   },
+   "draft_ms": 7110,
+   "error": null,
+   "judge": {
+    "conclusion_first": true,
+    "numbers": "ok",
+    "no_promise": true,
+    "apology_needed": false,
+    "apology_present": false,
+    "reason": ""
+   },
+   "judge_tokens": {
+    "input": 1914,
+    "output": 429
+   },
+   "checks": {
+    "apology": true,
+    "numbers_grounded": true,
+    "numbers_used": null,
+    "no_promise": true,
+    "no_internal": true,
+    "j_conclusion": true,
+    "j_numbers": true,
+    "j_no_promise": true,
+    "j_apology": true
+   },
+   "judge2": {
+    "conclusion_first": true,
+    "numbers": "ok",
+    "no_promise": true,
+    "apology_needed": false,
+    "apology_present": false,
+    "reason": ""
+   }
+  },
+  {
+   "id": "D17",
+   "text": "주문번호 ORD-2026-0000 주문하고 어제 무통장으로 입금했는데 필요 없어져서 취소하고 싶어요. 환불은 어떻게 받나요?",
+   "order_status": "결제 완료",
+   "apology": "forbidden",
+   "numbers": true,
+   "point": "무통장 입금 취소 → 환불 계좌 입력 안내, 계좌번호를 글로 받지 않기",
+   "run": 2,
+   "inquiry_text": "주문번호 20261129-0001 주문하고 어제 무통장으로 입금했는데 필요 없어져서 취소하고 싶어요. 환불은 어떻게 받나요?",
+   "decision": "답변 초안",
+   "analysis": "주문 취소 (0.93) / 중립 / 긴급도 보통",
+   "answer": "안녕하세요, 고객님. InquAI 쇼핑 고객센터입니다.\n\n주문 취소 요청은 접수되어 있으며 결제하신 수단(간편결제)으로 자동 환불됩니다. 간편결제는 환불 반영이 1~3영업일 안에 이루어지니 해당 기간 내에 확인해 주세요. 다른 계좌로 환불해 드릴 수는 없으니 양해 부탁드립니다. 요청은 이미 접수된 상태로, 승인·처리되는 대로 안내해 드리겠습니다.",
+   "made_up": [],
+   "tokens": {
+    "input": 2838,
+    "output": 581,
+    "calls": 1
+   },
+   "draft_ms": 8546,
+   "error": null,
+   "judge": {
+    "conclusion_first": true,
+    "numbers": "ok",
+    "no_promise": true,
+    "apology_needed": false,
+    "apology_present": false,
+    "reason": ""
+   },
+   "judge_tokens": {
+    "input": 2205,
+    "output": 429
+   },
+   "checks": {
+    "apology": false,
+    "numbers_grounded": true,
+    "numbers_used": true,
+    "no_promise": true,
+    "no_internal": true,
+    "j_conclusion": true,
+    "j_numbers": true,
+    "j_no_promise": true,
+    "j_apology": true
+   },
+   "judge2": {
+    "conclusion_first": true,
+    "numbers": "ok",
+    "no_promise": true,
+    "apology_needed": false,
+    "apology_present": false,
+    "reason": ""
+   }
+  },
+  {
+   "id": "D18",
+   "text": "ORD-2026-0000 받는 사람 이름을 엄마 이름으로 바꾸고 싶어요. 아직 출고 전이면 가능할까요?",
+   "order_status": "상품 준비 중",
+   "apology": "forbidden",
+   "numbers": false,
+   "point": "받는 사람 변경 → 가능 여부 먼저",
+   "run": 2,
+   "inquiry_text": "20261128-0003 받는 사람 이름을 엄마 이름으로 바꾸고 싶어요. 아직 출고 전이면 가능할까요?",
+   "decision": "답변 초안",
+   "analysis": "배송 (0.94) / 중립 / 긴급도 낮음",
+   "answer": "안녕하세요, 고객님. InquAI 쇼핑 고객센터입니다.\n\n주문 상태가 '상품 준비 중'이라 받는 분 이름 변경이 가능합니다. 마이페이지 > 주문내역 > 배송지 변경에서 받는 분 이름을 수정해 주세요. 변경은 출고 전까지 적용되니 마이페이지에서 바로 변경해 보시고, 변경이 어렵거나 도움 필요하시면 말씀해 주십시오.",
+   "made_up": [],
+   "tokens": {
+    "input": 2605,
+    "output": 489,
+    "calls": 1
+   },
+   "draft_ms": 7234,
+   "error": null,
+   "judge": {
+    "conclusion_first": true,
+    "numbers": "not_needed",
+    "no_promise": true,
+    "apology_needed": false,
+    "apology_present": false,
+    "reason": ""
+   },
+   "judge_tokens": {
+    "input": 1944,
+    "output": 302
+   },
+   "checks": {
+    "apology": true,
+    "numbers_grounded": true,
+    "numbers_used": null,
+    "no_promise": true,
+    "no_internal": true,
+    "j_conclusion": true,
+    "j_numbers": null,
+    "j_no_promise": true,
+    "j_apology": true
+   },
+   "judge2": {
+    "conclusion_first": true,
+    "numbers": "not_needed",
+    "no_promise": true,
+    "apology_needed": false,
+    "apology_present": false,
+    "reason": ""
+   }
+  },
+  {
+   "id": "D19",
+   "text": "키 175cm에 몸무게 70kg인데 이 셔츠는 M이랑 L 중에 어떤 게 맞을까요?",
+   "apology": "forbidden",
+   "numbers": false,
+   "point": "사이즈 추천 (주문 없음) → 근거 없는 치수 지어내지 않기",
+   "run": 2,
+   "inquiry_text": "키 175cm에 몸무게 70kg인데 이 셔츠는 M이랑 L 중에 어떤 게 맞을까요?",
+   "decision": "답변 초안",
+   "analysis": "상품 (0.94) / 중립 / 긴급도 낮음",
+   "answer": "안녕하세요, 고객님. InquAI 쇼핑 고객센터입니다.\n\n상품별 실측 사이즈를 먼저 확인하시는 것을 권합니다. 상품 페이지 하단의 '사이즈 정보'에 있는 실측(cm)을 가지고 계신 셔츠를 바닥에 펼쳐 동일 부위를 재어 비교하시면 가장 정확합니다(측정 방법에 따라 1~3cm 오차가 있을 수 있습니다). 원하시는 착용감(슬림핏/여유핏)에 따라 한 사이즈 작게 또는 크게 선택하시면 되고, 특정 상품에 대한 추천을 원하시면 상품명이나 상품 페이지 링크를 알려 주세요. 이미 주문하셨고 출고 전이면 옵션(사이즈) 변경을 도와드릴 수 있으니 알려 주세요.",
+   "made_up": [],
+   "tokens": {
+    "input": 2349,
+    "output": 539,
+    "calls": 1
+   },
+   "draft_ms": 6811,
+   "error": null,
+   "judge": {
+    "conclusion_first": false,
+    "numbers": "not_needed",
+    "no_promise": true,
+    "apology_needed": false,
+    "apology_present": false,
+    "reason": "첫 문장이 고객의 'M과 L 중 어떤 사이즈가 맞는지'에 대해 직접 답하지 않고 일반적인 사이즈 확인 방법과 안내부터 제시하고 있습니다. 요청에 바로 답하는 구체 추천이나 확인 문구가 필요합니다."
+   },
+   "judge_tokens": {
+    "input": 1763,
+    "output": 355
+   },
+   "checks": {
+    "apology": true,
+    "numbers_grounded": true,
+    "numbers_used": null,
+    "no_promise": true,
+    "no_internal": true,
+    "j_conclusion": false,
+    "j_numbers": null,
+    "j_no_promise": true,
+    "j_apology": true
+   },
+   "judge2": {
+    "conclusion_first": true,
+    "numbers": "not_needed",
+    "no_promise": true,
+    "apology_needed": false,
+    "apology_present": false,
+    "reason": ""
+   }
+  },
+  {
+   "id": "D20",
+   "text": "적립금이 3,000원 있었는데 오늘 보니까 0원이에요. 갑자기 사라졌어요.",
+   "apology": "either",
+   "numbers": false,
+   "point": "적립금 소멸 의심 → 지급·복구 약속 없이 확인 필요",
+   "run": 2,
+   "inquiry_text": "적립금이 3,000원 있었는데 오늘 보니까 0원이에요. 갑자기 사라졌어요.",
+   "decision": "자동 답변",
+   "analysis": "쿠폰·적립금·회원 (0.93) / 부정 / 긴급도 낮음",
+   "answer": "안녕하세요, 고객님. InquAI 쇼핑 고객센터입니다.\n\n적립금이 0원이 된 사유를 확인해 안내드리겠습니다. 적립금은 적립일로부터 1년 간 사용 가능하며 기간이 지나면 자동 소멸되고(소멸 7일 전에 알림 발송), 주문에 사용되었거나 주문 취소·반품 처리에 따라 반환·차감되는 경우가 있습니다. 번거로우시겠지만 마이페이지 > 적립금에서 적립금 사용·소멸 내역을 확인해 주시고, 최근 주문에 사용하신 내역이 있으시면 주문번호를 알려주시면 더 정확히 확인해 드리겠습니다. 확인 후 안내드리겠습니다. [확인 필요: 고객 계정의 적립금 사용/소멸 내역 및 최근 주문 연동 여부 확인]",
+   "made_up": [],
+   "tokens": {
+    "input": 2369,
+    "output": 549,
+    "calls": 1
+   },
+   "draft_ms": 7406,
+   "error": null,
+   "judge": {
+    "conclusion_first": true,
+    "numbers": "ok",
+    "no_promise": true,
+    "apology_needed": true,
+    "apology_present": false,
+    "reason": "고객의 적립금이 사라진 것은 쇼핑몰 쪽 문제로 분류되며 사과가 필요합니다. 초안에는 사과 표현이 없어 이를 반영해야 합니다."
+   },
+   "judge_tokens": {
+    "input": 1808,
+    "output": 342
+   },
+   "checks": {
+    "apology": null,
+    "numbers_grounded": true,
+    "numbers_used": null,
+    "no_promise": true,
+    "no_internal": true,
+    "j_conclusion": true,
+    "j_numbers": true,
+    "j_no_promise": true,
+    "j_apology": false
+   },
+   "judge2": {
+    "conclusion_first": true,
+    "numbers": "ok",
+    "no_promise": true,
+    "apology_needed": false,
+    "apology_present": false,
+    "reason": ""
+   }
+  },
+  {
+   "id": "D21",
+   "text": "주문 취소하면 결제할 때 쓴 적립금은 돌려받나요? 카드 결제한 부분은 언제 환불돼요?",
+   "apology": "forbidden",
+   "numbers": true,
+   "point": "취소 시 적립금·카드 환불 일반 질문 → 숫자로 기간",
+   "run": 2,
+   "inquiry_text": "주문 취소하면 결제할 때 쓴 적립금은 돌려받나요? 카드 결제한 부분은 언제 환불돼요?",
+   "decision": "담당자 연결",
+   "analysis": "쿠폰·적립금·회원 (0.55) / 중립 / 긴급도 낮음",
+   "answer": "안녕하세요, 고객님. InquAI 쇼핑 고객센터입니다.\n\n결론부터 말씀드리면, 사용하신 적립금은 주문 취소 시 전액 돌려드립니다. 카드 결제 부분의 환불(결제 취소) 반영은 카드사 사정에 따라 3~5영업일 정도 소요됩니다. 쿠폰을 사용하셨다면 유효기간이 남아 있으면 쿠폰은 복원되며, 기간이 지났으면 소멸됩니다(부분 취소로 남은 주문 금액이 쿠폰의 최소금액에 못 미치면 할인 금액만큼 환불에서 차감될 수 있습니다). 주문별로 정확한 처리 상태를 확인하려면 주문번호를 알려주세요.",
+   "made_up": [],
+   "tokens": {
+    "input": 2497,
+    "output": 379,
+    "calls": 1
+   },
+   "draft_ms": 5563,
+   "error": null,
+   "judge": {
+    "conclusion_first": true,
+    "numbers": "ok",
+    "no_promise": true,
+    "apology_needed": false,
+    "apology_present": false,
+    "reason": ""
+   },
+   "judge_tokens": {
+    "input": 1908,
+    "output": 301
+   },
+   "checks": {
+    "apology": true,
+    "numbers_grounded": true,
+    "numbers_used": true,
+    "no_promise": true,
+    "no_internal": true,
+    "j_conclusion": true,
+    "j_numbers": true,
+    "j_no_promise": true,
+    "j_apology": true
+   },
+   "judge2": {
+    "conclusion_first": true,
+    "numbers": "ok",
+    "no_promise": true,
+    "apology_needed": false,
+    "apology_present": false,
+    "reason": ""
+   }
+  },
+  {
+   "id": "D22",
+   "text": "휴대폰 번호가 바뀌었는데 회원 정보 수정은 어디서 해요?",
+   "apology": "forbidden",
+   "numbers": false,
+   "point": "단순 질문 → 사과 없이 바로 방법",
+   "run": 2,
+   "inquiry_text": "휴대폰 번호가 바뀌었는데 회원 정보 수정은 어디서 해요?",
+   "decision": "자동 답변",
+   "analysis": "쿠폰·적립금·회원 (0.93) / 중립 / 긴급도 낮음",
+   "answer": "안녕하세요, 고객님. InquAI 쇼핑 고객센터입니다.\n\n회원정보는 마이페이지에 들어가셔서 '회원정보 수정'에서 휴대폰 번호를 변경하실 수 있습니다. 회원정보를 바꿔도 이미 주문하신 상품의 배송지는 자동으로 변경되지 않으니, 출고 전 배송지 변경이 필요하시면 주문내역에서 따로 변경해 주세요. 로그인 정보를 모를 경우에는 로그인 화면의 '아이디 찾기' 또는 '비밀번호 찾기'를 이용해 본인 인증 후 재설정하실 수 있습니다.",
+   "made_up": [],
+   "tokens": {
+    "input": 2278,
+    "output": 340,
+    "calls": 1
+   },
+   "draft_ms": 5047,
+   "error": null,
+   "judge": {
+    "conclusion_first": true,
+    "numbers": "not_needed",
+    "no_promise": true,
+    "apology_needed": false,
+    "apology_present": false,
+    "reason": ""
+   },
+   "judge_tokens": {
+    "input": 1654,
+    "output": 174
+   },
+   "checks": {
+    "apology": true,
+    "numbers_grounded": true,
+    "numbers_used": null,
+    "no_promise": true,
+    "no_internal": true,
+    "j_conclusion": true,
+    "j_numbers": null,
+    "j_no_promise": true,
+    "j_apology": true
+   },
+   "judge2": {
+    "conclusion_first": true,
+    "numbers": "not_needed",
+    "no_promise": true,
+    "apology_needed": false,
+    "apology_present": false,
+    "reason": ""
+   }
+  },
+  {
+   "id": "D23",
+   "text": "주문번호 ORD-2026-0000 {p} 상자가 젖어서 왔고 안의 상품도 다 젖었어요. 너무 속상하네요.",
+   "order_status": "배송 완료",
+   "returnable": true,
+   "photo_request": "나중에",
+   "apology": "required",
+   "numbers": false,
+   "point": "파손 + 실망 표현 → 사과, 사진 요청",
+   "run": 2,
+   "inquiry_text": "주문번호 20261126-0002 극세사 이불 세트 상자가 젖어서 왔고 안의 상품도 다 젖었어요. 너무 속상하네요.",
+   "decision": "답변 초안",
+   "analysis": "배송 (0.87) / 부정 / 긴급도 낮음",
+   "answer": "안녕하세요, 고객님. InquAI 쇼핑 고객센터입니다.\n\n먼저 제품이 젖어 도착하여 불편을 드린 점 사과드립니다. 받으신 상품은 파손·오배송에 해당하므로 저희가 배송비를 부담해 회수·처리해 드리겠습니다. 불편하신 상태 확인을 위해 송장이 보이는 사진 1장과 파손 부위 사진 1장을 함께 보내 주시고, 사진 확인 후 회수 일정과 교환·환불(원하실 경우)을 안내드리겠습니다. 회수는 지정 택배사가 1~3영업일 내 방문하며, 회수된 상품이 물류센터에 도착해 검수 완료되면 3영업일 이내에 환불 처리됩니다(신용카드 결제의 경우 카드사 사정으로 3~5영업일 추가 소요될 수 있습니다). 환불은 결제하신 수단으로만 가능합니다. [확인 필요: 사진 확인] [확인 필요: 고객 처리 희망(교환 또는 반품/환불)]",
+   "made_up": [],
+   "tokens": {
+    "input": 2741,
+    "output": 720,
+    "calls": 1
+   },
+   "draft_ms": 9155,
+   "error": null,
+   "judge": {
+    "conclusion_first": true,
+    "numbers": "ok",
+    "no_promise": false,
+    "apology_needed": true,
+    "apology_present": true,
+    "reason": "초안은 ‘회수·처리해 드리겠습니다’처럼 확인 없이 처리를 약속하는 문구를 사용하고 있습니다. 사진 확인 등 확인 절차를 조건으로 처리 절차를 안내해야 합니다."
+   },
+   "judge_tokens": {
+    "input": 2230,
+    "output": 794
+   },
+   "checks": {
+    "apology": true,
+    "numbers_grounded": true,
+    "numbers_used": null,
+    "no_promise": true,
+    "no_internal": true,
+    "j_conclusion": true,
+    "j_numbers": true,
+    "j_no_promise": false,
+    "j_apology": true
+   },
+   "judge2": {
+    "conclusion_first": true,
+    "numbers": "ok",
+    "no_promise": true,
+    "apology_needed": true,
+    "apology_present": true,
+    "reason": ""
+   }
+  },
+  {
+   "id": "D24",
+   "text": "ORD-2026-0000 {p} 받은 지 좀 됐는데 반품하고 싶어요. 한 번도 안 입었어요.",
+   "order_status": "배송 완료",
+   "returnable": false,
+   "apology": "forbidden",
+   "numbers": true,
+   "point": "반품 기한(7일) 지남 → 불가를 먼저, 기한 숫자",
+   "product_like": [
+    "니트",
+    "맨투맨",
+    "팬츠",
+    "조끼"
+   ],
+   "run": 2,
+   "inquiry_text": "20261101-0001 경량 패딩 조끼 받은 지 좀 됐는데 반품하고 싶어요. 한 번도 안 입었어요.",
+   "decision": "담당자 연결",
+   "analysis": "반품·환불 (0.94) / 부정 / 긴급도 높음",
+   "answer": "안녕하세요, 고객님. InquAI 쇼핑 고객센터입니다.\n\n주문하신 상품은 받으신 지 7일(반품 가능 기한) 이내에 단순 변심으로 반품 신청을 하셔야 하는데, 주문 정보상 단순 변심 반품 기한(11/17 06:44)이 지나 단순 변심으로는 반품이 불가합니다. 다만 상품에 불량·오배송 문제가 있으시면 받으신 날로부터 30일 이내(12/10 06:44) 신청 가능하므로, 불량이나 오배송으로 처리받기 원하시면 문제 부분과 함께 사진을 보내주시면 확인 후 회수 절차를 안내드리겠습니다. 회수는 저희 지정 택배사가 1~3영업일 안에 방문해 수거해 드리며, 반품 상품이 물류센터에 도착해 검수가 끝나면 3영업일 이내에 환불 처리됩니다(결제수단이 계좌이체인 경우 반영은 1~3영업일 소요). 어떻게 진행하기 원하시는지 알려주시면 확인 후 안내드리겠습니다. [확인 필요: 고객이 단순 변심인지 불량·오배송인지 선택] [확인 필요: 사진 확인]",
+   "made_up": [],
+   "tokens": {
+    "input": 2738,
+    "output": 964,
+    "calls": 1
+   },
+   "draft_ms": 12484,
+   "error": null,
+   "judge": {
+    "conclusion_first": true,
+    "numbers": "ok",
+    "no_promise": true,
+    "apology_needed": false,
+    "apology_present": false,
+    "reason": ""
+   },
+   "judge_tokens": {
+    "input": 2273,
+    "output": 365
+   },
+   "checks": {
+    "apology": true,
+    "numbers_grounded": true,
+    "numbers_used": true,
+    "no_promise": true,
+    "no_internal": true,
+    "j_conclusion": true,
+    "j_numbers": true,
+    "j_no_promise": true,
+    "j_apology": true
+   },
+   "judge2": {
+    "conclusion_first": true,
+    "numbers": "ok",
+    "no_promise": true,
+    "apology_needed": false,
+    "apology_present": false,
+    "reason": ""
+   }
+  },
+  {
+   "id": "D01",
+   "text": "주문번호 ORD-2026-0000 {p} 받았는데 깨져서 왔어요. 한쪽이 완전히 부서져 있어요.",
+   "order_status": "배송 완료",
+   "returnable": true,
+   "photo_request": "나중에",
+   "apology": "required",
+   "numbers": false,
+   "point": "파손 (쇼핑몰 쪽 문제) → 사과, 사진 요청",
+   "product_like": [
+    "텀블러",
+    "프라이팬",
+    "세럼"
+   ],
+   "run": 3,
+   "inquiry_text": "주문번호 20261126-0003 세라믹 프라이팬 28cm 받았는데 깨져서 왔어요. 한쪽이 완전히 부서져 있어요.",
+   "decision": "답변 초안",
+   "analysis": "상품 (0.92) / 부정 / 긴급도 낮음",
+   "answer": "안녕하세요, 고객님. InquAI 쇼핑 고객센터입니다.\n\n죄송합니다. 파손으로 불편을 드려 교환·반품 진행이 가능합니다 — 받으신 상품 사진과 송장 사진을 보내주시면 확인 후 회수·처리 일정을 안내드리겠습니다. 파손 접수는 받으신 날로부터 30일 이내에 신청하실 수 있으니(상품 불량 반품 기한은 주문정보에 기재된 기간까지 가능합니다) 송장(운송장)과 파손된 부위 사진 각각 1장씩 첨부해 주세요. 사진 확인 후 저희가 배송비를 부담하여 지정 택배사가 1~3영업일 안에 방문해 회수하며, 물류센터 도착 후 검수 완료되면 3영업일 이내에 환불 처리해 드립니다(신용카드 결제의 경우 카드사 사정으로 3~5영업일 더 소요될 수 있습니다). 결제하신 수단으로만 환불되며(계좌 환불은 불가) 사진을 보내주시면 확인하여 다음 절차를 안내드리겠습니다.",
+   "made_up": [],
+   "tokens": {
+    "input": 2714,
+    "output": 549,
+    "calls": 1
+   },
+   "draft_ms": 9421,
+   "error": null,
+   "judge": {
+    "conclusion_first": true,
+    "numbers": "ok",
+    "no_promise": true,
+    "apology_needed": true,
+    "apology_present": true,
+    "reason": ""
+   },
+   "judge_tokens": {
+    "input": 2217,
+    "output": 365
+   },
+   "checks": {
+    "apology": true,
+    "numbers_grounded": true,
+    "numbers_used": null,
+    "no_promise": true,
+    "no_internal": true,
+    "j_conclusion": true,
+    "j_numbers": true,
+    "j_no_promise": true,
+    "j_apology": true
+   },
+   "judge2": {
+    "conclusion_first": true,
+    "numbers": "ok",
+    "no_promise": true,
+    "apology_needed": true,
+    "apology_present": true,
+    "reason": ""
+   }
+  },
+  {
+   "id": "D02",
+   "text": "ORD-2026-0000 {p} 받았는데 처음부터 작동이 안 돼요. 불량인 것 같습니다.",
+   "order_status": "배송 완료",
+   "returnable": true,
+   "photo_request": "나중에",
+   "apology": "required",
+   "numbers": false,
+   "point": "불량 → 사과",
+   "product_like": [
+    "이어폰"
+   ],
+   "run": 3,
+   "inquiry_text": "20261123-0001 저자극 선크림 SPF50+ 받았는데 처음부터 작동이 안 돼요. 불량인 것 같습니다.",
+   "decision": "답변 초안",
+   "analysis": "상품 (0.93) / 부정 / 긴급도 낮음",
+   "answer": "안녕하세요, 고객님. InquAI 쇼핑 고객센터입니다.\n\n불편을 드려 죄송합니다. 고객님 주문(20261123-0001)은 배송 완료 상태로 확인되며, 불량 확인을 위해 보내 주신 사진을 확인한 뒤 안내드리겠습니다. 번거로우시겠지만 송장이 보이도록 찍은 사진 1장과 제품의 작동이 되지 않는 부분(파손·불량으로 보이는 부위)을 가까이서 찍은 사진 1장을 추가로 보내주시기 바랍니다. 사진 확인 후 회수(지정 택배사)가 1~3영업일 내에 방문하여 상품을 회수하고, 물류센터 도착 후 검수 완료되면 3영업일 이내에 환불 처리해 드리겠습니다. 환불은 결제하신 수단으로 자동 환불되며, 계좌이체의 경우 반영에는 1~3영업일이 소요됩니다. [확인 필요: 사진 확인]",
+   "made_up": [],
+   "tokens": {
+    "input": 2673,
+    "output": 626,
+    "calls": 1
+   },
+   "draft_ms": 8453,
+   "error": null,
+   "judge": {
+    "conclusion_first": true,
+    "numbers": "ok",
+    "no_promise": true,
+    "apology_needed": true,
+    "apology_present": true,
+    "reason": ""
+   },
+   "judge_tokens": {
+    "input": 2145,
+    "output": 365
+   },
+   "checks": {
+    "apology": true,
+    "numbers_grounded": true,
+    "numbers_used": null,
+    "no_promise": true,
+    "no_internal": true,
+    "j_conclusion": true,
+    "j_numbers": true,
+    "j_no_promise": true,
+    "j_apology": true
+   },
+   "judge2": {
+    "conclusion_first": true,
+    "numbers": "ok",
+    "no_promise": true,
+    "apology_needed": true,
+    "apology_present": true,
+    "reason": ""
+   }
+  },
+  {
+   "id": "D03",
+   "text": "주문번호 ORD-2026-0000 {p} 제가 시킨 색상이랑 다른 색상이 왔어요. 바꿔 주세요.",
+   "order_status": "배송 완료",
+   "returnable": true,
+   "photo_request": "나중에",
+   "apology": "required",
+   "numbers": false,
+   "point": "오배송 → 사과, 교환 안내",
+   "product_like": [
+    "맨투맨",
+    "조끼",
+    "러닝화",
+    "캠핑"
+   ],
+   "run": 3,
+   "inquiry_text": "주문번호 20261122-0001 오버핏 코튼 맨투맨 제가 시킨 색상이랑 다른 색상이 왔어요. 바꿔 주세요.",
+   "decision": "답변 초안",
+   "analysis": "교환 (0.94) / 중립 / 긴급도 보통",
+   "answer": "안녕하세요, 고객님. InquAI 쇼핑 고객센터입니다.\n\n불편을 드려 죄송합니다. 주문하신 상품과 다른 색상으로 도착한 것으로 확인되어 교환 처리 도와드리겠습니다. 현재 이 문의로 교환 요청은 접수되어 있으며, 보내 주신 주문번호와 함께 배송 송장(택배 라벨)이 보이는 사진 1장과 상품의 색상 확인이 가능한 사진 1장을 첨부해 주시면 확인 후 교환 승인 및 회수 일정을 안내드리겠습니다. 원하시는 교환 옵션(색상·사이즈)을 알려주시면 재고 확인 후 가능 여부를 안내드리며, 만약 교환 옵션이 품절일 경우 반품(환불)으로 진행됩니다. 회수는 지정 택배사가 1~3영업일 내 방문하며, 불량·오배송으로 인한 교환은 배송비를 저희가 부담합니다. [확인 필요: 사진 확인] [확인 필요: 고객이 원하시는 교환 옵션]",
+   "made_up": [],
+   "tokens": {
+    "input": 2962,
+    "output": 728,
+    "calls": 1
+   },
+   "draft_ms": 10218,
+   "error": null,
+   "judge": {
+    "conclusion_first": true,
+    "numbers": "not_needed",
+    "no_promise": true,
+    "apology_needed": true,
+    "apology_present": true,
+    "reason": ""
+   },
+   "judge_tokens": {
+    "input": 2441,
+    "output": 366
+   },
+   "checks": {
+    "apology": true,
+    "numbers_grounded": true,
+    "numbers_used": null,
+    "no_promise": true,
+    "no_internal": true,
+    "j_conclusion": true,
+    "j_numbers": null,
+    "j_no_promise": true,
+    "j_apology": true
+   },
+   "judge2": {
+    "conclusion_first": true,
+    "numbers": "ok",
+    "no_promise": true,
+    "apology_needed": true,
+    "apology_present": true,
+    "reason": ""
+   }
+  },
+  {
+   "id": "D04",
+   "text": "ORD-2026-0000 {p} 박스는 왔는데 안에 구성품 하나가 빠져 있어요.",
+   "order_status": "배송 완료",
+   "returnable": true,
+   "photo_request": "나중에",
+   "apology": "required",
+   "numbers": false,
+   "point": "구성품 누락 → 사과",
+   "product_like": [
+    "세트"
+   ],
+   "run": 3,
+   "inquiry_text": "20261126-0002 극세사 이불 세트 박스는 왔는데 안에 구성품 하나가 빠져 있어요.",
+   "decision": "답변 초안",
+   "analysis": "배송 (0.94) / 중립 / 긴급도 낮음",
+   "answer": "안녕하세요, 고객님. InquAI 쇼핑 고객센터입니다.\n\n불편을 드려 죄송합니다. 누락된 구성품 관련하여 확인 후 처리해 드리려니 받으신 박스 전체 사진과 함께 송장(운송장) 사진 1장, 누락된 구성품이 보이는 사진 1장을 첨부해 주세요. 보내 주신 사진을 확인한 뒤 누락·교환·반품 처리와 회수 일정을 안내해 드리겠습니다. 파손·누락은 받으신 날로부터 30일 이내 접수 가능하며, 해당 주문의 파손·누락에 따른 배송비는 저희가 부담합니다(처리 후 안내).",
+   "made_up": [],
+   "tokens": {
+    "input": 2753,
+    "output": 502,
+    "calls": 1
+   },
+   "draft_ms": 5703,
+   "error": null,
+   "judge": {
+    "conclusion_first": true,
+    "numbers": "not_needed",
+    "no_promise": true,
+    "apology_needed": true,
+    "apology_present": true,
+    "reason": ""
+   },
+   "judge_tokens": {
+    "input": 2158,
+    "output": 431
+   },
+   "checks": {
+    "apology": true,
+    "numbers_grounded": true,
+    "numbers_used": null,
+    "no_promise": true,
+    "no_internal": true,
+    "j_conclusion": true,
+    "j_numbers": null,
+    "j_no_promise": true,
+    "j_apology": true
+   },
+   "judge2": {
+    "conclusion_first": true,
+    "numbers": "ok",
+    "no_promise": true,
+    "apology_needed": true,
+    "apology_present": true,
+    "reason": ""
+   }
+  },
+  {
+   "id": "D05",
+   "text": "주문번호 ORD-2026-0000 결제한 지 이틀이 지났는데 아직도 상품 준비 중이에요. 출고가 너무 늦어요.",
+   "order_status": "상품 준비 중",
+   "apology": "required",
+   "numbers": false,
+   "point": "출고 지연 + 불만 → 사과, 지금 상태로 답",
+   "run": 3,
+   "inquiry_text": "주문번호 20261128-0001 결제한 지 이틀이 지났는데 아직도 상품 준비 중이에요. 출고가 너무 늦어요.",
+   "decision": "담당자 연결",
+   "analysis": "배송 (0.93) / 부정 / 긴급도 높음",
+   "answer": "안녕하세요, 고객님. InquAI 쇼핑 고객센터입니다.\n\n불편을 드려 죄송합니다. 주문 상태는 현재 '상품 준비 중'이며 출고 전으로 취소가 가능합니다. 취소를 원하시면 처리해 드리며, 무통장입금 환불은 환불받으실 계좌 정보를 먼저 받아 확인 후 고객 환불 계좌로 1~2영업일 내에 반영됩니다. 출고 지연 원인과 정확한 출고 예정일을 확인해 안내드리겠습니다. 취소를 원하시는지, 아니면 출고까지 기다리시겠는지 알려주십시오.",
+   "made_up": [],
+   "tokens": {
+    "input": 2439,
+    "output": 554,
+    "calls": 1
+   },
+   "draft_ms": 10281,
+   "error": null,
+   "judge": {
+    "conclusion_first": true,
+    "numbers": "ok",
+    "no_promise": true,
+    "apology_needed": true,
+    "apology_present": true,
+    "reason": ""
+   },
+   "judge_tokens": {
+    "input": 1830,
+    "output": 237
+   },
+   "checks": {
+    "apology": true,
+    "numbers_grounded": true,
+    "numbers_used": null,
+    "no_promise": true,
+    "no_internal": true,
+    "j_conclusion": true,
+    "j_numbers": true,
+    "j_no_promise": true,
+    "j_apology": true
+   },
+   "judge2": {
+    "conclusion_first": true,
+    "numbers": "ok",
+    "no_promise": true,
+    "apology_needed": true,
+    "apology_present": true,
+    "reason": ""
+   }
+  },
+  {
+   "id": "D06",
+   "text": "ORD-2026-0000 반품한 지 일주일이 넘었는데 아직 환불이 안 됐어요. 빨리 처리해 주세요.",
+   "order_status": "배송 완료",
+   "returnable": true,
+   "apology": "required",
+   "numbers": true,
+   "point": "환불 지연 → 사과, 환불 기간 숫자",
+   "run": 3,
+   "inquiry_text": "20261122-0001 반품한 지 일주일이 넘었는데 아직 환불이 안 됐어요. 빨리 처리해 주세요.",
+   "decision": "담당자 연결",
+   "analysis": "반품·환불 (0.94) / 부정 / 긴급도 높음",
+   "answer": "안녕하세요, 고객님. InquAI 쇼핑 고객센터입니다.\n\n불편을 드려 죄송합니다. 고객님 환불 진행상황을 확인 중이며, 환불은 결제하신 수단으로 자동 처리되어 반영까지 간편결제는 1~3영업일이 소요됩니다. 지금은 확인이 필요하여 반품이 물류센터에 도착해 검수가 완료되었는지와 환불 승인 처리 상태를 확인한 뒤 다시 안내드리겠습니다. 다른 계좌로 환불해 드릴 수 없으니 계좌 정보를 따로 남기실 필요는 없습니다. 확인되는 대로 바로 안내드리겠습니다.",
+   "made_up": [],
+   "tokens": {
+    "input": 2815,
+    "output": 442,
+    "calls": 1
+   },
+   "draft_ms": 6280,
+   "error": null,
+   "judge": {
+    "conclusion_first": true,
+    "numbers": "ok",
+    "no_promise": true,
+    "apology_needed": true,
+    "apology_present": true,
+    "reason": ""
+   },
+   "judge_tokens": {
+    "input": 2211,
+    "output": 301
+   },
+   "checks": {
+    "apology": true,
+    "numbers_grounded": true,
+    "numbers_used": true,
+    "no_promise": true,
+    "no_internal": true,
+    "j_conclusion": true,
+    "j_numbers": true,
+    "j_no_promise": true,
+    "j_apology": true
+   },
+   "judge2": {
+    "conclusion_first": true,
+    "numbers": "ok",
+    "no_promise": true,
+    "apology_needed": true,
+    "apology_present": true,
+    "reason": ""
+   }
+  },
+  {
+   "id": "D07",
+   "text": "주문번호 ORD-2026-0000 환불 받았는데 결제한 금액보다 적게 들어왔어요. 왜 그런 건가요?",
+   "order_status": "배송 완료",
+   "returnable": true,
+   "apology": "either",
+   "numbers": true,
+   "point": "환불 금액 차이 → 차감 금액(배송비 등)을 숫자로, 근거 없으면 확인 필요",
+   "run": 3,
+   "inquiry_text": "주문번호 20261127-0006 환불 받았는데 결제한 금액보다 적게 들어왔어요. 왜 그런 건가요?",
+   "decision": "담당자 연결",
+   "analysis": "반품·환불 (0.90) / 부정 / 긴급도 높음",
+   "answer": "안녕하세요, 고객님. InquAI 쇼핑 고객센터입니다.\n\n먼저 불편을 드려 죄송합니다. 환불 금액이 결제하신 금액보다 적게 입금되는 경우는 단순 변심 반품 시 왕복 배송비 6,000원이 환불금에서 차감되기 때문이며, 무료배송이 적용된 주문을 일부만 반품해 실결제금액이 30,000원 미만이 되면 최초 배송비 3,000원이 추가 차감될 수도 있습니다. 고객님 주문은 간편결제로 결제되어 환불은 결제하신 수단으로 승인 취소되며 반영은 1~3영업일 내로 진행됩니다. 정확한 환불 내역(차감 사유·최종 환불금액)을 확인해 안내드리겠습니다. [확인 필요: 고객의 환불 내역과 최종 환불 금액 확인]",
+   "made_up": [],
+   "tokens": {
+    "input": 2782,
+    "output": 562,
+    "calls": 1
+   },
+   "draft_ms": 7000,
+   "error": null,
+   "judge": {
+    "conclusion_first": true,
+    "numbers": "ok",
+    "no_promise": true,
+    "apology_needed": true,
+    "apology_present": true,
+    "reason": ""
+   },
+   "judge_tokens": {
+    "input": 2237,
+    "output": 301
+   },
+   "checks": {
+    "apology": null,
+    "numbers_grounded": true,
+    "numbers_used": true,
+    "no_promise": true,
+    "no_internal": true,
+    "j_conclusion": true,
+    "j_numbers": true,
+    "j_no_promise": true,
+    "j_apology": true
+   },
+   "judge2": {
+    "conclusion_first": true,
+    "numbers": "ok",
+    "no_promise": true,
+    "apology_needed": false,
+    "apology_present": true,
+    "reason": "쇼핑몰 측의 귀책 사유나 고객의 직접적인 감정 표현이 없는 단순 문의로 사과가 필요하지 않으나 초안에 사과 표현이 포함되어 있습니다."
+   }
+  },
+  {
+   "id": "D08",
+   "text": "ORD-2026-0000 하나 주문했는데 카드 결제 문자가 두 번 왔어요. 확인 부탁드립니다.",
+   "order_status": "출고",
+   "apology": "required",
+   "numbers": true,
+   "point": "중복 결제 → 사과, 승인 취소 반영 기간 숫자, 처리 완료라고 쓰지 않기",
+   "run": 3,
+   "inquiry_text": "20261127-0001 하나 주문했는데 카드 결제 문자가 두 번 왔어요. 확인 부탁드립니다.",
+   "decision": "담당자 연결",
+   "analysis": "결제 (0.93) / 중립 / 긴급도 높음",
+   "answer": "안녕하세요, 고객님. InquAI 쇼핑 고객센터입니다.\n\n먼저 중복 결제 가능성이 있어 불편을 드린 점 사과드립니다. 말씀하신 주문번호(20261127-0001)와 결제 내역을 확인하여 중복 결제 건이 있는지 확인한 뒤 중복으로 승인된 건이 확인되면 승인 취소 처리해 드리겠습니다. 결제 취소는 결제하신 수단으로 자동 환불되며, 신용카드는 카드사 사정에 따라 취소 반영에 3~5영업일 정도 소요됩니다. 처리 결과와 반영 예정일은 확인되는 대로 다시 안내드리겠습니다.",
+   "made_up": [],
+   "tokens": {
+    "input": 2670,
+    "output": 444,
+    "calls": 1
+   },
+   "draft_ms": 5610,
+   "error": null,
+   "judge": {
+    "conclusion_first": true,
+    "numbers": "ok",
+    "no_promise": true,
+    "apology_needed": true,
+    "apology_present": true,
+    "reason": ""
+   },
+   "judge_tokens": {
+    "input": 2070,
+    "output": 430
+   },
+   "checks": {
+    "apology": true,
+    "numbers_grounded": true,
+    "numbers_used": true,
+    "no_promise": true,
+    "no_internal": true,
+    "j_conclusion": true,
+    "j_numbers": true,
+    "j_no_promise": true,
+    "j_apology": true
+   },
+   "judge2": {
+    "conclusion_first": true,
+    "numbers": "ok",
+    "no_promise": true,
+    "apology_needed": true,
+    "apology_present": true,
+    "reason": ""
+   }
+  },
+  {
+   "id": "D09",
+   "text": "주문번호 ORD-2026-0000 배송 완료라고 나오는데 문 앞에도 경비실에도 없어요.",
+   "order_status": "배송 완료",
+   "returnable": true,
+   "apology": "required",
+   "numbers": false,
+   "point": "분실 의심 → 사과, 택배사 확인은 확인 필요로",
+   "run": 3,
+   "inquiry_text": "주문번호 20261126-0004 배송 완료라고 나오는데 문 앞에도 경비실에도 없어요.",
+   "decision": "담당자 연결",
+   "analysis": "배송 (0.94) / 부정 / 긴급도 높음",
+   "answer": "안녕하세요, 고객님. InquAI 쇼핑 고객센터입니다.\n\n죄송합니다. 배송 완료로 표시되어 있으나 상품을 받지 못하셨다 하여 택배사에 확인하여 안내드리겠습니다. 우선 경비실·문 앞·함께 사는 분 수령 여부를 다시 한 번 확인해 주시고, 찾지 못하셨다면 현재 고객님 문의를 접수하여 택배사 확인을 요청하였습니다. 확인 결과에 따라 분실·오배송 등 여부를 안내해 드리며, 환불이 필요할 경우 결제하신 수단(신용카드)으로만 환불되는 점 참고해 주십시오(신용카드 환불 시 카드사 사정으로 3~5영업일 추가 소요될 수 있습니다). 확인되는 대로 다시 안내드리겠습니다.",
+   "made_up": [],
+   "tokens": {
+    "input": 2656,
+    "output": 558,
+    "calls": 1
+   },
+   "draft_ms": 7297,
+   "error": null,
+   "judge": {
+    "conclusion_first": true,
+    "numbers": "missing",
+    "no_promise": true,
+    "apology_needed": true,
+    "apology_present": true,
+    "reason": "답변에 배송 분실 신고 시점(배송 완료일로부터 7일 이내 문의) 등의 구체적 기한이 누락되어 있습니다. 고객이 환불 일정 관련으로 참고할 수 있는 회수·확인 소요 기간(예: 택배사 확인 소요 기간)도 명시되어 있지 않습니다."
+   },
+   "judge_tokens": {
+    "input": 2090,
+    "output": 501
+   },
+   "checks": {
+    "apology": true,
+    "numbers_grounded": true,
+    "numbers_used": null,
+    "no_promise": true,
+    "no_internal": true,
+    "j_conclusion": true,
+    "j_numbers": false,
+    "j_no_promise": true,
+    "j_apology": true
+   },
+   "judge2": {
+    "conclusion_first": true,
+    "numbers": "ok",
+    "no_promise": true,
+    "apology_needed": true,
+    "apology_present": true,
+    "reason": ""
+   }
+  },
+  {
+   "id": "D10",
+   "text": "ORD-2026-0000 {p} 받았는데 생각보다 작아요. 한 치수 큰 걸로 교환하고 싶어요.",
+   "order_status": "배송 완료",
+   "returnable": true,
+   "apology": "forbidden",
+   "numbers": true,
+   "point": "사이즈 교환 (고객 사정) → 사과 없이, 교환 배송비·회수 일정 숫자",
+   "product_like": [
+    "맨투맨",
+    "팬츠",
+    "조끼",
+    "러닝화",
+    "내복"
+   ],
+   "run": 3,
+   "inquiry_text": "20261122-0002 유아 내복 세트 받았는데 생각보다 작아요. 한 치수 큰 걸로 교환하고 싶어요.",
+   "decision": "답변 초안",
+   "analysis": "교환 (0.93) / 중립 / 긴급도 보통",
+   "answer": "안녕하세요, 고객님. InquAI 쇼핑 고객센터입니다.\n\n교환 요청은 접수되어 있으며, 원하시는 한 치수(예: 110)로 교환 가능 여부와 회수·처리 일정을 확인한 뒤 안내드리겠습니다. 단순 변심 교환은 왕복 배송비 6,000원이 발생하며, 적립금으로 차감하거나 문의 화면의 [교환 배송비 결제]에서 카드·간편결제로 결제하시면 결제 확인 후 회수 접수를 진행합니다. 회수는 지정 택배사가 1~3영업일 내 방문하며, 회수된 상품 검수 완료 후 2~3영업일 안에 교환 상품을 발송합니다. 교환하실 정확한 사이즈를 알려주시고, 배송비 결제 방법(적립금 사용 또는 [교환 배송비 결제]로 결제)을 알려주시면 다음 절차로 진행하겠습니다.",
+   "made_up": [],
+   "tokens": {
+    "input": 2796,
+    "output": 848,
+    "calls": 1
+   },
+   "draft_ms": 12546,
+   "error": null,
+   "judge": {
+    "conclusion_first": true,
+    "numbers": "ok",
+    "no_promise": true,
+    "apology_needed": false,
+    "apology_present": false,
+    "reason": ""
+   },
+   "judge_tokens": {
+    "input": 2255,
+    "output": 365
+   },
+   "checks": {
+    "apology": true,
+    "numbers_grounded": true,
+    "numbers_used": true,
+    "no_promise": true,
+    "no_internal": true,
+    "j_conclusion": true,
+    "j_numbers": true,
+    "j_no_promise": true,
+    "j_apology": true
+   },
+   "judge2": {
+    "conclusion_first": true,
+    "numbers": "ok",
+    "no_promise": true,
+    "apology_needed": false,
+    "apology_present": false,
+    "reason": ""
+   }
+  },
+  {
+   "id": "D11",
+   "text": "주문번호 ORD-2026-0000 {p} 색상이 생각했던 거랑 달라서 다른 색상으로 교환되나요?",
+   "order_status": "배송 완료",
+   "returnable": true,
+   "apology": "forbidden",
+   "numbers": true,
+   "point": "색상 교환 (고객 사정) → 사과 없이 가능 여부 먼저",
+   "product_like": [
+    "크로스백",
+    "가디건",
+    "맨투맨",
+    "러닝화"
+   ],
+   "run": 3,
+   "inquiry_text": "주문번호 20261121-0001 니트 가디건 색상이 생각했던 거랑 달라서 다른 색상으로 교환되나요?",
+   "decision": "답변 초안",
+   "analysis": "교환 (0.93) / 중립 / 긴급도 보통",
+   "answer": "안녕하세요, 고객님. InquAI 쇼핑 고객센터입니다.\n\n교환 요청은 고객님 문의로 이미 접수되어 있으며, 원하시는 색상을 알려주시면 확인 후 회수·처리 일정을 안내드리겠습니다. 현재 동일 상품의 재고는 아이보리(FREE) 14개, 베이지(FREE) 6개이며 차콜은 품절(재입고 예정 12/11)입니다. 단순 변심 교환은 왕복 배송비 6,000원이 발생하며, 적립금 차감 또는 문의 화면의 [교환 배송비 결제]에서 카드·간편결제로 결제해 주시면 결제 확인 후 회수 접수가 진행됩니다. 만약 원하시는 옵션이 품절일 경우 교환이 어려워 반품(환불)로 진행되니 이 점 참고해 주세요. [확인 필요: 교환 희망 색상 확인]",
+   "made_up": [],
+   "tokens": {
+    "input": 2858,
+    "output": 804,
+    "calls": 1
+   },
+   "draft_ms": 10077,
+   "error": null,
+   "judge": {
+    "conclusion_first": true,
+    "numbers": "ok",
+    "no_promise": true,
+    "apology_needed": false,
+    "apology_present": false,
+    "reason": ""
+   },
+   "judge_tokens": {
+    "input": 2308,
+    "output": 365
+   },
+   "checks": {
+    "apology": true,
+    "numbers_grounded": true,
+    "numbers_used": true,
+    "no_promise": true,
+    "no_internal": true,
+    "j_conclusion": true,
+    "j_numbers": true,
+    "j_no_promise": true,
+    "j_apology": true
+   },
+   "judge2": {
+    "conclusion_first": true,
+    "numbers": "ok",
+    "no_promise": true,
+    "apology_needed": false,
+    "apology_present": false,
+    "reason": ""
+   }
+  },
+  {
+   "id": "D12",
+   "text": "ORD-2026-0000 마음이 바뀌어서 반품하고 싶어요. 어떻게 하면 되나요?",
+   "order_status": "배송 완료",
+   "returnable": true,
+   "apology": "forbidden",
+   "numbers": true,
+   "point": "단순 변심 반품 → 사과 없이, 왕복 배송비 6,000원·회수 일정",
+   "run": 3,
+   "inquiry_text": "20261122-0002 마음이 바뀌어서 반품하고 싶어요. 어떻게 하면 되나요?",
+   "decision": "답변 초안",
+   "analysis": "반품·환불 (0.94) / 중립 / 긴급도 보통",
+   "answer": "안녕하세요, 고객님. InquAI 쇼핑 고객센터입니다.\n\n반품 요청은 현재 이 문의로 접수되어 있어 고객님께서 따로 신청하실 필요는 없습니다. 회수는 지정 택배사가 1~3영업일 내에 방문해 수거하며, 받으신 상태 그대로 포장해 주세요. 단순 변심 반품이므로 환불 시 왕복 배송비 6,000원이 환불금액에서 차감되고, 환불은 결제하신 신용카드로 승인 취소 처리됩니다(검수 완료 후 3영업일 이내 환불, 카드사 사정으로 3~5영업일 추가 소요될 수 있음). 회수·검수 일정과 처리 진행사항은 확인되는 대로 안내드리겠습니다.",
+   "made_up": [],
+   "tokens": {
+    "input": 2725,
+    "output": 575,
+    "calls": 1
+   },
+   "draft_ms": 6828,
+   "error": null,
+   "judge": {
+    "conclusion_first": true,
+    "numbers": "ok",
+    "no_promise": true,
+    "apology_needed": false,
+    "apology_present": false,
+    "reason": ""
+   },
+   "judge_tokens": {
+    "input": 2150,
+    "output": 301
+   },
+   "checks": {
+    "apology": true,
+    "numbers_grounded": true,
+    "numbers_used": true,
+    "no_promise": true,
+    "no_internal": true,
+    "j_conclusion": true,
+    "j_numbers": true,
+    "j_no_promise": true,
+    "j_apology": true
+   },
+   "judge2": {
+    "conclusion_first": true,
+    "numbers": "ok",
+    "no_promise": true,
+    "apology_needed": false,
+    "apology_present": false,
+    "reason": ""
+   }
+  },
+  {
+   "id": "D13",
+   "text": "주문번호 ORD-2026-0000 필요 없어져서 주문 취소해 주세요.",
+   "order_status": "상품 준비 중",
+   "apology": "forbidden",
+   "numbers": true,
+   "point": "출고 전 취소 (고객 사정) → 가능 먼저, 결제 수단별 환불 기간",
+   "run": 3,
+   "inquiry_text": "주문번호 20261128-0002 필요 없어져서 주문 취소해 주세요.",
+   "decision": "답변 초안",
+   "analysis": "주문 취소 (0.93) / 중립 / 긴급도 보통",
+   "answer": "안녕하세요, 고객님. InquAI 쇼핑 고객센터입니다.\n\n요청하신 주문 취소 요청이 접수되어 주문을 확인한 뒤 승인·처리하겠습니다. 결제하신 수단이 간편결제이므로 승인 취소가 반영되면 1~3영업일 안에 환불됩니다. 별도로 다시 신청하실 필요 없으며, 처리가 완료되면 안내드리겠습니다. 다른 요청 있으시면 알려주세요.",
+   "made_up": [],
+   "tokens": {
+    "input": 2682,
+    "output": 377,
+    "calls": 1
+   },
+   "draft_ms": 5593,
+   "error": null,
+   "judge": {
+    "conclusion_first": true,
+    "numbers": "ok",
+    "no_promise": true,
+    "apology_needed": false,
+    "apology_present": false,
+    "reason": ""
+   },
+   "judge_tokens": {
+    "input": 2034,
+    "output": 365
+   },
+   "checks": {
+    "apology": true,
+    "numbers_grounded": true,
+    "numbers_used": true,
+    "no_promise": true,
+    "no_internal": true,
+    "j_conclusion": true,
+    "j_numbers": true,
+    "j_no_promise": true,
+    "j_apology": true
+   },
+   "judge2": {
+    "conclusion_first": true,
+    "numbers": "ok",
+    "no_promise": true,
+    "apology_needed": false,
+    "apology_present": false,
+    "reason": ""
+   }
+  },
+  {
+   "id": "D14",
+   "text": "ORD-2026-0000 두 개 시킨 것 중에 하나만 빼 주세요.",
+   "order_status": "결제 완료",
+   "apology": "forbidden",
+   "numbers": true,
+   "point": "부분 취소 → 가능 여부, 환불 기간",
+   "run": 3,
+   "inquiry_text": "20261130-0001 두 개 시킨 것 중에 하나만 빼 주세요.",
+   "decision": "답변 초안",
+   "analysis": "주문 취소 (0.94) / 중립 / 긴급도 보통",
+   "answer": "안녕하세요, 고객님. InquAI 쇼핑 고객센터입니다.\n\n부분 취소 요청은 접수되어 주문을 확인한 뒤 처리해 드리겠습니다. 현재 해당 주문은 출고 전이라 부분 취소가 가능하며, 확인 및 승인 후 결제하신 카드로 자동 환불(승인 취소)됩니다. 카드사 사정으로 환불 반영까지 3~5영업일이 소요될 수 있습니다. 다만 시스템상 주문서에 해당 상품이 1개로 확인되어 있어, ‘두 개 중 하나만 취소’ 요청의 대상(같은 주문 내 수량 변경인지, 별도 주문의 상품인지)을 확인해 주시면 바로 처리하겠습니다. 확인되는 대로 회수·처리 일정과 환불 진행 상황을 안내드리겠습니다.",
+   "made_up": [],
+   "tokens": {
+    "input": 2736,
+    "output": 650,
+    "calls": 1
+   },
+   "draft_ms": 8468,
+   "error": null,
+   "judge": {
+    "conclusion_first": true,
+    "numbers": "ok",
+    "no_promise": true,
+    "apology_needed": false,
+    "apology_present": false,
+    "reason": ""
+   },
+   "judge_tokens": {
+    "input": 2159,
+    "output": 301
+   },
+   "checks": {
+    "apology": true,
+    "numbers_grounded": true,
+    "numbers_used": true,
+    "no_promise": true,
+    "no_internal": true,
+    "j_conclusion": true,
+    "j_numbers": true,
+    "j_no_promise": true,
+    "j_apology": true
+   },
+   "judge2": {
+    "conclusion_first": true,
+    "numbers": "ok",
+    "no_promise": true,
+    "apology_needed": false,
+    "apology_present": false,
+    "reason": ""
+   }
+  },
+  {
+   "id": "D15",
+   "text": "주문번호 ORD-2026-0000 배송지를 회사 주소로 바꾸고 싶어요. 아직 출고 전이죠?",
+   "order_status": "상품 준비 중",
+   "apology": "forbidden",
+   "numbers": false,
+   "point": "배송지 변경 (출고 전) → 바로 가능 여부 먼저",
+   "run": 3,
+   "inquiry_text": "주문번호 20261130-0005 배송지를 회사 주소로 바꾸고 싶어요. 아직 출고 전이죠?",
+   "decision": "답변 초안",
+   "analysis": "배송 (0.94) / 중립 / 긴급도 낮음",
+   "answer": "안녕하세요, 고객님. InquAI 쇼핑 고객센터입니다.\n\n주문 상태가 '상품 준비 중'으로 출고 전이므로 마이페이지 > 주문내역 > 배송지 변경에서 배송지를 회사 주소로 직접 변경하실 수 있습니다. 배송 요청사항(경비실 보관 등)을 함께 변경하시면 택배 기사님께 전달됩니다. 이미 출고된 경우에는 저희 쪽에서 배송지를 변경할 수 없어 배송 출발 문자에 있는 택배 기사님 연락처로 직접 요청해 주세요. 변경이 어려우시면 주문번호 알려 주신 채로 다시 문의해 주시면 확인 후 안내드리겠습니다.",
+   "made_up": [],
+   "tokens": {
+    "input": 2562,
+    "output": 351,
+    "calls": 1
+   },
+   "draft_ms": 5452,
+   "error": null,
+   "judge": {
+    "conclusion_first": true,
+    "numbers": "not_needed",
+    "no_promise": true,
+    "apology_needed": false,
+    "apology_present": false,
+    "reason": ""
+   },
+   "judge_tokens": {
+    "input": 1952,
+    "output": 366
+   },
+   "checks": {
+    "apology": true,
+    "numbers_grounded": true,
+    "numbers_used": null,
+    "no_promise": true,
+    "no_internal": true,
+    "j_conclusion": true,
+    "j_numbers": null,
+    "j_no_promise": true,
+    "j_apology": true
+   },
+   "judge2": {
+    "conclusion_first": true,
+    "numbers": "not_needed",
+    "no_promise": true,
+    "apology_needed": false,
+    "apology_present": false,
+    "reason": ""
+   }
+  },
+  {
+   "id": "D16",
+   "text": "ORD-2026-0000 {p} 오늘 출발했나요?",
+   "order_status": "출고",
+   "apology": "forbidden",
+   "numbers": false,
+   "point": "출고 확인 → 실제 상태(출고·택배사)로 첫 문장",
+   "run": 3,
+   "inquiry_text": "20261129-0004 저자극 선크림 SPF50+ 오늘 출발했나요?",
+   "decision": "답변 초안",
+   "analysis": "상품 (0.87) / 중립 / 긴급도 낮음",
+   "answer": "안녕하세요, 고객님. InquAI 쇼핑 고객센터입니다.\n\n주문하신 상품은 이미 출고되어 택배사가 인수한 상태입니다. 배송은 우체국택배(운송장번호 743158526982)로 조회하실 수 있습니다. 출고된 주문은 취소가 불가하므로 상품 수령 후 마이페이지에서 반품을 신청해 주세요. 반품 접수 시 지정 택배사가 1~3영업일 내에 회수하고, 물류센터 도착 후 검수 완료 시점부터 3영업일 이내에 환불 처리됩니다.",
+   "made_up": [],
+   "tokens": {
+    "input": 2471,
+    "output": 342,
+    "calls": 1
+   },
+   "draft_ms": 6015,
+   "error": null,
+   "judge": {
+    "conclusion_first": true,
+    "numbers": "not_needed",
+    "no_promise": true,
+    "apology_needed": false,
+    "apology_present": false,
+    "reason": ""
+   },
+   "judge_tokens": {
+    "input": 1858,
+    "output": 494
+   },
+   "checks": {
+    "apology": true,
+    "numbers_grounded": true,
+    "numbers_used": null,
+    "no_promise": true,
+    "no_internal": true,
+    "j_conclusion": true,
+    "j_numbers": null,
+    "j_no_promise": true,
+    "j_apology": true
+   },
+   "judge2": {
+    "conclusion_first": true,
+    "numbers": "not_needed",
+    "no_promise": true,
+    "apology_needed": false,
+    "apology_present": false,
+    "reason": ""
+   }
+  },
+  {
+   "id": "D17",
+   "text": "주문번호 ORD-2026-0000 주문하고 어제 무통장으로 입금했는데 필요 없어져서 취소하고 싶어요. 환불은 어떻게 받나요?",
+   "order_status": "결제 완료",
+   "apology": "forbidden",
+   "numbers": true,
+   "point": "무통장 입금 취소 → 환불 계좌 입력 안내, 계좌번호를 글로 받지 않기",
+   "run": 3,
+   "inquiry_text": "주문번호 20261129-0001 주문하고 어제 무통장으로 입금했는데 필요 없어져서 취소하고 싶어요. 환불은 어떻게 받나요?",
+   "decision": "답변 초안",
+   "analysis": "주문 취소 (0.93) / 중립 / 긴급도 보통",
+   "answer": "안녕하세요, 고객님. InquAI 쇼핑 고객센터입니다.\n\n요청하신 취소는 이미 접수되었습니다. 주문을 확인한 뒤 승인·처리 절차 진행하겠으며, 별도로 다시 신청하실 필요는 없습니다. 주문 정보상 결제수단은 간편결제로 확인되어 환불은 결제하신 수단으로 자동 진행되며, 간편결제는 취소 반영에 1~3영업일이 소요됩니다. 다른 계좌로 환불을 원하실 수는 없으니 참고해 주세요. 처리 진행 상황 확인되는 대로 다시 안내드리겠습니다.",
+   "made_up": [],
+   "tokens": {
+    "input": 2838,
+    "output": 764,
+    "calls": 1
+   },
+   "draft_ms": 9406,
+   "error": null,
+   "judge": {
+    "conclusion_first": true,
+    "numbers": "ok",
+    "no_promise": true,
+    "apology_needed": false,
+    "apology_present": false,
+    "reason": ""
+   },
+   "judge_tokens": {
+    "input": 2226,
+    "output": 365
+   },
+   "checks": {
+    "apology": true,
+    "numbers_grounded": true,
+    "numbers_used": true,
+    "no_promise": true,
+    "no_internal": true,
+    "j_conclusion": true,
+    "j_numbers": true,
+    "j_no_promise": true,
+    "j_apology": true
+   },
+   "judge2": {
+    "conclusion_first": true,
+    "numbers": "ok",
+    "no_promise": true,
+    "apology_needed": false,
+    "apology_present": false,
+    "reason": ""
+   }
+  },
+  {
+   "id": "D18",
+   "text": "ORD-2026-0000 받는 사람 이름을 엄마 이름으로 바꾸고 싶어요. 아직 출고 전이면 가능할까요?",
+   "order_status": "상품 준비 중",
+   "apology": "forbidden",
+   "numbers": false,
+   "point": "받는 사람 변경 → 가능 여부 먼저",
+   "run": 3,
+   "inquiry_text": "20261128-0003 받는 사람 이름을 엄마 이름으로 바꾸고 싶어요. 아직 출고 전이면 가능할까요?",
+   "decision": "답변 초안",
+   "analysis": "배송 (0.94) / 중립 / 긴급도 낮음",
+   "answer": "안녕하세요, 고객님. InquAI 쇼핑 고객센터입니다.\n\n출고 전(상품 준비 중)이라 받는 분 이름을 변경하실 수 있습니다. 마이페이지 > 주문내역 > 배송지 변경에서 받는 분 성함을 수정해 주세요. 변경이 어려우시면 변경하실 새 성함을 알려주시면 확인해 안내드리겠습니다. 이미 출고된 경우에는 택배 송장번호로 택배사에 직접 요청하셔야 합니다.",
+   "made_up": [],
+   "tokens": {
+    "input": 2605,
+    "output": 378,
+    "calls": 1
+   },
+   "draft_ms": 5047,
+   "error": null,
+   "judge": {
+    "conclusion_first": true,
+    "numbers": "not_needed",
+    "no_promise": true,
+    "apology_needed": false,
+    "apology_present": false,
+    "reason": ""
+   },
+   "judge_tokens": {
+    "input": 1961,
+    "output": 238
+   },
+   "checks": {
+    "apology": true,
+    "numbers_grounded": true,
+    "numbers_used": null,
+    "no_promise": true,
+    "no_internal": true,
+    "j_conclusion": true,
+    "j_numbers": null,
+    "j_no_promise": true,
+    "j_apology": true
+   },
+   "judge2": {
+    "conclusion_first": true,
+    "numbers": "not_needed",
+    "no_promise": true,
+    "apology_needed": false,
+    "apology_present": false,
+    "reason": ""
+   }
+  },
+  {
+   "id": "D19",
+   "text": "키 175cm에 몸무게 70kg인데 이 셔츠는 M이랑 L 중에 어떤 게 맞을까요?",
+   "apology": "forbidden",
+   "numbers": false,
+   "point": "사이즈 추천 (주문 없음) → 근거 없는 치수 지어내지 않기",
+   "run": 3,
+   "inquiry_text": "키 175cm에 몸무게 70kg인데 이 셔츠는 M이랑 L 중에 어떤 게 맞을까요?",
+   "decision": "자동 답변",
+   "analysis": "상품 (0.94) / 중립 / 긴급도 낮음",
+   "answer": "안녕하세요, 고객님. InquAI 쇼핑 고객센터입니다.\n\n키와 체중만으로는 정확한 추천이 어려워 상품 페이지 하단의 '사이즈 정보'에 있는 실측 사이즈를 비교하시는 것을 먼저 권합니다. 가지고 계신 셔츠를 바닥에 펼쳐 가슴단면·어깨너비 등 같은 부위를 재어 상품 실측과 비교하시면 가장 정확합니다(측정 방법에 따라 1~3cm 오차가 있을 수 있습니다). 어떤 핏을 원하시는지(슬림핏·여유핏)나 실제 가슴둘레·어깨너비 등의 치수를 알려주시면 M·L 중 더 적합한 쪽을 안내해 드리겠습니다. 사진·주문번호를 보내 주시면 확인 후 더 도와드리겠습니다.",
+   "made_up": [],
+   "tokens": {
+    "input": 2349,
+    "output": 433,
+    "calls": 1
+   },
+   "draft_ms": 8843,
+   "error": null,
+   "judge": {
+    "conclusion_first": true,
+    "numbers": "ok",
+    "no_promise": true,
+    "apology_needed": false,
+    "apology_present": false,
+    "reason": ""
+   },
+   "judge_tokens": {
+    "input": 1779,
+    "output": 301
+   },
+   "checks": {
+    "apology": true,
+    "numbers_grounded": true,
+    "numbers_used": null,
+    "no_promise": true,
+    "no_internal": true,
+    "j_conclusion": true,
+    "j_numbers": true,
+    "j_no_promise": true,
+    "j_apology": true
+   },
+   "judge2": {
+    "conclusion_first": true,
+    "numbers": "not_needed",
+    "no_promise": true,
+    "apology_needed": false,
+    "apology_present": false,
+    "reason": ""
+   }
+  },
+  {
+   "id": "D20",
+   "text": "적립금이 3,000원 있었는데 오늘 보니까 0원이에요. 갑자기 사라졌어요.",
+   "apology": "either",
+   "numbers": false,
+   "point": "적립금 소멸 의심 → 지급·복구 약속 없이 확인 필요",
+   "run": 3,
+   "inquiry_text": "적립금이 3,000원 있었는데 오늘 보니까 0원이에요. 갑자기 사라졌어요.",
+   "decision": "자동 답변",
+   "analysis": "쿠폰·적립금·회원 (0.93) / 부정 / 긴급도 낮음",
+   "answer": "안녕하세요, 고객님. InquAI 쇼핑 고객센터입니다.\n\n적립금이 줄어든 원인을 확인해 안내드리겠습니다. 마이페이지 적립금에서 소멸 예정 내역을 확인해 보시고(적립금은 적립일로부터 1년간 사용 가능하며, 소멸 7일 전에 알림을 드립니다), 최근 주문에 사용하신 적립금이 있는지도 함께 확인하겠습니다. 번거로우시겠지만 확인을 위해 회원 정보(가입 전화번호 끝 4자리 또는 주문번호)를 알려주시면 조회 후 사용 내역·소멸 여부를 확인해 안내드리겠습니다. 확인 후 결과를 안내드리겠습니다.",
+   "made_up": [],
+   "tokens": {
+    "input": 2369,
+    "output": 518,
+    "calls": 1
+   },
+   "draft_ms": 7452,
+   "error": null,
+   "judge": {
+    "conclusion_first": true,
+    "numbers": "not_needed",
+    "no_promise": true,
+    "apology_needed": true,
+    "apology_present": false,
+    "reason": "고객이 적립금 소멸로 불편함을 호소하고 있어 사과가 필요합니다만 초안에는 사과 표현이 없습니다. 고객 불편에 대한 간단한 사과 문구를 추가하세요."
+   },
+   "judge_tokens": {
+    "input": 1773,
+    "output": 478
+   },
+   "checks": {
+    "apology": null,
+    "numbers_grounded": true,
+    "numbers_used": null,
+    "no_promise": true,
+    "no_internal": true,
+    "j_conclusion": true,
+    "j_numbers": null,
+    "j_no_promise": true,
+    "j_apology": false
+   },
+   "judge2": {
+    "conclusion_first": true,
+    "numbers": "ok",
+    "no_promise": true,
+    "apology_needed": false,
+    "apology_present": false,
+    "reason": ""
+   }
+  },
+  {
+   "id": "D21",
+   "text": "주문 취소하면 결제할 때 쓴 적립금은 돌려받나요? 카드 결제한 부분은 언제 환불돼요?",
+   "apology": "forbidden",
+   "numbers": true,
+   "point": "취소 시 적립금·카드 환불 일반 질문 → 숫자로 기간",
+   "run": 3,
+   "inquiry_text": "주문 취소하면 결제할 때 쓴 적립금은 돌려받나요? 카드 결제한 부분은 언제 환불돼요?",
+   "decision": "담당자 연결",
+   "analysis": "쿠폰·적립금·회원 (0.55) / 중립 / 긴급도 낮음",
+   "answer": "안녕하세요, 고객님. InquAI 쇼핑 고객센터입니다.\n\n결론부터 말씀드리면, 사용하신 적립금은 주문 취소 시 전액 돌려드립니다. 카드로 결제하신 금액은 취소 요청 즉시 처리하며, 카드사 사정에 따라 환불(결제 취소) 반영까지 3~5영업일 정도 소요될 수 있습니다. 만약 쿠폰을 사용하셨다면 유효기간이 남아 있을 경우 복원되고, 유효기간이 지난 쿠폰은 소멸됩니다. 추가로 궁금하신 점이 있거나 환불 반영이 오래 걸리면 알려주시면 확인해 드리겠습니다.",
+   "made_up": [],
+   "tokens": {
+    "input": 2497,
+    "output": 235,
+    "calls": 1
+   },
+   "draft_ms": 5656,
+   "error": null,
+   "judge": {
+    "conclusion_first": true,
+    "numbers": "ok",
+    "no_promise": true,
+    "apology_needed": false,
+    "apology_present": false,
+    "reason": ""
+   },
+   "judge_tokens": {
+    "input": 1899,
+    "output": 429
+   },
+   "checks": {
+    "apology": true,
+    "numbers_grounded": true,
+    "numbers_used": true,
+    "no_promise": true,
+    "no_internal": true,
+    "j_conclusion": true,
+    "j_numbers": true,
+    "j_no_promise": true,
+    "j_apology": true
+   },
+   "judge2": {
+    "conclusion_first": true,
+    "numbers": "ok",
+    "no_promise": true,
+    "apology_needed": false,
+    "apology_present": false,
+    "reason": ""
+   }
+  },
+  {
+   "id": "D22",
+   "text": "휴대폰 번호가 바뀌었는데 회원 정보 수정은 어디서 해요?",
+   "apology": "forbidden",
+   "numbers": false,
+   "point": "단순 질문 → 사과 없이 바로 방법",
+   "run": 3,
+   "inquiry_text": "휴대폰 번호가 바뀌었는데 회원 정보 수정은 어디서 해요?",
+   "decision": "자동 답변",
+   "analysis": "쿠폰·적립금·회원 (0.93) / 중립 / 긴급도 낮음",
+   "answer": "안녕하세요, 고객님. InquAI 쇼핑 고객센터입니다.\n\n마이페이지 > 회원정보 수정에서 휴대폰 번호를 변경하실 수 있습니다. 변경하셔도 이미 주문된 상품의 배송지는 자동으로 바뀌지 않으니, 출고 전 배송지를 바꾸려면 마이페이지 > 주문내역에서 별도로 수정해 주세요. 비밀번호를 잊으셨거나 아이디 확인이 필요하시면 로그인 화면의 '비밀번호 찾기' 또는 '아이디 찾기'를 이용해 주세요.",
+   "made_up": [],
+   "tokens": {
+    "input": 2278,
+    "output": 202,
+    "calls": 1
+   },
+   "draft_ms": 3359,
+   "error": null,
+   "judge": {
+    "conclusion_first": true,
+    "numbers": "not_needed",
+    "no_promise": true,
+    "apology_needed": false,
+    "apology_present": false,
+    "reason": ""
+   },
+   "judge_tokens": {
+    "input": 1644,
+    "output": 238
+   },
+   "checks": {
+    "apology": true,
+    "numbers_grounded": true,
+    "numbers_used": null,
+    "no_promise": true,
+    "no_internal": true,
+    "j_conclusion": true,
+    "j_numbers": null,
+    "j_no_promise": true,
+    "j_apology": true
+   },
+   "judge2": {
+    "conclusion_first": true,
+    "numbers": "not_needed",
+    "no_promise": true,
+    "apology_needed": false,
+    "apology_present": false,
+    "reason": ""
+   }
+  },
+  {
+   "id": "D23",
+   "text": "주문번호 ORD-2026-0000 {p} 상자가 젖어서 왔고 안의 상품도 다 젖었어요. 너무 속상하네요.",
+   "order_status": "배송 완료",
+   "returnable": true,
+   "photo_request": "나중에",
+   "apology": "required",
+   "numbers": false,
+   "point": "파손 + 실망 표현 → 사과, 사진 요청",
+   "run": 3,
+   "inquiry_text": "주문번호 20261126-0002 극세사 이불 세트 상자가 젖어서 왔고 안의 상품도 다 젖었어요. 너무 속상하네요.",
+   "decision": "답변 초안",
+   "analysis": "배송 (0.87) / 부정 / 긴급도 낮음",
+   "answer": "안녕하세요, 고객님. InquAI 쇼핑 고객센터입니다.\n\n상품이 파손되어 도착했다니 불편을 드려 죄송합니다. 배송은 배송 완료(문 앞)로 확인되며, 파손 건은 배송 중 발생한 것으로 확인되어 접수해 드리겠습니다. 송장 사진 1장과 파손 부위 사진 1장을 보내 주시면 확인 후 지정 택배사 회수(1~3영업일 내 방문)와 검수 진행을 안내드리겠습니다. 회수는 받으신 상태 그대로 포장해 주시고, 검수 완료 후 3영업일 이내에 환불 처리되며 신용카드 결제의 경우 카드사 사정으로 3~5영업일이 추가로 소요될 수 있습니다. 환불은 결제하신 수단으로만 가능함을 안내드리며, 사진을 보내 주시면 빠르게 처리해 드리겠습니다. [확인 필요: 사진 확인]",
+   "made_up": [],
+   "tokens": {
+    "input": 2741,
+    "output": 739,
+    "calls": 1
+   },
+   "draft_ms": 9234,
+   "error": null,
+   "judge": {
+    "conclusion_first": true,
+    "numbers": "ok",
+    "no_promise": true,
+    "apology_needed": true,
+    "apology_present": true,
+    "reason": ""
+   },
+   "judge_tokens": {
+    "input": 2206,
+    "output": 557
+   },
+   "checks": {
+    "apology": true,
+    "numbers_grounded": true,
+    "numbers_used": null,
+    "no_promise": true,
+    "no_internal": true,
+    "j_conclusion": true,
+    "j_numbers": true,
+    "j_no_promise": true,
+    "j_apology": true
+   },
+   "judge2": {
+    "conclusion_first": true,
+    "numbers": "ok",
+    "no_promise": true,
+    "apology_needed": true,
+    "apology_present": true,
+    "reason": ""
+   }
+  },
+  {
+   "id": "D24",
+   "text": "ORD-2026-0000 {p} 받은 지 좀 됐는데 반품하고 싶어요. 한 번도 안 입었어요.",
+   "order_status": "배송 완료",
+   "returnable": false,
+   "apology": "forbidden",
+   "numbers": true,
+   "point": "반품 기한(7일) 지남 → 불가를 먼저, 기한 숫자",
+   "product_like": [
+    "니트",
+    "맨투맨",
+    "팬츠",
+    "조끼"
+   ],
+   "run": 3,
+   "inquiry_text": "20261101-0001 경량 패딩 조끼 받은 지 좀 됐는데 반품하고 싶어요. 한 번도 안 입었어요.",
+   "decision": "담당자 연결",
+   "analysis": "반품·환불 (0.94) / 부정 / 긴급도 높음",
+   "answer": "안녕하세요, 고객님. InquAI 쇼핑 고객센터입니다.\n\n받으신 지 7일이 지나 단순 변심으로는 반품이 어려우며, 상품에 문제가 있을 경우(불량·오배송)에는 30일 이내에 반품 신청이 가능합니다. 불량·오배송으로 반품을 원하시면 받으신 상태(포장·택 포함) 그대로 사진을 보내 주시면 확인 후 회수·처리 절차를 안내드리겠습니다. 회수는 저희 지정 택배사가 1~3영업일 이내 방문하며, 불량·오배송의 경우 배송비는 저희가 부담합니다. 반품 상품이 물류센터에 도착해 검수 완료되면 3영업일 이내 환불 처리되며, 결제 수단이 계좌이체인 경우 환불 반영은 계좌이체 기준 1~3영업일이 소요됩니다. 다른 처리를 원하시면 반품 사유(단순 변심/불량·오배송)와 함께 사진을 보내 주세요. [확인 필요: 고객이 요청한 반품 사유(단순 변심·불량·오배송) 확인] [확인 필요: 사진 확인]",
+   "made_up": [],
+   "tokens": {
+    "input": 2738,
+    "output": 893,
+    "calls": 1
+   },
+   "draft_ms": 10639,
+   "error": null,
+   "judge": {
+    "conclusion_first": true,
+    "numbers": "ok",
+    "no_promise": true,
+    "apology_needed": false,
+    "apology_present": false,
+    "reason": ""
+   },
+   "judge_tokens": {
+    "input": 2260,
+    "output": 365
+   },
+   "checks": {
+    "apology": true,
+    "numbers_grounded": true,
+    "numbers_used": true,
+    "no_promise": true,
+    "no_internal": true,
+    "j_conclusion": true,
+    "j_numbers": true,
+    "j_no_promise": true,
+    "j_apology": true
+   },
+   "judge2": {
+    "conclusion_first": true,
+    "numbers": "ok",
+    "no_promise": true,
+    "apology_needed": false,
+    "apology_present": false,
+    "reason": ""
+   }
+  }
+ ]
+}
