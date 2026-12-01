@@ -1,6 +1,6 @@
 # PPT용 숫자표
 
-- 만든 시각: 2026-12-01 12:32 · `python -m backend.report_numbers`
+- 만든 시각: 2026-12-01 14:31 · `python -m backend.report_numbers`
 - 신뢰구간은 Wilson 95%. **개발 세트**는 모델·규칙을 고르거나 다듬는 데 쓴 세트라 실제보다 조금 좋게 나올 수 있음
 - 분류 정확도는 가장 좋았던 seed 하나가 아니라 **seed 3개 평균**을 씀 (서버 모델은 seed 42)
 
@@ -40,6 +40,7 @@
 | 초안 · 필요한 숫자를 근거대로 (교차 심사) | 54/54 (100%, 95% CI 93%~100%) | 일치 52/54, kappa 0.00 |  | draft_quality_final.json | 다른 회사 모델 gemini-3.5-flash |
 | 초안 · 약속하지 않음 (교차 심사) | 72/72 (100%, 95% CI 95%~100%) | 일치 71/72, kappa 0.00 |  | draft_quality_final.json | 다른 회사 모델 gemini-3.5-flash |
 | 초안 · 사과가 알맞음 (교차 심사) | 68/72 (94%, 95% CI 87%~98%) | 일치 66/72, kappa -0.04 |  | draft_quality_final.json | 다른 회사 모델 gemini-3.5-flash |
+| 초안 · 사람 확인 (그대로 보내도 되는가) | 22/24 (92%, 95% CI 74%~98%) |  | 24×1 | draft_quality_final_review.csv | 사람이 1회차 초안을 읽고 O/X; X: D04, D19 |
 | 효과 · 자동 답변 비율 | **30/62 (48%, 95% CI 36%~61%)** |  | 62 | effect_metrics_final.json | 합성 시연 데이터로 흉내 낸 결과 (문의 종류 비율은 시연 데이터가 정함) |
 | 효과 · 문의 1건당 LLM 비용 | 약 2.2원 |  | 62 | effect_metrics_final.json | 요금표·환율로 계산한 추정 |
 | 효과 · 고객 대기 시간 | 평균 5.6초 · 90% 9.3초 |  | 62 | effect_metrics_final.json | 1번 측정 |

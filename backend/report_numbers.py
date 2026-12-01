@@ -146,7 +146,34 @@ def draft_rows() -> list[list[str]]:
         kappa = "-" if c["kappa"] is None else f"{c['kappa']:.2f}"
         rows.append([f"초안 · {name} (교차 심사)", rate_ci(c["second_ok"], c["n"]), f"일치 {c['agree']}/{c['n']}, kappa {kappa}",
                      "", path.name, f"다른 회사 모델 {meta.get('judge2')}"])
+    rows += human_review_rows(path.with_name(path.stem + "_review.csv"))
     return rows
+
+
+def human_review_rows(sheet: Path) -> list[list[str]]:
+    """사람 확인 시트의 '사람 판단 (O/X)' 칸을 셈 (1회차 초안 24개). 엑셀이 cp949로 저장해도 읽음"""
+    import csv
+    import io
+    try:
+        raw = sheet.read_bytes()
+    except OSError:
+        return []
+    for enc in ("utf-8-sig", "cp949"):
+        try:
+            text = raw.decode(enc)
+            break
+        except UnicodeDecodeError:
+            continue
+    else:
+        return []
+    marks = [(r[0], r[7].strip().upper()) for r in list(csv.reader(io.StringIO(text)))[1:] if len(r) > 7]
+    judged = [(case, m) for case, m in marks if m in ("O", "X")]
+    if not judged:
+        return [["초안 · 사람 확인", "아직 안 채움", "", str(len(marks)), sheet.name, ""]]
+    ok = sum(m == "O" for _, m in judged)
+    bad = ", ".join(case for case, m in judged if m == "X")
+    return [["초안 · 사람 확인 (그대로 보내도 되는가)", rate_ci(ok, len(judged)), "", f"{len(judged)}×1", sheet.name,
+             "사람이 1회차 초안을 읽고 O/X" + (f"; X: {bad}" if bad else "")]]
 
 
 def effect_rows() -> list[list[str]]:
