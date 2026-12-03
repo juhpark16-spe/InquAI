@@ -18,6 +18,10 @@ from pathlib import Path
 logger = logging.getLogger("inquai")
 
 MODEL_NAME = "nlpai-lab/KURE-v1"
+# 버전 고정 (2026-12-03): 고정하지 않으면 켤 때마다 Hugging Face의 최신 버전을 받음.
+# 12/3 새 버전이 올라와 받던 중 파일 오류 → FAQ 검색이 TF-IDF로 바뀌었고, 새 버전이면 검색 결과·평가 숫자도 달라질 수 있음.
+# 모든 평가(docs/faq_search_eval.md, 에이전트 평가)는 11/16에 받은 이 버전으로 했음. 바꿀 때는 평가를 다시 하고 여기를 고침
+MODEL_REVISION = "444abe2a0ef1d6fd226b31de0b94133430b4de8e"
 CHROMA_DIR = Path(__file__).resolve().parents[2] / "data" / "chroma"
 COLLECTION = "faqs"
 
@@ -32,7 +36,8 @@ def load_model(name: str = MODEL_NAME, device: str | None = None):
     import torch
 
     device = device or ("cuda" if torch.cuda.is_available() else "cpu")
-    return SentenceTransformer(name, device=device)
+    revision = MODEL_REVISION if name == MODEL_NAME else None   # 폴더 경로로 부르면 버전 없음
+    return SentenceTransformer(name, device=device, revision=revision)
 
 
 class KureFaqSearch:

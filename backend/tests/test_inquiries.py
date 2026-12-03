@@ -201,6 +201,25 @@ def test_inquiry_numbers_increase(client, ai):
     assert [n[-4:] for n in numbers] == ["0001", "0002", "0003"]
 
 
+def test_inquiry_number_collisions_retry(client, ai, monkeypatch):
+    """동시에 들어와 번호가 여러 번 겹쳐도 다시 발급해 저장 (2026-12-03 부하 테스트: 예전엔 3번 겹치면 500)"""
+    from backend.services import inquiries
+
+    ai["analyzer"].next = {"confidence": 0.5}
+    first = post(client).json()["inquiry_number"]
+    real, calls = inquiries._next_inquiry_number, {"n": 0}
+
+    def colliding(db):
+        calls["n"] += 1
+        return first if calls["n"] <= 5 else real(db)   # 다섯 번 연속 이미 있는 번호
+
+    monkeypatch.setattr(inquiries, "_next_inquiry_number", colliding)
+    monkeypatch.setattr(inquiries.time, "sleep", lambda s: None)
+    r = post(client)
+    assert r.status_code == 201
+    assert r.json()["inquiry_number"] != first and calls["n"] == 6
+
+
 def test_password_is_hashed(client, db, ai):
     ai["analyzer"].next = {"confidence": 0.5}
     inquiry, _ = saved(db, post(client).json()["inquiry_number"])

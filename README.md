@@ -171,4 +171,5 @@ docker/       Docker 설정
 | [api_spec.md](docs/api_spec.md) · [db_schema.md](docs/db_schema.md) | API, DB 구조 |
 | [testing.md](docs/testing.md) · [security_audit.md](docs/security_audit.md) | 테스트, 보안 점검 |
 | [production.md](docs/production.md) · [docker.md](docs/docker.md) | 실서비스로 바꿀 때, Docker |
+| [load_test.md](docs/load_test.md) | 부하 테스트 (동시 사용자 몇 명까지, `loadtest/`) |
 | [demo_scenario.md](docs/demo_scenario.md) | 시연 순서 |

@@ -1,6 +1,8 @@
 """문의 등록 처리: 저장 → 분석 → 에이전트 → 결과 저장 (docs/api_spec.md 3장 "서버 처리 순서")."""
 
 import logging
+import random
+import time
 from datetime import datetime, timedelta, timezone
 
 from sqlalchemy import func, select
@@ -18,6 +20,7 @@ from backend.schemas.inquiry import InquiryCreate
 
 logger = logging.getLogger(__name__)
 KST = timezone(timedelta(hours=9))
+NUMBER_RETRIES = 10   # 문의 번호가 겹칠 때 다시 발급하는 최대 횟수
 
 MESSAGE_ANSWERED = "이메일과 문의할 때 정한 비밀번호로 처리 상태를 다시 확인하실 수 있습니다."
 MESSAGE_RECEIVED = ("문의가 접수되었습니다. 담당자가 확인 후 영업일 기준 1일 이내에 답변드리며, "
@@ -44,7 +47,11 @@ def _save_inquiry(db: Session, body: InquiryCreate) -> Inquiry:
     # 평문 비밀번호는 저장하지 않음. 로그인 고객은 비밀번호 없이 '내 문의'로 봄
     fields["lookup_password_hash"] = hash_password(body.password) if body.password else None
     fields["privacy_agreed_at"] = utcnow()
-    for _ in range(3):  # 동시에 들어와 번호가 겹치면 다시 발급
+    # 동시에 들어와 번호가 겹치면 다시 발급. 2026-12-03 부하 테스트(동시 120명)에서 3번 모두 겹쳐 500이 났음
+    # → 10번까지, 다시 할 때마다 조금씩 더 기다려(무작위) 동시에 들어온 요청끼리 차례가 갈리게 (docs/load_test.md)
+    for attempt in range(NUMBER_RETRIES):
+        if attempt:
+            time.sleep(random.uniform(0.005, 0.03) * attempt)
         inquiry = Inquiry(inquiry_number=_next_inquiry_number(db), **fields)
         db.add(inquiry)
         try:

@@ -55,3 +55,23 @@ def test_suggest_uses_threshold_of_search_engine(client):
     client.app.state.faq_search = Strict()
     r = client.post("/api/public/faqs/suggest", json={"q": "배송 문의"})
     assert [f["code"] for f in r.json()] == ["F01"]       # 0.5는 기준값 0.6 미만이라 빠짐
+
+
+def test_kure_model_version_is_pinned(monkeypatch):
+    """KURE-v1은 평가에 쓴 버전으로 고정 (2026-12-03: 새 버전을 켤 때마다 받으려다 오류가 나 TF-IDF로 바뀌었음)"""
+    import sys
+    import types
+
+    from backend.rag import embedding_search
+
+    seen = {}
+
+    class FakeST:
+        def __init__(self, name, device=None, revision=None):
+            seen.update(name=name, revision=revision)
+
+    monkeypatch.setitem(sys.modules, "sentence_transformers", types.SimpleNamespace(SentenceTransformer=FakeST))
+    embedding_search.load_model(device="cpu")
+    assert seen == {"name": "nlpai-lab/KURE-v1", "revision": embedding_search.MODEL_REVISION}
+    embedding_search.load_model("C:/models/kure-local", device="cpu")
+    assert seen["revision"] is None   # 폴더 경로로 부르면 버전을 붙이지 않음
