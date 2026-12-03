@@ -46,6 +46,7 @@
 | 답변 초안 품질 (24사례 × 3) | 지어낸 숫자 0 · 약속 표현 0 · 결론 먼저 96% | 규칙 5개 + LLM 심사 4개. 다른 회사 모델(Gemini) 교차 심사와 결론 먼저 64/72, 사과 66/72 일치 |
 | 초안 사람 확인 (24개) | **22/24** 그대로 보내도 됨 (95% CI 74%~98%) | 사람이 읽고 O/X. X 2건: 구성품 누락에 파손 사진 요청, 사이즈 질문에 답하지 않음 |
 | 자동 답변 비율 · 비용 · 대기 시간 | **48%** · 1건당 약 2.2원 · 평균 5.6초 | 직접 만든 시연 데이터 62건으로 흉내 낸 결과 |
+| 부하 테스트 (동시 사용자) | CPU 4개에서 **동시 40명**까지 밀리지 않음 (1분 약 95건), 80명부터 2~3초 지연, 120명 이상 한계 | 진짜 분류 모델·FAQ 검색 + **가짜 LLM** (비용 0원). 실제 LLM은 더 낮을 수 있음 → [docs/load_test.md](docs/load_test.md) |
 
 - 분류 평가는 AI Hub 문장 기준이라, 실제 고객 글에서는 더 낮을 수 있습니다.
 - 알려진 한계: 감정 학습 데이터에 긍정이 1%뿐이라 차분한 반품 문의를 '부정'으로 보기도 합니다 (사람에게 넘어가는 쪽의 실수). [docs/model_card.md](docs/model_card.md)
@@ -99,8 +100,8 @@ npm run dev        # http://localhost:5173
 ### 테스트와 평가
 
 ```powershell
-.venv\Scripts\python -m pytest backend/tests -q        # 백엔드 473개
-cd frontend; npm run test:e2e                          # 화면 자동 테스트 (Playwright)
+.venv\Scripts\python -m pytest backend/tests -q        # 백엔드 478개
+cd frontend; npm run test:e2e                          # 화면 자동 테스트 (Playwright 20개)
 .venv\Scripts\python -m backend.report_numbers         # 평가 결과를 숫자표 하나로
 ```
 
@@ -122,6 +123,7 @@ cd frontend; npm run test:e2e                          # 화면 자동 테스트
 - **확신도 기준 0.8**은 보정(calibration)하지 않은 값입니다. 엉뚱한 문장에도 높은 확신도를 주는 경우가 있어 '기타'·규칙으로 보완합니다.
 - **한 대 운영 구조:** SQLite, 서버 메모리의 요청 제한, 응답 뒤 초안 작성(재시작하면 서버가 켜질 때 다시 씀).
   실서비스는 PostgreSQL·Alembic·대기열(Redis)·KMS가 필요합니다 → [docs/production.md](docs/production.md)
+  부하 테스트에서도 몰린 뒤에는 밀린 초안 작성이 새 문의를 늦춰, 초안을 별도 워커(대기열)로 나눠야 함을 확인했습니다 ([docs/load_test.md](docs/load_test.md)).
 - 비회원 문의의 이메일은 본인 확인을 하지 않습니다 (조회 비밀번호로만 보호).
 
 ## 기술 스택
@@ -129,9 +131,9 @@ cd frontend; npm run test:e2e                          # 화면 자동 테스트
 | 영역 | 사용 |
 | --- | --- |
 | 백엔드 | FastAPI, SQLAlchemy (SQLite, PostgreSQL에서도 테스트), JWT 로그인 |
-| AI | KoELECTRA(분류 파인튜닝), KURE-v1 + ChromaDB(검색), LangGraph(에이전트), OpenAI gpt-5-mini (Gemini·OpenRouter로 바꿀 수 있음), LangSmith(추적) |
+| AI | KoELECTRA(분류 파인튜닝), KURE-v1(평가에 쓴 버전으로 고정) + ChromaDB(검색), LangGraph(에이전트), OpenAI gpt-5-mini (Gemini·OpenRouter로 바꿀 수 있음), LangSmith(추적) |
 | 화면 | React 19, TypeScript, Vite, Tailwind CSS 4, Recharts |
-| 테스트·배포 | pytest, Playwright, GitHub Actions, Docker Compose (nginx + 백엔드) |
+| 테스트·배포 | pytest, Playwright, Locust(부하 테스트), GitHub Actions, Docker Compose (nginx + 백엔드) |
 
 ## 데이터와 개인정보 원칙
 
