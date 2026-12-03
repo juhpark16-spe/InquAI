@@ -10,6 +10,7 @@ import { EMPTY_REFUND, REFUND_WORDS, RefundAccountToggle, refundValue } from "..
 import RefundPreviewNote, { MONEY_WORDS } from "../../components/RefundPreviewNote";
 import InquiryThreads from "../../components/InquiryThreads";
 import PhotoPicker, { PhotoSlot, type PickedPhoto } from "../../components/PhotoPicker";
+import WaitProgress from "../../components/WaitProgress";
 import { Alert, Button, Card, Field, Input, MemberBadge, Select, Spinner, Textarea, cx } from "../../components/ui";
 import { customerApi, errorCode, errorMessage, shopApi } from "../../services/api";
 import type { InquiryCreated, InquiryPublic, RefundAccountInput, ShopOrder } from "../../services/types";
@@ -43,7 +44,6 @@ function readDraft(): Draft | null {
 }
 function clearDraft() { try { sessionStorage.removeItem(DRAFT_KEY); } catch { /* 저장소를 못 쓰는 브라우저 */ } }
 const newRequestId = () => (crypto.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`);
-const WAIT_MESSAGES = ["문의 내용을 분석하고 있습니다…", "답변을 작성하고 있습니다…", "조금만 기다려 주세요…"];
 
 export default function InquiryFormPage() {
   const { customer } = useShop();
@@ -61,7 +61,6 @@ export default function InquiryFormPage() {
   const [uploading, setUploading] = useState<Record<string, boolean>>({});
   const busyFor = (key: string) => (b: boolean) => setUploading((u) => (u[key] === b ? u : { ...u, [key]: b }));
   const photoUploading = Object.values(uploading).some(Boolean);
-  const [waitStep, setWaitStep] = useState(0);
   const [error, setError] = useState("");
   const [result, setResult] = useState<InquiryCreated | null>(null);
   const [lookupEmail, setLookupEmail] = useState("");
@@ -93,13 +92,6 @@ export default function InquiryFormPage() {
   // 환불 계좌 (무통장입금 주문 취소·반품): 회원이 고른 주문이 무통장입금이면 펼침, 비회원은 [무통장입금으로 결제했어요]로 펼침
   const [refund, setRefund] = useState<RefundAccountInput>(EMPTY_REFUND);
   const [refundChoice, setRefundChoice] = useState<boolean | null>(null);   // null = 고른 주문을 보고 자동 (무통장입금이면 체크)
-
-  useEffect(() => {
-    if (!sending) return;
-    setWaitStep(0);
-    const timer = setInterval(() => setWaitStep((s) => Math.min(s + 1, WAIT_MESSAGES.length - 1)), 4000);
-    return () => clearInterval(timer);
-  }, [sending]);
 
   useEffect(() => {
     if (result) return;
@@ -394,11 +386,11 @@ export default function InquiryFormPage() {
         {/* 오류는 등록 버튼 바로 위: 휴대폰에서 안 보일 수 있으니 생기면 이 자리로 화면을 옮김 */}
         {error && <div ref={errorBox} className="scroll-mt-28"><Alert>{error}</Alert></div>}
         <Button type="submit" disabled={sending || photoUploading} className="w-full py-2.5">
-          {sending ? <span className="inline-flex items-center gap-2"><Spinner />{WAIT_MESSAGES[waitStep]}</span>
+          {sending ? <span className="inline-flex items-center gap-2"><Spinner />처리 중…</span>
             : photoUploading ? <span className="inline-flex items-center gap-2"><Spinner />사진 올리는 중…</span> : "문의 등록"}
         </Button>
-        {sending ? <p className="text-center text-xs text-slate-500">자동 답변을 작성하는 경우 10초 정도 걸릴 수 있습니다.</p>
-          : null}
+        {/* 기다리는 동안 AI 처리 단계 (예상 진행, components/WaitProgress.tsx) */}
+        {sending ? <WaitProgress /> : null}
       </form>
     </Card>
     </div>
