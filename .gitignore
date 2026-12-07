@@ -48,3 +48,7 @@ frontend/playwright-report/
 
 # 평가 스크립트가 실행할 때마다 다시 만드는 결과 (예: evaluate_page_check → reports/page_check_eval.json)
 reports/
+
+# 발표 자료 (개인 내용·기관 로고 포함, 올리지 않음)
+docs/ppt_outline.md
+deliverables/
