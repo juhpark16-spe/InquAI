@@ -9,6 +9,7 @@
     .venv\\Scripts\\python scripts\\make_demo_tts.py --voice ko-KR-InJoonNeural
     .venv\\Scripts\\python scripts\\make_demo_tts.py --rate +5% --only s05_3 s09_2
     .venv\\Scripts\\python scripts\\make_demo_tts.py --list-voices
+    발표 자료: .venv\\Scripts\\python scripts\\make_demo_tts.py --script docs/ppt_narration.md --out deliverables/ppt_audio
 """
 from __future__ import annotations
 
@@ -31,7 +32,8 @@ PRONOUNCE = [
     ("AI", "에이아이"),
 ]
 
-ROW = re.compile(r"^\|\s*(s\d\d_\d)\s*\|(.*)\|\s*([^|]+?)\s*\|\s*$", re.M)
+ROW = re.compile(r"^\|\s*([sp]\d\d(?:_\d)?)\s*\|(.*)\|\s*([^|]+?)\s*\|\s*$", re.M)
+PRON_ROW = re.compile(r"^\|\s*([^|]+?)\s*\|\s*([^|]+?)\s*\|\s*$", re.M)
 
 
 def load_cuts(path: Path) -> list[tuple[str, str, str]]:
@@ -43,6 +45,17 @@ def load_cuts(path: Path) -> list[tuple[str, str, str]]:
             scene = cells[0]
         cuts.append((m.group(1), scene, m.group(3)))
     return cuts
+
+
+def load_pronounce(path: Path) -> list[tuple[str, str]]:
+    """대본 md의 '## 읽는 소리' 표 (표기 | 읽는 소리). 없으면 기본값만"""
+    text = path.read_text(encoding="utf-8")
+    if "## 읽는 소리" not in text:
+        return PRONOUNCE
+    part = text.split("## 읽는 소리", 1)[1].split("\n## ", 1)[0]
+    pairs = [(a, b) for a, b in PRON_ROW.findall(part) if a not in ("표기", "---")]
+    extra = sorted(pairs, key=lambda x: -len(x[0]))
+    return extra + [p for p in PRONOUNCE if p[0] not in dict(extra)]
 
 
 def to_speech(text: str) -> str:
@@ -73,6 +86,8 @@ async def main() -> int:
     ap.add_argument("--voice", default="ko-KR-SunHiNeural", help="여성 SunHi(기본) / 남성 InJoon")
     ap.add_argument("--rate", default="+0%", help="말 빠르기, 예: +5%%, -5%%")
     ap.add_argument("--only", nargs="*", help="이 컷만 다시 만들기, 예: s05_3")
+    ap.add_argument("--script", default=None, help="대본 md (기본 docs/demo_narration.md)")
+    ap.add_argument("--out", default=None, help="mp3 폴더 (기본 deliverables/demo_audio)")
     ap.add_argument("--list-voices", action="store_true", help="한국어 음성 목록 보기")
     args = ap.parse_args()
 
@@ -88,6 +103,12 @@ async def main() -> int:
                 print(v["ShortName"], v["Gender"])
         return 0
 
+    global SCRIPT_MD, OUT_DIR, PRONOUNCE
+    if args.script:
+        SCRIPT_MD = (ROOT / args.script).resolve()
+    if args.out:
+        OUT_DIR = (ROOT / args.out).resolve()
+    PRONOUNCE = load_pronounce(SCRIPT_MD)
     cuts = load_cuts(SCRIPT_MD)
     if args.only:
         cuts = [c for c in cuts if c[0] in set(args.only)]
