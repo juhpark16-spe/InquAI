@@ -20,7 +20,9 @@ data/*
 data/test/*
 !data/test/written_pool.csv
 
-evaluation
+# 평가 결과는 빼고, 재학습 현황 화면이 읽는 모델 버전 기록만 넣음
+evaluation/*
+!evaluation/model_history.json
 docs
 DESIGN.md
 

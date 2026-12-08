@@ -75,6 +75,16 @@
       "current": false
     },
     {
+      "version": "category_cfg (비교)",
+      "trained_at": "2026-11-19T04:40:00+00:00",
+      "base_model": "KoELECTRA",
+      "data": "현재 모델과 같은 데이터, 학습 설정만 하나씩 바꿈",
+      "corrections_used": 11,
+      "scores": {},
+      "note": "학습 설정 바꾸기 (seed 3개 평균). 학습률 2e-5: 외부 97.7%·실전 97.0% / 4 epoch: 97.9%·97.0% / label smoothing 끔: 97.9%·97.7%. 모두 현재 설정보다 낫지 않아 채택 안 함",
+      "current": false
+    },
+    {
       "version": "category_fix (비교)",
       "trained_at": "2026-11-19T05:50:00+00:00",
       "base_model": "KoELECTRA",
@@ -87,6 +97,81 @@
         "real": 0.9733
       },
       "note": "라벨 검토 (seed 3개 평균). 외부 테스트 97.9%로 같은 수준, 실전 97.3%라 채택 안 함",
+      "current": false
+    },
+    {
+      "version": "category_page (비교)",
+      "trained_at": "2026-11-26T03:00:00+00:00",
+      "base_model": "KoELECTRA",
+      "data": "현재 모델 데이터 + 상품 페이지 표기 오류·사양 질문 41문장",
+      "corrections_used": 11,
+      "scores": {
+        "external": 0.981,
+        "written_eval": 0.9639,
+        "written_eval2": 0.8611,
+        "real": 0.9667
+      },
+      "note": "표기 오류 경계 1차 (seed 3개 평균). 경계 평가 30문장 65.6% → 72.2%, 외부 98.1%지만 실전 98.0% → 96.7%로 내려가 채택 안 함",
+      "current": false
+    },
+    {
+      "version": "category_pair (비교)",
+      "trained_at": "2026-11-26T05:00:00+00:00",
+      "base_model": "KoELECTRA",
+      "data": "1차 + 같은 주제의 '오류 알림'·'상품 질문' 짝 문장 153개",
+      "corrections_used": 11,
+      "scores": {
+        "external": 0.9761,
+        "written_eval": 0.9639,
+        "written_eval2": 0.8583,
+        "real": 0.9633
+      },
+      "note": "표기 오류 경계 2차 (seed 3개 평균). 경계 평가 77.8%로 올랐지만 외부 97.6%로 내려가 채택 안 함 (상품 쪽으로 쏠림)",
+      "current": false
+    },
+    {
+      "version": "category_bal (비교)",
+      "trained_at": "2026-11-26T07:00:00+00:00",
+      "base_model": "KoELECTRA",
+      "data": "보강 문장의 상품 : 기타를 1 : 1로 맞춤 (155문장)",
+      "corrections_used": 11,
+      "scores": {
+        "external": 0.977,
+        "written_eval": 0.9611,
+        "written_eval2": 0.8389,
+        "real": 0.9533
+      },
+      "note": "표기 오류 경계 3차 (seed 3개 평균). 경계 평가 74.4%, 외부 97.7%·실전 95.3%라 채택 안 함",
+      "current": false
+    },
+    {
+      "version": "category_dist (비교)",
+      "trained_at": "2026-11-26T12:00:00+00:00",
+      "base_model": "KoELECTRA",
+      "data": "현재 모델 데이터 + LLM이 3번 모두 같은 라벨을 준 704문장 (증류)",
+      "corrections_used": 11,
+      "scores": {
+        "external": 0.9734,
+        "written_eval": 0.95,
+        "written_eval2": 0.8583,
+        "real": 0.9633
+      },
+      "note": "LLM 라벨 증류 1차 (seed 3개 평균). 경계 평가 65.6% → 88.9%로 가장 크게 올랐지만 외부 97.3%로 내려가 채택 안 함 (기타 쪽으로 쏠림)",
+      "current": false
+    },
+    {
+      "version": "category_mix (비교)",
+      "trained_at": "2026-11-27T03:00:00+00:00",
+      "base_model": "KoELECTRA",
+      "data": "증류 1차에서 기타 표기 알림을 100문장으로 줄이고 상품 질문 574문장 추가 (1,023문장)",
+      "corrections_used": 11,
+      "scores": {
+        "external": 0.9739,
+        "written_eval": 0.9583,
+        "written_eval2": 0.8639,
+        "real": 0.9533
+      },
+      "note": "LLM 라벨 증류 2차 (seed 3개 평균). 경계 평가 78.9%, 외부 97.4%·실전 95.3%라 채택 안 함. 이 경계는 재학습 대신 서비스의 LLM 표기 재확인 단계로 처리 (경계 30문장 중 29개)",
       "current": false
     }
   ]

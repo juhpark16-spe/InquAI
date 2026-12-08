@@ -25,6 +25,8 @@ RUN useradd --create-home --uid 1000 app \
  && chown -R app:app /app/data /home/app/.cache
 
 COPY backend ./backend
+# 재학습 현황 화면(/admin/retraining)의 모델 버전 기록
+COPY evaluation/model_history.json ./evaluation/model_history.json
 # FAQ 원본 (시연 DB를 만들 때 읽음). data 볼륨이 /app/data 를 덮으므로 따로 두고 시작할 때 복사
 COPY data/faq ./defaults/faq
 COPY data/test/written_pool.csv ./defaults/test/written_pool.csv
