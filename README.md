@@ -190,5 +190,4 @@ scripts/      시연 영상 만들기: 녹화(record_demo.mjs) → 나레이션 
 | [load_test.md](docs/load_test.md) | 부하 테스트 (동시 사용자 몇 명까지, `loadtest/`) |
 | [tracing.md](docs/tracing.md) | LangSmith 추적 (에이전트 단계·프롬프트·토큰) |
 | [shop_policy.md](docs/shop_policy.md) | 가상 쇼핑몰 운영 정책 (배송비·반품 기간 등, FAQ와 답변의 근거) |
-| [demo_scenario.md](docs/demo_scenario.md) · [demo_narration.md](docs/demo_narration.md) | 시연 순서, 시연 영상 나레이션 대본 |
-| [ppt_narration.md](docs/ppt_narration.md) | 발표 나레이션 대본 |
+| [demo_scenario.md](docs/demo_scenario.md) | 시연 순서 |
