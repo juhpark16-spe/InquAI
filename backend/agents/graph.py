@@ -289,6 +289,8 @@ if __name__ == "__main__":  # 그림 다시 그리기: docs/agent_graph.md
         "# 에이전트 처리 흐름 (LangGraph)\n\n"
         "`backend/agents/graph.py`에서 자동으로 그린 그림입니다 (`python -m backend.agents.graph`). "
         "점선은 상태에 따라 갈라지는 길(조건 분기)입니다.\n\n"
+        "그래프에 들어오기 전에 분류 모델(KoELECTRA)과 규칙이 문의의 유형·감정·긴급도·확신도를 먼저 분석해 "
+        "`analysis`로 넘깁니다 (`backend/services/inquiries.py`).\n"
         "답변 초안은 이 그래프 밖에서, 고객에게 응답한 뒤 씁니다 (`backend/services/drafts.py`).\n\n"
         "```mermaid\n" + AGENT_GRAPH.get_graph().draw_mermaid() + "```\n\n"
         "| 노드 | 이름 | 하는 일 |\n| --- | --- | --- |\n" + rows + "\n", encoding="utf-8")

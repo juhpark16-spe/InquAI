@@ -2,6 +2,7 @@
 
 `backend/agents/graph.py`에서 자동으로 그린 그림입니다 (`python -m backend.agents.graph`). 점선은 상태에 따라 갈라지는 길(조건 분기)입니다.
 
+그래프에 들어오기 전에 분류 모델(KoELECTRA)과 규칙이 문의의 유형·감정·긴급도·확신도를 먼저 분석해 `analysis`로 넘깁니다 (`backend/services/inquiries.py`).
 답변 초안은 이 그래프 밖에서, 고객에게 응답한 뒤 씁니다 (`backend/services/drafts.py`).
 
 ```mermaid
