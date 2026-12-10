@@ -53,6 +53,10 @@
 ### 목록 공통 파라미터
 `page`(기본 1), `size`(기본 20, 최대 100). 응답: `{ "items": [...], "total": 132, "page": 1, "size": 20 }`
 
+### GET /api/health — 서버·DB·AI 준비 상태 (공개)
+`{ status, database, seed: {admin_users, faqs, orders}, ai: {classifier, classifier_mode, llm, faqs_indexed, faq_engine} }`.
+분류 모델이 키워드 분석기(`classifier_mode: keyword-fallback`)로 돌거나, LLM이 없거나, FAQ 검색이 KURE가 아니면 `status: degraded` (그 밖에는 `ok`). Docker 준비 상태 확인(`healthy`)에도 씀.
+
 ## 2. Auth API
 
 ### POST /api/auth/login — 로그인 (공개)

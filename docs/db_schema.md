@@ -1,9 +1,9 @@
-# DB 스키마 초안
+# DB 스키마
 
-기획서 v2 7장 "DB 테이블"을 바탕으로, 1주차에 정한 내용(분석 결과, 처리 방식 판단, 프롬프트 검증 결과)을 반영해 컬럼과 값을 구체화한 초안입니다.
-2주차에 SQLAlchemy 모델(`backend/database/models.py`)로 옮기면서 바뀔 수 있습니다.
+기획서 v2 7장 "DB 테이블"에서 시작해, 실제 SQLAlchemy 모델(`backend/database/models.py`, 테이블 22개)에 맞춰 정리한 문서입니다.
+처음 초안 뒤에 추가한 칸은 굵게, 설명에 추가한 주차나 날짜를 적었습니다.
 
-- DB: SQLite (WAL 모드, `data/inquai.db`). 시연 규모에 맞춰 파일 하나로 운영합니다 (기획서 4장). 운영 단계에서 PostgreSQL로 바꿀 수 있도록 SQLAlchemy로 작성했고, JSON은 `JSON` 타입, 날짜는 UTC `DATETIME`으로 저장합니다. PostgreSQL에서는 아직 테스트하지 않았습니다 (향후 확장).
+- DB: SQLite (WAL 모드, `data/inquai.db`). 시연 규모에 맞춰 파일 하나로 운영합니다 (기획서 4장). 운영 단계에서 PostgreSQL로 바꿀 수 있도록 SQLAlchemy로 작성했고, JSON은 `JSON` 타입, 날짜는 UTC `DATETIME`으로 저장합니다. 테스트 전체를 PostgreSQL 17에서도 통과했습니다 (2026-11-26, `docs/production.md` 1장).
 - 모든 테이블에 `id`(정수, 자동 증가)와 `created_at`이 있습니다. 표에서는 생략합니다.
 - **굵게** 표시한 컬럼은 기획서 7장에 없던 것으로 이번에 추가했습니다.
 
@@ -40,6 +40,9 @@ faqs                                              FAQ 원본 → ChromaDB 색인
 | failed_login_count | INT | 연속 실패 횟수. 로그인 성공 시 0 |
 | **locked_until** | DATETIME NULL | **5회 실패 시 지금+15분. 이 시각이 지나면 자동 해제** (기획서 6장) |
 | last_login_at | DATETIME NULL | 마지막 로그인 |
+| **token_version** | INT (기본 0) | **비밀번호를 바꾸거나 초기화할 때마다 1씩 올림.** 로그인 토큰의 버전이 이 값과 다르면 거부해 다른 기기의 로그인을 바로 끊음 (2026-11-16 추가) |
+| **password_changed_at** | DATETIME NULL | 마지막 비밀번호 변경 시각 (기록용) |
+| **notifications_seen_at** | DATETIME NULL | 알림(🔔)을 마지막으로 열어 본 시각. 이후 알림이 '새 알림' (`api/notifications.py`, 2026-11-19 추가) |
 | **must_change_password** | BOOLEAN (기본 0) | **임시 비밀번호 상태.** 관리자가 계정을 만들거나 비밀번호를 초기화하면 1, 본인이 바꾸면 0. 1이면 내 정보·비밀번호 변경·로그아웃 외 API가 403 (4주차 추가) |
 
 - 이미 있는 SQLite DB에는 서버를 켤 때 `init_db`가 새 칸을 `ALTER TABLE`로 붙입니다 (기본값이 있거나 비어도 되는 칸만, 운영에서는 Alembic 같은 마이그레이션 도구 권장).
@@ -151,6 +154,7 @@ faqs                                              FAQ 원본 → ChromaDB 색인
 | customer_messages | inquiry_id, content | 고객 추가 문의 (같은 문의에 이어서) |
 | inquiry_notes | inquiry_id, author_id, text | 상담원 공유 메모 (고객에게 안 보임) |
 | attachments | token(UNIQUE), inquiry_id NULL, message_id NULL, filename, content_type, size, path, label NULL | 고객 사진. 먼저 올려 token 을 받고 문의 등록 때 연결. 파일은 `data/uploads/`(Git 제외). label: 파손 문의의 사진 칸 (송장 / 파손 부위) |
+| reply_templates | label, text, sort_order, is_active | 상담원이 답변 칸에 넣는 자주 쓰는 문구 (관리자가 '답변 문구' 화면에서 편집, 숨기면 답변 칸에 안 보임. 2026-11-20 추가) |
 | notifications | inquiry_id, channel, recipient, subject, body, status, error, sent_at | 고객 답변 알림 메일 (`services/notify.py`). status: 기록(메일 꺼짐) / 대기 / 발송 / 실패 / 건너뜀(예시 주소) |
 
 - inquiries에 **privacy_agreed_at**(개인정보 동의 시각), responses에 **rating**(1 / -1)·**rated_at** 추가
@@ -310,8 +314,8 @@ faqs                                              FAQ 원본 → ChromaDB 색인
 - 같은 날 다시 돌려도 결과가 같도록 난수 시드를 고정했습니다 (시각은 실행한 때 기준).
 - 계정은 `seed_admin.py`의 3개(admin, agent1, agent2)만 다시 만듭니다. 화면에서 따로 만든 계정은 백업 DB에만 남습니다.
 
-## 5. 정할 것 (2주차 시작 전)
+## 5. 정한 것
 
-- 문의 1건에 답변이 여러 번 생길 수 있는지 (재답변). 지금은 `responses`를 1:N으로 두었습니다.
-- 개인정보 보관 기간: 문의 원문과 이메일을 언제까지 보관할지 (시연 데이터라면 생략 가능)
-- `label_corrections`를 재학습에 쓸 때 사람이 한 번 더 검수할지
+- 재답변: 문의 1건에 답변이 여러 번 생길 수 있어 `responses`를 1:N으로 둠 (추가 문의·확인 후 다시 안내).
+- 개인정보 보관 기간: 처리가 끝난 문의는 3년 뒤 딸린 기록까지 지우는 명령이 있음 (`backend/services/retention.py`, `docs/production.md` 5장).
+- `label_corrections` 검수: 시연에서는 직접 만든 수정 11건이라 그대로 재학습에 씀. 실서비스에서는 상담원 수정을 재학습 전에 한 번 더 검수하는 것을 권장.
