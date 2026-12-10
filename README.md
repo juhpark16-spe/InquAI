@@ -29,6 +29,17 @@
 
 자세한 흐름: [docs/agent_graph.md](docs/agent_graph.md)
 
+## 화면
+
+| 사용자 | 화면 |
+| --- | --- |
+| 고객 | 문의 쓰기(쓰는 중에 맞는 FAQ 추천, 파손 사진 첨부), 대화 화면(자동 답변·진행 상태·추가 문의), 내 쇼핑, FAQ |
+| 상담원 | 문의 관리(사진·주문 정보·AI 분석·AI 초안을 한 화면에서 보고 고쳐 발송, 분류 바로잡기), 취소·교환·반품 승인, AI 실행 로그 |
+| 관리자 | 대시보드(지금 처리할 일·가장 급한 문의·기한 임박 문의), AI 관리(AI 실행 로그·AI 초안 분석·재학습 현황, AI 실행 로그는 상담원도), 설정(FAQ 관리·답변 문구·계정 관리·작업 기록) |
+| 쇼핑몰 정보 (조회 전용, 상담원·관리자) | 주문·배송, 고객 조회, 재고 현황 |
+
+관리자 페이지만으로 주문 확인부터 취소·환불 승인까지 처리할 수 있어, 운영 중에 데이터베이스를 직접 열지 않아도 됩니다.
+
 ## 성능 (숫자는 조건과 함께)
 
 전체 표와 신뢰구간: [evaluation/numbers_table.md](evaluation/numbers_table.md) (`python -m backend.report_numbers`로 다시 만듦)
@@ -37,7 +48,7 @@
 | --- | --- | --- |
 | 문의 유형 분류 · 외부 테스트 753 | **97.9%** (seed 3개 평균) | AI Hub 같은 출처 문장. 파인튜닝 없이 gpt-5-mini에게 시키면 85.4% |
 | 문의 유형 분류 · 실전형 100 | **98.0%** | 짧고 맞춤법이 틀린 실제 고객 말투 |
-| 재학습 효과 (직접 쓴 평가 120) | 93.3% → **95.8%** | 상담원 수정 + 약점 보강 문장 |
+| 재학습 효과 (직접 쓴 평가 120) | 93.3% → **95.8%** | 상담원 수정 + 약점 보강 문장. 효과 없던 시도 11번은 seed 3개 기준으로 걸러 채택하지 않음 (재학습 현황 화면에 모델 12개 기록) |
 | FAQ 검색 1위 정답 | **90.1%** (100/111) | 유형 보정 0.02 적용, 보정 없이 88.3% |
 | 상품 표기 경계 문장 30 | 분류 모델만 20/30 → LLM 재확인 후 **29/30** | 데이터 보강 5번이 실패해 재확인 단계로 해결 |
 | 에이전트 · 처음 보는 문의 24 (2차 보류 세트) | 사례 **20/24 (83%)** · 처리 방식 63/72 | 측정 전에 확정·고정한 세트, 최종 코드로 한 번만. **틀린 4개 모두 사람에게 가는 쪽** (잘못된 자동 답변 0) |
@@ -56,7 +67,7 @@
 ### Docker (추천: 명령 한 줄)
 
 ```powershell
-copy .env.example .env      # 값 채우기: OPENAI_API_KEY, JWT_SECRET_KEY, SEED_ADMIN_PASSWORD, SEED_AGENT_PASSWORD
+copy .env.example .env      # 값 채우기: OPENAI_API_KEY, JWT_SECRET_KEY, SEED_ADMIN_PASSWORD, SEED_AGENT_PASSWORD (쇼핑몰 회원까지 쓰려면 SEED_CUSTOMER_PASSWORD)
 docker compose up -d --build
 ```
 
@@ -73,6 +84,7 @@ Python 3.12, Node 24, (선택) NVIDIA GPU
 python -m venv .venv
 .venv\Scripts\pip install -r requirements.txt          # GPU가 없으면 requirements-cpu.txt
 .venv\Scripts\python -m backend.database.seed_demo --reset   # 시연 DB (계정·FAQ·모의 주문·시연 문의)
+.venv\Scripts\python -m backend.training.seed_corrections    # 재학습 현황 화면의 상담원 분류 수정 기록
 .venv\Scripts\python -m uvicorn backend.main:app --port 8000
 ```
 
@@ -159,6 +171,8 @@ data/test/    평가 세트 (직접 작성한 것만 저장소에)
 evaluation/   평가 결과 보고서
 docs/         설계·평가·운영 문서
 docker/       Docker 설정
+loadtest/     부하 테스트 (Locust)
+scripts/      시연 영상 만들기: 녹화(record_demo.mjs) → 나레이션 음성(make_demo_tts.py) → 합성(make_demo_video.py) → 배경음악(add_bgm.py)
 ```
 
 ## 문서
@@ -174,4 +188,7 @@ docker/       Docker 설정
 | [testing.md](docs/testing.md) · [security_audit.md](docs/security_audit.md) | 테스트, 보안 점검 |
 | [production.md](docs/production.md) · [docker.md](docs/docker.md) | 실서비스로 바꿀 때, Docker |
 | [load_test.md](docs/load_test.md) | 부하 테스트 (동시 사용자 몇 명까지, `loadtest/`) |
-| [demo_scenario.md](docs/demo_scenario.md) | 시연 순서 |
+| [tracing.md](docs/tracing.md) | LangSmith 추적 (에이전트 단계·프롬프트·토큰) |
+| [shop_policy.md](docs/shop_policy.md) | 가상 쇼핑몰 운영 정책 (배송비·반품 기간 등, FAQ와 답변의 근거) |
+| [demo_scenario.md](docs/demo_scenario.md) · [demo_narration.md](docs/demo_narration.md) | 시연 순서, 시연 영상 나레이션 대본 |
+| [ppt_narration.md](docs/ppt_narration.md) | 발표 나레이션 대본 |
